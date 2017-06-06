@@ -42,7 +42,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet]
-        public List<Administratorer> GetAll(int id)
+        public List<Administratorer> GetAll()
         {
             return dbSet.ToList();
         }
@@ -56,7 +56,7 @@ namespace KvarteretBackend.Controllers
             return result;
         }
 
-        [HttpGet("{administratorId:int/gruppeId:int")]
+        [HttpGet("{administratorId:int}/{gruppeId:int}")]
         public EntityEntry AddRestriction(int administratorId, int gruppeId) 
         {
             var result = _context.Administrator_Restriksjoner.Add(new Administrator_Restriksjoner(administratorId, gruppeId));
@@ -64,7 +64,7 @@ namespace KvarteretBackend.Controllers
             return result;
         }
 
-        [HttpGet("{administratorId:int/gruppeId:int")]
+        [HttpGet("{administratorId:int}/{gruppeId:int}")]
         public EntityEntry RemoveRestriction(int administratorId, int gruppeId) 
         {
             var result = _context.Administrator_Restriksjoner.Remove(new Administrator_Restriksjoner(administratorId, gruppeId));

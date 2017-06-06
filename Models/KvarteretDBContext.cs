@@ -21,12 +21,34 @@ namespace KvarteretBackend.Models
         public DbSet<Historie> Historie { get; set; }
 
         public DbSet<Historie_Kurs> Historie_Kurs { get; set; }
-        
+
         public DbSet<Verv> Verv { get; set; }
 
         public DbSet<Administratorer> Administratorer { get; set; }
 
         public DbSet<Administrator_Restriksjoner> Administrator_Restriksjoner { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<Administrator_Restriksjoner>().HasKey(u => new
+            {
+                u.id_administrator,
+                u.id_gruppe
+            });
+
+            builder.Entity<Grupper_Kurs_Kobling>().HasKey(u => new
+            {
+                u.id_kurs,
+                u.id_gruppe
+            });
+
+            builder.Entity<Personal_Bilde>().HasKey(u => new
+            {
+                u.id_personal
+            });
+        }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
         optionsBuilder.UseMySql("server=dev.duodomain.no;port=3306;uid=root;pwd=Duo1duo2;database=persdb_clone;Allow User Variables=True;");

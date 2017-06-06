@@ -1,12 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace KvarteretBackend.Models
 {
     public class Grupper_Kurs_Kobling
     {
-        [MaxLength(11)] public int id_kurs { get; set; }
+        [Key, Column(Order=0)] [MaxLength(11)] public int id_kurs { get; set; }
 
-        [MaxLength(11)] public int id_gruppe { get; set; }
+        [Key, Column(Order=1)] [MaxLength(11)] public int id_gruppe { get; set; }
 
         public Grupper_Kurs_Kobling() { }
 

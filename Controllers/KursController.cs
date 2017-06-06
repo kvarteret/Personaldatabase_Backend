@@ -43,7 +43,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet]
-        public List<Kurs> GetAll(int id)
+        public List<Kurs> GetAll()
         {
             return dbSet.ToList();
         }

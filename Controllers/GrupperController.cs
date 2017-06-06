@@ -42,7 +42,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet]
-        public List<Grupper> GetAll(int id)
+        public List<Grupper> GetAll()
         {
             return dbSet.ToList();
         }
@@ -56,7 +56,7 @@ namespace KvarteretBackend.Controllers
             return result;
         }
 
-        [HttpGet("{gruppeId:int/kursId:int")]
+        [HttpGet("{gruppeId:int}/{kursId:int}")]
         public EntityEntry AddConnection(int gruppeId, int kursId) 
         {
             var result = _context.Grupper_Kurs_Kobling.Add(new Grupper_Kurs_Kobling(kursId, gruppeId));
@@ -64,7 +64,7 @@ namespace KvarteretBackend.Controllers
             return result;
         }
 
-        [HttpGet("{gruppeId:int/kursId:int")]
+        [HttpGet("{gruppeId:int}/{kursId:int}")]
         public EntityEntry RemoveConnection(int gruppeId, int kursId) 
         {
             var result = _context.Grupper_Kurs_Kobling.Remove(new Grupper_Kurs_Kobling(kursId, gruppeId));

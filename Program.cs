@@ -20,24 +20,6 @@ namespace KvarteretBackend
                 .Build();
 
             host.Run(); 
-            
-            /*
-            using (var context = new KvarteretDBContext())
-
-            { 
-                context.Database.EnsureCreated();
-
-                Personal test = new Personal("John", "Doe", "John Doe", null, "john.doe@random.com", null, "m", null, "John Doe Street 1", null, "45352515", DateTime.Now);
-                context.Add(test);
-                context.SaveChanges();
-
-                var personals = context.Personal.ToList();
-                foreach (var personal in personals) {
-                    Console.WriteLine(personal.id);
-                }
-            }
-            */
-
         }
     }
 }
