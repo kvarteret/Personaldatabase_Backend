@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+using System.Linq;
+using KvarteretBackend.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Newtonsoft.Json;
+
+namespace KvarteretBackend.Controllers
+{
+    [Route("api/[controller]/[action]")]
+    public class KursController : KvarteretController
+    {
+        private DbSet<Kurs> dbSet;
+
+        public KursController(KvarteretDBContext context) : base(context)
+        {
+            this.dbSet = _context.Kurs;
+        }
+
+        [HttpPost]
+        public EntityEntry Add([FromBody]string json)
+        {
+            Kurs entity = JsonConvert.DeserializeObject<Kurs>(json);
+            var result = dbSet.Add(entity);
+            _context.SaveChanges();
+            return result;
+        }
+
+        [HttpPost]
+        public EntityEntry Update([FromBody]string json)
+        {
+            Kurs entity = JsonConvert.DeserializeObject<Kurs>(json);
+            var result = dbSet.Update(entity);
+            _context.SaveChanges();
+            return result;
+        }
+
+        [HttpGet("{id:int}")]
+        public Kurs Get(int id)
+        {
+            return dbSet.Where(x => (x.id == id)).ToList()[0];
+        }
+
+        [HttpGet]
+        public List<Kurs> GetAll(int id)
+        {
+            return dbSet.ToList();
+        }
+
+        [HttpGet("{id:int}")]
+        public EntityEntry Remove(int id)
+        {
+            var entity = Get(id);
+            var result = dbSet.Remove(entity);
+            _context.SaveChanges();
+            return result;
+        }
+    }
+}

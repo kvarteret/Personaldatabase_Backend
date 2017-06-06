@@ -1,0 +1,25 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace KvarteretBackend.Models
+{
+    public class Paarorende : KvarteretModel
+    {
+        [MaxLength(11)] public int id_personal { get; set; }
+
+        [MaxLength(512)] public string navn { get; set; }
+
+        [MaxLength(50)] public string telefon { get; set; }
+
+        public DateTime opprettet { get; set; }
+
+        public Paarorende() { }
+
+        public Paarorende(int id_personal, string navn, string telefon)
+        {
+            this.id_personal = id_personal;
+            this.navn = navn;
+            this.telefon = telefon;
+        }
+    }
+}

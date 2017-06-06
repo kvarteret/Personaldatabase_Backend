@@ -3,10 +3,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models
 {
-    public class Personal
+    public class Personal : KvarteretModel
     {
-        [MaxLength(11)] public int id { get; set; }
-
         [MaxLength(255)] public string fornavn { get; set; }
 
         [MaxLength(255)] public string etternavn { get; set; }
@@ -34,7 +32,7 @@ namespace KvarteretBackend.Models
         public Personal() { }
 
         public Personal(string fornavn, string etternavn, string fullt_navn, int? brukerkonto, string e_post, int? arb_status,
-                        string kjonn, DateTime? fodselsdato, string gateadresse, int? postnummerid, string telefon, DateTime opprettet)
+                        string kjonn, DateTime? fodselsdato, string gateadresse, int? postnummerid, string telefon)
         {
             this.fornavn = fornavn;
             this.etternavn = etternavn;
@@ -47,7 +45,6 @@ namespace KvarteretBackend.Models
             this.gateadresse = gateadresse;
             this.postnummerid = postnummerid;
             this.telefon = telefon;
-            this.opprettet = opprettet;
         }
     }
 }
