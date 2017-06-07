@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models
@@ -29,8 +30,16 @@ namespace KvarteretBackend.Models
 
         public DateTime opprettet { get; set; }
 
-        public Personal() { }
+        /// <summary>
+        /// Empty constructor for entity framework.
+        /// </summary>
+        public Personal() { 
+            this.opprettet = DateTime.Now;
+        }
 
+        /// <summary>
+        /// Constructor for creating ingoing entities.
+        /// </summary>
         public Personal(string fornavn, string etternavn, string fullt_navn, int? brukerkonto, string e_post, int? arb_status,
                         string kjonn, DateTime? fodselsdato, string gateadresse, int? postnummerid, string telefon)
         {
@@ -44,6 +53,24 @@ namespace KvarteretBackend.Models
             this.fodselsdato = fodselsdato;
             this.gateadresse = gateadresse;
             this.postnummerid = postnummerid;
+            this.telefon = telefon;
+            this.opprettet = DateTime.Now;
+        }
+    }
+
+    public class PersonalListItem : KvarteretModel
+    {
+        [MaxLength(512)] public string fullt_navn { get; set; }
+
+        public DateTime? fodselsdato { get; set; }
+
+        [MaxLength(50)] public string telefon { get; set; }
+
+        public PersonalListItem(int id, string fullt_navn, DateTime? fodselsdato, string telefon)
+        {
+            this.id = id;
+            this.fullt_navn = fullt_navn;
+            this.fodselsdato = fodselsdato;
             this.telefon = telefon;
         }
     }

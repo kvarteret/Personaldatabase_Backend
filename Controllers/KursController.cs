@@ -19,27 +19,29 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public EntityEntry Add([FromBody]string json)
+        public IActionResult Add([FromBody]string json)
         {
             Kurs entity = JsonConvert.DeserializeObject<Kurs>(json);
-            var result = dbSet.Add(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpPost]
-        public EntityEntry Update([FromBody]string json)
+        public IActionResult Update([FromBody]string json)
         {
             Kurs entity = JsonConvert.DeserializeObject<Kurs>(json);
-            var result = dbSet.Update(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Kurs Get(int id)
         {
-            return dbSet.Where(x => (x.id == id)).ToList()[0];
+            return dbSet.Find(id);
         }
 
         [HttpGet]
@@ -49,12 +51,14 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet("{id:int}")]
-        public EntityEntry Remove(int id)
+        public IActionResult Remove(int id)
         {
             var entity = Get(id);
-            var result = dbSet.Remove(entity);
-            _context.SaveChanges();
-            return result;
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
         }
     }
 }

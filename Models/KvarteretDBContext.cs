@@ -32,21 +32,21 @@ namespace KvarteretBackend.Models
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<Administrator_Restriksjoner>().HasKey(u => new
+            builder.Entity<Administrator_Restriksjoner>().HasKey(k => new
             {
-                u.id_administrator,
-                u.id_gruppe
+                k.id_administrator,
+                k.id_gruppe,
             });
 
-            builder.Entity<Grupper_Kurs_Kobling>().HasKey(u => new
+            builder.Entity<Grupper_Kurs_Kobling>().HasKey(k => new
             {
-                u.id_kurs,
-                u.id_gruppe
+                k.id_kurs,
+                k.id_gruppe
             });
 
-            builder.Entity<Personal_Bilde>().HasKey(u => new
+            builder.Entity<Personal_Bilde>().HasKey(k => new
             {
-                u.id_personal
+                k.id_personal
             });
         }
 

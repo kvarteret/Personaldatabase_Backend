@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -13,63 +14,73 @@ namespace KvarteretBackend.Controllers
     {
         private DbSet<Administratorer> dbSet;
 
-        public AdministratorerController(KvarteretDBContext context) : base(context) {
+        public AdministratorerController(KvarteretDBContext context) : base(context)
+        {
             this.dbSet = _context.Administratorer;
         }
 
         [HttpPost]
-        public EntityEntry Add([FromBody]string json)
+        public IActionResult Add([FromBody]string json)
         {
             Administratorer entity = JsonConvert.DeserializeObject<Administratorer>(json);
-            var result = dbSet.Add(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpPost]
-        public EntityEntry Update([FromBody]string json)
+        public IActionResult Update([FromBody]string json)
         {
             Administratorer entity = JsonConvert.DeserializeObject<Administratorer>(json);
-            var result = dbSet.Update(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Administratorer Get(int id)
         {
-            return dbSet.Where(x => (x.id == id)).ToList()[0];
+            return dbSet.Find(id);
         }
 
         [HttpGet]
         public List<Administratorer> GetAll()
         {
-            return dbSet.ToList();
+            return dbSet.Select(entity => new Administratorer(entity.id, entity.brukernavn, entity.navn, entity.logintype, entity.epost)).ToList();
         }
 
         [HttpGet("{id:int}")]
-        public EntityEntry Remove(int id)
+        public IActionResult Remove(int id)
         {
             var entity = Get(id);
-            var result = dbSet.Remove(entity);
-            _context.SaveChanges();
-            return result;
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
         }
 
         [HttpGet("{administratorId:int}/{gruppeId:int}")]
-        public EntityEntry AddRestriction(int administratorId, int gruppeId) 
+        public IActionResult AddRestriction(int administratorId, int gruppeId)
         {
-            var result = _context.Administrator_Restriksjoner.Add(new Administrator_Restriksjoner(administratorId, gruppeId));
-            _context.SaveChanges();
-            return result;
+            var entity = new Administrator_Restriksjoner(administratorId, gruppeId);
+            _context.Administrator_Restriksjoner.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpGet("{administratorId:int}/{gruppeId:int}")]
-        public EntityEntry RemoveRestriction(int administratorId, int gruppeId) 
+        public IActionResult RemoveRestriction(int administratorId, int gruppeId)
         {
-            var result = _context.Administrator_Restriksjoner.Remove(new Administrator_Restriksjoner(administratorId, gruppeId));
-            _context.SaveChanges();
-            return result;
+            var entity = new Administrator_Restriksjoner(administratorId, gruppeId);
+            if (entity == null) return NotFound();
+            _context.Administrator_Restriksjoner.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
         }
     }
 }

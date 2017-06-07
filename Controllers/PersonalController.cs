@@ -21,42 +21,46 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public EntityEntry Add([FromBody]string json)
+        public IActionResult Add([FromBody]string json)
         {
             Personal entity = JsonConvert.DeserializeObject<Personal>(json);
-            var result = dbSet.Add(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpPost]
-        public EntityEntry Update([FromBody]string json)
+        public IActionResult Update([FromBody]string json)
         {
             Personal entity = JsonConvert.DeserializeObject<Personal>(json);
-            var result = dbSet.Update(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Personal Get(int id)
         {
-            return dbSet.Where(x => (x.id == id)).ToList()[0];
+            return dbSet.Find(id);
         }
 
         [HttpGet]
-        public List<Personal> GetAll()
-        {
-            return dbSet.ToList();
+        public List<PersonalListItem> GetAll()
+        {   
+            return dbSet.Select(entity => new PersonalListItem(entity.id, entity.fullt_navn, entity.fodselsdato, entity.telefon)).ToList();
         }
 
         [HttpGet("{id:int}")]
-        public EntityEntry Remove(int id)
+        public IActionResult Remove(int id)
         {
             var entity = Get(id);
-            var result = dbSet.Remove(entity);
-            _context.SaveChanges();
-            return result;
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
         }
     }
 }

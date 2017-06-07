@@ -15,7 +15,7 @@ namespace KvarteretBackend.Models
 
         public DateTime sist_login { get; set; }
 
-        [MaxLength(11)] public int ikke_godkjente_logins { get; set; }
+        [MaxLength(11)] public int ikke_godkjent_logins { get; set; }
 
         [MaxLength(11)] public int logintype { get; set; }
 
@@ -23,8 +23,25 @@ namespace KvarteretBackend.Models
 
         public DateTime opprettet { get; set; }
 
+        /// <summary>
+        /// Empty constructor for entity framework.
+        /// </summary>
         public Administratorer() { }
 
+        /// <summary>
+        /// Constructor for outgoing entities.
+        /// </summary>
+        public Administratorer(int id, string brukernavn, string navn, int logintype, string epost) {
+            this.id = id;
+            this.brukernavn = brukernavn;
+            this.navn = navn;
+            this.logintype = logintype;
+            this.epost = epost;
+        }
+
+        /// <summary>
+        /// Constructor for ingoing entities.
+        /// </summary>
         public Administratorer(string brukernavn, string navn, string passord_sha1, int logintype, string epost) {
             this.brukernavn = brukernavn;
             this.navn = navn;

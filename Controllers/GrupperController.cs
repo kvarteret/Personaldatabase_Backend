@@ -18,27 +18,29 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public EntityEntry Add([FromBody]string json)
+        public IActionResult Add([FromBody]string json)
         {
             Grupper entity = JsonConvert.DeserializeObject<Grupper>(json);
-            var result = dbSet.Add(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpPost]
-        public EntityEntry Update([FromBody]string json)
+        public IActionResult Update([FromBody]string json)
         {
             Grupper entity = JsonConvert.DeserializeObject<Grupper>(json);
-            var result = dbSet.Update(entity);
-            _context.SaveChanges();
-            return result;
+            dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Grupper Get(int id)
         {
-            return dbSet.Where(x => (x.id == id)).ToList()[0];
+            return dbSet.Find(id);
         }
 
         [HttpGet]
@@ -48,28 +50,35 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet("{id:int}")]
-        public EntityEntry Remove(int id)
+        public IActionResult Remove(int id)
         {
             var entity = Get(id);
-            var result = dbSet.Remove(entity);
-            _context.SaveChanges();
-            return result;
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
-        public EntityEntry AddConnection(int gruppeId, int kursId) 
+        public IActionResult AddConnection(int gruppeId, int kursId) 
         {
-            var result = _context.Grupper_Kurs_Kobling.Add(new Grupper_Kurs_Kobling(kursId, gruppeId));
-            _context.SaveChanges();
-            return result;
+            var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
+            _context.Grupper_Kurs_Kobling.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
-        public EntityEntry RemoveConnection(int gruppeId, int kursId) 
+        public IActionResult RemoveConnection(int gruppeId, int kursId) 
         {
-            var result = _context.Grupper_Kurs_Kobling.Remove(new Grupper_Kurs_Kobling(kursId, gruppeId));
-            _context.SaveChanges();
-            return result;
+            var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
+            if (entity == null) return NotFound();
+            _context.Grupper_Kurs_Kobling.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
         }
     }
 }
