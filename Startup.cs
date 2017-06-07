@@ -2,21 +2,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-<<<<<<< HEAD
-=======
 using KvarteretBackend.Models;
 using Microsoft.EntityFrameworkCore;
->>>>>>> 8d562109c86983148585c7b100404005bd14b676
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-<<<<<<< HEAD
-=======
 using Newtonsoft.Json.Serialization;
 using Newtonsoft.Json;
->>>>>>> 8d562109c86983148585c7b100404005bd14b676
 
 namespace KvarteretBackend
 {
@@ -37,10 +31,8 @@ namespace KvarteretBackend
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-<<<<<<< HEAD
             // Add framework services.
             services.AddMvc();
-=======
             // Add entity framework context singleton
             services.AddSingleton<KvarteretDBContext>();
 
@@ -50,7 +42,6 @@ namespace KvarteretBackend
                 options.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
                 options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
             });
->>>>>>> 8d562109c86983148585c7b100404005bd14b676
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

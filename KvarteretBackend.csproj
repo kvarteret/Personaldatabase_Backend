@@ -11,10 +11,7 @@
     <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="1.1.2" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="1.1.2" />
     <PackageReference Include="Microsoft.VisualStudio.Web.BrowserLink" Version="1.1.2" />
-<<<<<<< HEAD
-=======
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="1.1.2" />
->>>>>>> 8d562109c86983148585c7b100404005bd14b676
   </ItemGroup>
 
 
