@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using KvarteretBackend;
+using KvarteretBackend.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Newtonsoft.Json;
+
+namespace KvarteretBackend.Controllers
+{
+    [Route("api/[controller]/[action]")]
+    public class VervController : KvarteretController
+    {
+        private DbSet<Verv> dbSet;
+
+        public VervController(KvarteretDBContext context) : base(context) { 
+            this.dbSet = _context.Verv;
+        }
+
+        [HttpPost]
+        public IActionResult Add([FromBody]string json)
+        {
+            Verv entity = JsonConvert.DeserializeObject<Verv>(json);
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
+        }
+
+        [HttpPost]
+        public IActionResult Update([FromBody]string json)
+        {
+            Verv entity = JsonConvert.DeserializeObject<Verv>(json);
+            dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
+        public Verv Get(int id)
+        {
+            return dbSet.Find(id);
+        }
+
+        [HttpGet]
+        public List<Verv> GetAll()
+        {
+            return dbSet.ToList();
+        }
+
+        [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
+        }
+    }
+}

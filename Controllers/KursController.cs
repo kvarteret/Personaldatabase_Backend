@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using System.Linq;
+using KvarteretBackend.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Newtonsoft.Json;
+
+namespace KvarteretBackend.Controllers
+{
+    [Route("api/[controller]/[action]")]
+    public class KursController : KvarteretController
+    {
+        private DbSet<Kurs> dbSet;
+
+        public KursController(KvarteretDBContext context) : base(context)
+        {
+            this.dbSet = _context.Kurs;
+        }
+
+        [HttpPost]
+        public IActionResult Add([FromBody]string json)
+        {
+            Kurs entity = JsonConvert.DeserializeObject<Kurs>(json);
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
+        }
+
+        [HttpPost]
+        public IActionResult Update([FromBody]string json)
+        {
+            Kurs entity = JsonConvert.DeserializeObject<Kurs>(json);
+            dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
+        public Kurs Get(int id)
+        {
+            return dbSet.Find(id);
+        }
+
+        [HttpGet]
+        public List<Kurs> GetAll()
+        {
+            return dbSet.ToList();
+        }
+
+        [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
+        }
+    }
+}

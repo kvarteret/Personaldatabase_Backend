@@ -1,0 +1,63 @@
+using System.Collections.Generic;
+using System.Linq;
+using KvarteretBackend.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Newtonsoft.Json;
+
+namespace KvarteretBackend.Controllers
+{
+    [Route("api/[controller]/[action]")]
+    public class HistorieController : KvarteretController
+    {
+        private DbSet<Historie> dbSet;
+
+        public HistorieController(KvarteretDBContext context) : base(context) {
+            this.dbSet = _context.Historie;
+        }
+
+        [HttpPost]
+        public IActionResult Add([FromBody]string json)
+        {
+            Historie entity = JsonConvert.DeserializeObject<Historie>(json);
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
+        }
+
+        [HttpPost]
+        public IActionResult Update([FromBody]string json)
+        {
+            Historie entity = JsonConvert.DeserializeObject<Historie>(json);
+            dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
+        public Historie Get(int id)
+        {
+            return dbSet.Find(id);
+        }
+
+        [HttpGet]
+        public List<Historie> GetAll()
+        {
+            return dbSet.ToList();
+        }
+
+        [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
+        }
+    }
+}
