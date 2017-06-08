@@ -9,12 +9,12 @@ namespace KvarteretBackend.Models
         [MaxLength(11)] public int id_gruppe { get; set; }
         [MaxLength(11)] public int? id_verv { get; set; }
         [MaxLength(5)] public int semester { get; set; }
-        [MaxLength(1)] public int signert_kontrakt { get; set; }
+        public bool signert_kontrakt { get; set; }
         public DateTime opprettet { get; set; }
 
         public Historie() { }
 
-        public Historie(int id_personal, int id_gruppe, int? id_verv, int semester, int signert_kontrakt) 
+        public Historie(int id_personal, int id_gruppe, int? id_verv, int semester, bool signert_kontrakt) 
         {
             this.id_personal = id_personal;
             this.id_gruppe = id_gruppe;
