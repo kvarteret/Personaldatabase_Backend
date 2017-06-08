@@ -105,7 +105,7 @@ namespace KvarteretBackend.Controllers
             return Ok(admin.id);
         }
 
-        [HttpPost("{username}")]
+        [HttpGet("{username}")]
         public IActionResult ResetPassword(string username)
         {
             var result = dbSet.Where(a => a.brukernavn == username);

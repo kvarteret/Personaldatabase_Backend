@@ -14,7 +14,7 @@ namespace KvarteretBackend.Models
 
         public Grupper() { }
 
-        public Grupper(string navn, string beskrivelse, int aktiv, int aktiv_til_og_med, int? id_overgruppe) 
+        public Grupper(string navn, string beskrivelse, bool aktiv, int aktiv_til_og_med, int? id_overgruppe) 
         {
             this.navn = navn;
             this.beskrivelse = beskrivelse;
