@@ -44,10 +44,10 @@ namespace KvarteretBackend.Controllers
             return dbSet.Find(id);
         }
 
-        [HttpGet]
-        public List<Historie> GetAll()
+        [HttpGet("{personalId:int}")]
+        public List<Historie> GetAll(int personalId)
         {
-            return dbSet.ToList();
+            return dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
         }
 
         [HttpGet("{id:int}")]

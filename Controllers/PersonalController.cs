@@ -53,9 +53,86 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet("{id:int}")]
+        public int GetPingvinSum(int id)
+        {
+            var historie = _context.Historie.Where(entity => (entity.id_personal == id)).ToList();
+            int sum = 0;
+            foreach (var record in historie) sum += _context.Verv.Find(record.id_verv.Value).pingvinpoeng;
+            return sum;
+        }
+
+        [HttpGet("{id:int}")]
+        public List<Historie> GetAllGroups(int id)
+        {
+            var historie = _context.Historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
+            List<Historie> result = new List<Historie>();
+            foreach (var record in historie)
+            {
+                if (!HasGroupInList(record.id_gruppe, result))
+                {
+                    result.Add(record);
+                }
+            }
+            return result;
+        }
+
+        private bool HasGroupInList(int groupId, List<Historie> historie)
+        {
+            bool result = false;
+            foreach (var record in historie)
+            {
+                if (record.id_gruppe == groupId)
+                {
+                    result = true;
+                    break;
+                }
+            }
+            return result;
+        }
+
+
+        [HttpGet("{id:int}")]
         public IActionResult Remove(int id)
         {
             var entity = Get(id);
+            if (entity == null) return NotFound();
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+            return Ok();
+        }
+
+        
+        [HttpPost]
+        public IActionResult AddKort([FromBody]string json)
+        {
+            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
+            var entity = JsonConvert.DeserializeObject<Personal_Kort>(json);
+            dbSet.Add(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(422, entity);
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
+        public Personal_Kort GetKort(int id)
+        {
+            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
+            return dbSet.Find(id);
+        }
+
+        [HttpGet("{personalId:int}")]
+        public List<Personal_Kort> GetAllKort(int personalId)
+        {   
+            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
+            return dbSet.Where(entity => entity.id_personal == personalId).ToList();
+        }
+
+        [HttpGet("{id:int}")]
+        public IActionResult RemoveKort(int id)
+        {
+            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
+            var entity = GetKort(id);
             if (entity == null) return NotFound();
             dbSet.Remove(entity);
             var result = _context.SaveChanges();

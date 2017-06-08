@@ -45,6 +45,7 @@ namespace KvarteretBackend.Models
             this.telefon = telefon;
             this.opprettet = DateTime.Now;
         }
+
     }
 
     public class PersonalListItem : KvarteretModel
