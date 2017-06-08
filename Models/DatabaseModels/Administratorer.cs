@@ -21,21 +21,9 @@ namespace KvarteretBackend.Models
         /// Empty constructor for entity framework.
         /// </summary>
         public Administratorer() { 
+            this.logintype = 1;
             this.sist_login = DateTime.Now;
             this.opprettet = DateTime.Now;
-        }
-
-        /// <summary>
-        /// Constructor for outgoing entities.
-        /// </summary>
-        public Administratorer(int id, string brukernavn, string navn, int status, int logintype, string epost)
-        {
-            this.id = id;
-            this.brukernavn = brukernavn;
-            this.navn = navn;
-            this.status = status;
-            this.logintype = logintype;
-            this.epost = epost;
         }
 
         /// <summary>
@@ -52,6 +40,26 @@ namespace KvarteretBackend.Models
 
             this.sist_login = DateTime.Now;
             this.opprettet = DateTime.Now;
+        }
+    }
+
+    public class AdminViewModel : KvarteretModel {
+    
+        [MaxLength(64)] public string brukernavn { get; set; }
+        [MaxLength(255)] public string navn { get; set; }
+        [MaxLength(11)] public int status { get; set; }
+        [MaxLength(11)] public int logintype { get; set; }
+        [MaxLength(1024)] public string epost { get; set; }
+
+
+        public AdminViewModel(int id, string brukernavn, string navn, int status, int logintype, string epost)
+        {
+            this.id = id;
+            this.brukernavn = brukernavn;
+            this.navn = navn;
+            this.status = status;
+            this.logintype = logintype;
+            this.epost = epost;
         }
     }
 }

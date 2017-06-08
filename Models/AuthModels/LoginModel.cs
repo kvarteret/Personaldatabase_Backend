@@ -16,7 +16,7 @@ namespace KvarteretBackend.Models
         }
 
         public string PasswordAsSha1() {
-            return PasswordHashUtil.PasswordAsSha1(this.Password);
+            return PasswordUtil.PasswordAsSha1(this.Password);
         }
     }
 }

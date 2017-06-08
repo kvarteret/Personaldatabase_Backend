@@ -30,46 +30,67 @@ namespace KvarteretBackend.Controllers
         public IActionResult Add([FromBody]string json)
         {
             var entity = JsonConvert.DeserializeObject<Administratorer>(json);
-            entity.passord_sha1 = PasswordHashUtil.PasswordAsSha1(entity.passord);
+
+            // Check if username is taken
+            if (dbSet.Where(e => e.brukernavn.Equals(entity.brukernavn)).Count() != 0) return StatusCode(409, EntityAlreadyExists);
+
+            // Convert password to hash
+            entity.passord_sha1 = PasswordUtil.PasswordAsSha1(entity.passord);
+            
+            // Add entity and check for failure
             dbSet.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
-            return Ok();
+            if (result == 0) return StatusCode(422, UnprocessableJSON);
+
+            return Ok(entity.id);
         }
 
         [HttpPost]
         public IActionResult Update([FromBody]string json)
         {
             var entity = JsonConvert.DeserializeObject<Administratorer>(json);
-            entity.passord_sha1 = PasswordHashUtil.PasswordAsSha1(entity.passord);
+
+            // Check if entity exists
+            if (dbSet.Where(e => e.brukernavn.Equals(entity.brukernavn)).Count() == 0) return NotFound(EntityDoesNotExist);
+
+            // Convert password to hash
+            entity.passord_sha1 = PasswordUtil.PasswordAsSha1(entity.passord);
+
+            // Update entity and check for failure
             dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return StatusCode(422, UnprocessableJSON);
+
             return Ok();
         }
 
         [HttpGet("{id:int}")]
-        public Administratorer Get(int id)
+        public AdminViewModel Get(int id)
         {
-            return dbSet.Select(entity => new Administratorer(entity.id, entity.brukernavn, entity.navn, entity.status, entity.logintype, entity.epost))
+            return dbSet.Select(entity => new AdminViewModel(entity.id, entity.brukernavn, entity.navn, entity.status, entity.logintype, entity.epost))
             .Where(entity => (entity.id == id))
             .Single();
         }
 
         [HttpGet]
-        public List<Administratorer> GetAll()
+        public List<AdminViewModel> GetAll()
         {
-            return dbSet.Select(entity => new Administratorer(entity.id, entity.brukernavn, entity.navn, entity.status, entity.logintype, entity.epost)).ToList();
+            return dbSet.Select(entity => new AdminViewModel(entity.id, entity.brukernavn, entity.navn, entity.status, entity.logintype, entity.epost)).ToList();
         }
 
         [HttpGet("{id:int}")]
         public IActionResult Remove(int id)
         {
-            var entity = Get(id);
-            if (entity == null) return NotFound();
+            var entity = dbSet.Find(id);
+
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+
+            // Remove entity and check for failure
             dbSet.Remove(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
+            if (result == 0) return StatusCode(400, EntityRemoveFailed);
+            
             return Ok();
         }
 
@@ -77,9 +98,15 @@ namespace KvarteretBackend.Controllers
         public IActionResult AddRestriction(int administratorId, int gruppeId)
         {
             var entity = new Administrator_Restriksjoner(administratorId, gruppeId);
+
+            // Check if entity exists
+            if (_context.Administrator_Restriksjoner.Where(e => (e.id_administrator == administratorId && e.id_gruppe == gruppeId)).Count() != 0) return StatusCode(409, EntityAlreadyExists);
+
+            // Add entity and check for failure
             _context.Administrator_Restriksjoner.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return StatusCode(400, UnknownError);
+
             return Ok();
         }
 
@@ -87,10 +114,15 @@ namespace KvarteretBackend.Controllers
         public IActionResult RemoveRestriction(int administratorId, int gruppeId)
         {
             var entity = new Administrator_Restriksjoner(administratorId, gruppeId);
-            if (entity == null) return NotFound();
+
+            // Check if entity exists
+            if (_context.Administrator_Restriksjoner.Where(e => (e.id_administrator == administratorId && e.id_gruppe == gruppeId)).Count() == 0) return NotFound(EntityDoesNotExist);
+
+            // Remove entity and check for failure
             _context.Administrator_Restriksjoner.Remove(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
+            if (result == 0) return StatusCode(400, UnknownError);
+
             return Ok();
         }
 
@@ -98,38 +130,37 @@ namespace KvarteretBackend.Controllers
         public IActionResult Login([FromBody]string json)
         {
             var entity = JsonConvert.DeserializeObject<LoginModel>(json);
+
+            // Check if entity exits
             var result = dbSet.Where(a => a.brukernavn == entity.Username);
-            if (result.Count() == 0) return NotFound();
+            if (result.Count() == 0) return NotFound(EntityDoesNotExist);
             var admin = result.Single();
+
+            // Check if password is valid
             if (!entity.PasswordAsSha1().Equals(admin.passord_sha1)) return Unauthorized();
+
             return Ok(admin.id);
         }
 
         [HttpGet("{username}")]
         public IActionResult ResetPassword(string username)
         {
+            // Check if entity exists
             var result = dbSet.Where(a => a.brukernavn == username);
-            if (result.Count() == 0) return NotFound();
+            if (result.Count() == 0) return NotFound(EntityDoesNotExist);
             var admin = result.Single();
 
-            const string valid = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
-            StringBuilder newPassword = new StringBuilder();
-            Random rnd = new Random();
-            int length = 10;
-            while (0 < length--)
-            {
-                newPassword.Append(valid[rnd.Next(valid.Length)]);
-            }
+            // Create and hash a new password
+            var newPassword = PasswordUtil.CreatePassword();
+            admin.passord_sha1 = PasswordUtil.PasswordAsSha1(newPassword);
 
-            admin.passord_sha1 = PasswordHashUtil.PasswordAsSha1(newPassword.ToString());
+            // Update entity and check for failure
             dbSet.Update(admin);
             var updateResult = _context.SaveChanges();
             if (updateResult == 0) return StatusCode(500, admin);
 
-            Console.WriteLine("newHash: " + newPassword);
-            Console.WriteLine("newHash: " + admin.passord_sha1);
-
-            _emailSender.SendEmailAsync(admin.epost, "Nytt passord", "Ditt nye passord er satt til: " + newPassword.ToString());
+            // Send new password to registered email
+            _emailSender.SendEmailAsync(admin.epost, "Nytt passord", "Ditt nye passord er satt til: " + newPassword);
 
             return Ok();
         }
