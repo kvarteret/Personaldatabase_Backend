@@ -89,7 +89,7 @@ namespace KvarteretBackend.Controllers
             // Remove entity and check for failure
             dbSet.Remove(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(400, EntityRemoveFailed);
+            if (result == 0) return StatusCode(400, UnknownError);
             
             return Ok();
         }
@@ -142,11 +142,11 @@ namespace KvarteretBackend.Controllers
             return Ok(admin.id);
         }
 
-        [HttpGet("{username}")]
-        public IActionResult ResetPassword(string username)
+        [HttpGet("{brukernavn}")]
+        public IActionResult ResetPassword(string brukernavn)
         {
             // Check if entity exists
-            var result = dbSet.Where(a => a.brukernavn == username);
+            var result = dbSet.Where(a => a.brukernavn == brukernavn);
             if (result.Count() == 0) return NotFound(EntityDoesNotExist);
             var admin = result.Single();
 
@@ -157,7 +157,7 @@ namespace KvarteretBackend.Controllers
             // Update entity and check for failure
             dbSet.Update(admin);
             var updateResult = _context.SaveChanges();
-            if (updateResult == 0) return StatusCode(500, admin);
+            if (updateResult == 0) return StatusCode(400, UnknownError);
 
             // Send new password to registered email
             _emailSender.SendEmailAsync(admin.epost, "Nytt passord", "Ditt nye passord er satt til: " + newPassword);
