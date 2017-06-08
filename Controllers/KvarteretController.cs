@@ -1,4 +1,4 @@
-using KvarteretBackend.Models;
+using KvarteretBackend.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

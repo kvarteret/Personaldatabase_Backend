@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using KvarteretBackend.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -11,6 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Serialization;
 using Newtonsoft.Json;
+using KvarteretBackend.Data;
+using KvarteretBackend.Services;
 
 namespace KvarteretBackend
 {
@@ -31,7 +32,7 @@ namespace KvarteretBackend
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-
+            // Add cors for localhost-testing
             services.AddCors(options =>
              {
                  options.AddPolicy("CorsPolicy",
@@ -41,17 +42,18 @@ namespace KvarteretBackend
                  .AllowCredentials());
              });
 
-            // Add framework services.
-            services.AddMvc();
             // Add entity framework context singleton
-            services.AddSingleton<KvarteretDBContext>();
+            services.AddDbContext<KvarteretDBContext>(options => {
+                options.UseMySql(Configuration.GetConnectionString("DefaultConnection"));
+            });
 
-            // Add framework services.
             services.AddMvc().AddJsonOptions(options =>
             {
                 options.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
                 options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
             });
+
+            services.AddTransient<IEmailSender, AuthMessageSender>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

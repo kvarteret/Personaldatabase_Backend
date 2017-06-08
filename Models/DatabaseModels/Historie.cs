@@ -6,15 +6,10 @@ namespace KvarteretBackend.Models
     public class Historie : KvarteretModel
     {
         [MaxLength(11)] public int id_personal { get; set; }
-
         [MaxLength(11)] public int id_gruppe { get; set; }
-
         [MaxLength(11)] public int? id_verv { get; set; }
-
         [MaxLength(5)] public int semester { get; set; }
-
         [MaxLength(1)] public int signert_kontrakt { get; set; }
-
         public DateTime opprettet { get; set; }
 
         public Historie() { }

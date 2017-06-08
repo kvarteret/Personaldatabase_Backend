@@ -6,11 +6,8 @@ namespace KvarteretBackend.Models
     public class Verv : KvarteretModel
     {
         [MaxLength(255)] public string verv { get; set; }
-
         [MaxLength(11)] public int id_gruppe { get; set; }
-
         [MaxLength(11)] public int pingvinpoeng { get; set; }
-
         public DateTime opprettet { get; set; }
 
         public Verv() { }

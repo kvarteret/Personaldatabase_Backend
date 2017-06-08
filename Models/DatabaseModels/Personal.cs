@@ -7,27 +7,16 @@ namespace KvarteretBackend.Models
     public class Personal : KvarteretModel
     {
         [MaxLength(255)] public string fornavn { get; set; }
-
         [MaxLength(255)] public string etternavn { get; set; }
-
         [MaxLength(512)] public string fullt_navn { get; set; }
-
         [MaxLength(11)] public int? brukerkonto { get; set; }
-
         [MaxLength(1024)] public string e_post { get; set; }
-
         [MaxLength(11)] public int? arb_status { get; set; }
-
         [MaxLength(1)] public string kjonn { get; set; }
-
         public DateTime? fodselsdato { get; set; }
-
         [MaxLength(128)] public string gateadresse { get; set; }
-
         [MaxLength(11)] public int? postnummerid { get; set; }
-
         [MaxLength(50)] public string telefon { get; set; }
-
         public DateTime opprettet { get; set; }
 
         /// <summary>

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using KvarteretBackend;
+using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +23,7 @@ namespace KvarteretBackend.Controllers
         [HttpPost]
         public IActionResult Add([FromBody]string json)
         {
-            Paarorende entity = JsonConvert.DeserializeObject<Paarorende>(json);
+            var entity = JsonConvert.DeserializeObject<Paarorende>(json);
             dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);
@@ -33,7 +33,7 @@ namespace KvarteretBackend.Controllers
         [HttpPost]
         public IActionResult Update([FromBody]string json)
         {
-            Paarorende entity = JsonConvert.DeserializeObject<Paarorende>(json);
+            var entity = JsonConvert.DeserializeObject<Paarorende>(json);
             dbSet.Update(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);

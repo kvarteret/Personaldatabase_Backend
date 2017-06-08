@@ -6,11 +6,8 @@ namespace KvarteretBackend.Models
     public class Personal_Bilde
     {
         [MaxLength(11)] public int id_personal { get; set; }
-
         [MaxLength(40)] public string sha1 { get; set; }
-        
         [MaxLength(5)] public string filetype { get; set; }
-        
         public DateTime opprettet { get; set; }
 
         public Personal_Bilde() { }

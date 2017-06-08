@@ -6,7 +6,6 @@ namespace KvarteretBackend.Models
     public class Administrator_Restriksjoner
     {
         [Key, Column(Order=0)] [MaxLength(11)] public int id_administrator { get; set; }
-
         [Key, Column(Order=1)] [MaxLength(11)] public int id_gruppe { get; set; }
 
         public Administrator_Restriksjoner() { }
