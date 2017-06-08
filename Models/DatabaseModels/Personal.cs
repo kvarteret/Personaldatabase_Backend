@@ -8,7 +8,6 @@ namespace KvarteretBackend.Models
     {
         [MaxLength(255)] public string fornavn { get; set; }
         [MaxLength(255)] public string etternavn { get; set; }
-        [MaxLength(512)] public string fullt_navn { get; set; }
         [MaxLength(11)] public int? brukerkonto { get; set; }
         [MaxLength(1024)] public string e_post { get; set; }
         [MaxLength(11)] public int? arb_status { get; set; }
@@ -29,12 +28,11 @@ namespace KvarteretBackend.Models
         /// <summary>
         /// Constructor for creating ingoing entities.
         /// </summary>
-        public Personal(string fornavn, string etternavn, string fullt_navn, int? brukerkonto, string e_post, int? arb_status,
+        public Personal(string fornavn, string etternavn, int? brukerkonto, string e_post, int? arb_status,
                         string kjonn, DateTime? fodselsdato, string gateadresse, int? postnummerid, string telefon)
         {
             this.fornavn = fornavn;
             this.etternavn = etternavn;
-            this.fullt_navn = fullt_navn;
             this.brukerkonto = brukerkonto;
             this.e_post = e_post;
             this.arb_status = arb_status;
@@ -56,10 +54,10 @@ namespace KvarteretBackend.Models
 
         [MaxLength(50)] public string telefon { get; set; }
 
-        public PersonalListItem(int id, string fullt_navn, DateTime? fodselsdato, string telefon)
+        public PersonalListItem(int id, string fornavn, string etternavn, DateTime? fodselsdato, string telefon)
         {
             this.id = id;
-            this.fullt_navn = fullt_navn;
+            this.fullt_navn = fornavn + " " + etternavn;
             this.fodselsdato = fodselsdato;
             this.telefon = telefon;
         }

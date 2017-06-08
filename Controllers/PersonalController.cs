@@ -49,7 +49,7 @@ namespace KvarteretBackend.Controllers
         [HttpGet]
         public List<PersonalListItem> GetAll()
         {   
-            return dbSet.Select(entity => new PersonalListItem(entity.id, entity.fullt_navn, entity.fodselsdato, entity.telefon)).ToList();
+            return dbSet.Select(entity => new PersonalListItem(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon)).ToList();
         }
 
         [HttpGet("{id:int}")]
