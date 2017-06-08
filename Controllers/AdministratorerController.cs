@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
+using KvarteretBackend.Services;
+using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,10 +17,12 @@ namespace KvarteretBackend.Controllers
     [Route("api/[controller]/[action]")]
     public class AdministratorerController : KvarteretController
     {
-        private DbSet<Administratorer> dbSet;
+        private readonly IEmailSender _emailSender;
+        public readonly DbSet<Administratorer> dbSet;
 
-        public AdministratorerController(KvarteretDBContext context) : base(context)
+        public AdministratorerController(KvarteretDBContext context, IEmailSender emailSender) : base(context)
         {
+            this._emailSender = emailSender;
             this.dbSet = _context.Administratorer;
         }
 
@@ -25,6 +30,7 @@ namespace KvarteretBackend.Controllers
         public IActionResult Add([FromBody]string json)
         {
             var entity = JsonConvert.DeserializeObject<Administratorer>(json);
+            entity.passord_sha1 = PasswordHashUtil.PasswordAsSha1(entity.passord);
             dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);
@@ -35,6 +41,7 @@ namespace KvarteretBackend.Controllers
         public IActionResult Update([FromBody]string json)
         {
             var entity = JsonConvert.DeserializeObject<Administratorer>(json);
+            entity.passord_sha1 = PasswordHashUtil.PasswordAsSha1(entity.passord);
             dbSet.Update(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);
@@ -44,13 +51,15 @@ namespace KvarteretBackend.Controllers
         [HttpGet("{id:int}")]
         public Administratorer Get(int id)
         {
-            return dbSet.Find(id);
+            return dbSet.Select(entity => new Administratorer(entity.id, entity.brukernavn, entity.navn, entity.status, entity.logintype, entity.epost))
+            .Where(entity => (entity.id == id))
+            .Single();
         }
 
         [HttpGet]
         public List<Administratorer> GetAll()
         {
-            return dbSet.Select(entity => new Administratorer(entity.id, entity.brukernavn, entity.navn, entity.logintype, entity.epost)).ToList();
+            return dbSet.Select(entity => new Administratorer(entity.id, entity.brukernavn, entity.navn, entity.status, entity.logintype, entity.epost)).ToList();
         }
 
         [HttpGet("{id:int}")]
@@ -93,17 +102,35 @@ namespace KvarteretBackend.Controllers
             if (result.Count() == 0) return NotFound();
             var admin = result.Single();
             if (!entity.PasswordAsSha1().Equals(admin.passord_sha1)) return Unauthorized();
-            return Ok();
+            return Ok(admin.id);
         }
 
-        [HttpPost]
-        public IActionResult ResetPassword([FromBody]string json)
+        [HttpPost("{username}")]
+        public IActionResult ResetPassword(string username)
         {
-            var entity = JsonConvert.DeserializeObject<LoginModel>(json);
-            var result = dbSet.Where(a => a.brukernavn == entity.Username);
+            var result = dbSet.Where(a => a.brukernavn == username);
             if (result.Count() == 0) return NotFound();
             var admin = result.Single();
-            if (!entity.PasswordAsSha1().Equals(admin.passord_sha1)) return Unauthorized();
+
+            const string valid = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+            StringBuilder newPassword = new StringBuilder();
+            Random rnd = new Random();
+            int length = 10;
+            while (0 < length--)
+            {
+                newPassword.Append(valid[rnd.Next(valid.Length)]);
+            }
+
+            admin.passord_sha1 = PasswordHashUtil.PasswordAsSha1(newPassword.ToString());
+            dbSet.Update(admin);
+            var updateResult = _context.SaveChanges();
+            if (updateResult == 0) return StatusCode(500, admin);
+
+            Console.WriteLine("newHash: " + newPassword);
+            Console.WriteLine("newHash: " + admin.passord_sha1);
+
+            _emailSender.SendEmailAsync(admin.epost, "Nytt passord", "Ditt nye passord er satt til: " + newPassword.ToString());
+
             return Ok();
         }
     }
