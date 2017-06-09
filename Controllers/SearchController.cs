@@ -42,27 +42,27 @@ namespace KvarteretBackend.Controllers
                 .Select(x => x.id))));
             }
             
-            if (entity.inkluderGrupper.HasValue) {
+            if (entity.inkluderGruppe.HasValue) {
                 ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.inkluderGrupper.Value).Count() > 0)
+                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.inkluderGruppe.Value).Count() > 0)
                 .Select(x => x.id))));
             }
-            if (entity.inkluderNaavaerendeGrupper.HasValue) 
+            if (entity.inkluderNaavaerendeGruppe.HasValue) 
             {
                 ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.inkluderNaavaerendeGrupper.Value && y.semester == SemesterUtils.GetCurrentSemester()).Count() > 0)
+                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.inkluderNaavaerendeGruppe.Value && y.semester == SemesterUtils.GetCurrentSemester()).Count() > 0)
                 .Select(x => x.id))));
             }
-            if (entity.ekskluderGrupper.HasValue)
+            if (entity.ekskluderGruppe.HasValue)
             {
                 ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.ekskluderGrupper.Value).Count() == 0)
+                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.ekskluderGruppe.Value).Count() == 0)
                 .Select(x => x.id))));
             }
-            if (entity.ekskluderNaavaerendeGrupper.HasValue)
+            if (entity.ekskluderNaavaerendeGruppe.HasValue)
             {
                 ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.ekskluderNaavaerendeGrupper.Value && y.semester == SemesterUtils.GetCurrentSemester()).Count() == 0)
+                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.ekskluderNaavaerendeGruppe.Value && y.semester == SemesterUtils.GetCurrentSemester()).Count() == 0)
                 .Select(x => x.id))));
             }
             if (entity.inkluderKurs.HasValue) {
