@@ -12,6 +12,7 @@ using Newtonsoft.Json.Serialization;
 using Newtonsoft.Json;
 using KvarteretBackend.Data;
 using KvarteretBackend.Services;
+using KvarteretBackend.IdentityTesting;
 
 namespace KvarteretBackend
 {
@@ -42,10 +43,41 @@ namespace KvarteretBackend
                  .AllowCredentials());
              });
 
+            /* START OF TESTING */
+
             // Add entity framework context singleton
-            services.AddDbContext<KvarteretDBContext>(options => {
+
+            /*
+            services.AddDbContext<KvarteretDBContext>(options =>
+            {
                 options.UseMySql(Configuration.GetConnectionString("DefaultConnection"));
             });
+            */
+
+            services.AddDbContext<UserDbContext>(options =>
+            {
+                options.UseMySql(Configuration.GetConnectionString("IdentityConnection"));
+            });
+
+            services.AddIdentity<User, Role>()
+                .AddEntityFrameworkStores<UserDbContext, int>()
+                .AddDefaultTokenProviders();
+
+            services.Configure<IdentityOptions>(options =>
+            {
+                // Password settings
+                options.Password.RequireDigit = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = false;
+
+                // Lockout settings
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(30);
+                options.Lockout.MaxFailedAccessAttempts = 10;
+            });
+
+            /* END OF TESTING */
 
             services.AddMvc().AddJsonOptions(options =>
             {
@@ -74,6 +106,8 @@ namespace KvarteretBackend
             }
 
             app.UseCors("CorsPolicy");
+
+            app.UseIdentity();
 
             app.UseStaticFiles();
 

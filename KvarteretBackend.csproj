@@ -11,6 +11,12 @@
     <PackageReference Include="Microsoft.VisualStudio.Web.BrowserLink" Version="1.1.2"/>
     <PackageReference Include="Microsoft.AspNetCore.Cors" Version="1.1.2"/>
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="1.1.2"/>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="1.1.2"/>
     <PackageReference Include="NETCore.MailKit" Version="1.0.1"/>
+    <PackageReference Include="SapientGuardian.EntityFrameworkCore.MySql" Version="7.1.23"/>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="1.1.2"/>
+  </ItemGroup>
+  <ItemGroup>
+    <DotNetCliToolReference Include="Microsoft.EntityFrameworkCore.Tools.DotNet" Version="1.0.0"/>
   </ItemGroup>
 </Project>
