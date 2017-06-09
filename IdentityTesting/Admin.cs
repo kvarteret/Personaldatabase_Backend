@@ -19,14 +19,14 @@ namespace KvarteretBackend.IdentityTesting
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public override int Id { get; set; }
 
-        public User() {  }
+        public User() { }
     }
 
     public class Role : IdentityRole<int>
     {
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public override int Id { get; set; }
-        
+
         public Role() { }
     }
 
@@ -53,7 +53,7 @@ namespace KvarteretBackend.IdentityTesting
         private readonly SignInManager<User> _signInManager;
         private readonly IEmailSender _emailSender;
         private readonly ISmsSender _smsSender;
-        // private static bool _databaseChecked;
+        private static bool _databaseChecked;
         private readonly ILogger _logger;
 
         public UserController(
@@ -76,7 +76,7 @@ namespace KvarteretBackend.IdentityTesting
         public async Task<IActionResult> Register([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<RegisterModel>(json);
-            
+
             if (ModelState.IsValid)
             {
                 var user = new User { UserName = model.Brukernavn, Email = model.Epost };
@@ -90,22 +90,75 @@ namespace KvarteretBackend.IdentityTesting
                     //await _emailSender.SendEmailAsync(model.Email, "Confirm your account",
                     //    "Please confirm your account by clicking this link: <a href=\"" + callbackUrl + "\">link</a>");
                     await _signInManager.SignInAsync(user, isPersistent: false);
+
                     _logger.LogInformation(3, "User created a new account with password.");
-                    return Ok();
+                    var createdUser = await _userManager.FindByNameAsync(model.Brukernavn);
+                    return Ok(createdUser.Id);
                 }
                 else
                 {
                     var errorString = "";
                     var errors = result.Errors;
-                    foreach (var err in errors) {
+                    foreach (var err in errors)
+                    {
                         errorString += err.Description + " ";
                     }
+                    ModelState.AddModelError(string.Empty, "Invalid register attempt.");
                     return StatusCode(400, "Registration failed.\nError: " + errorString.TrimEnd());
                 }
             }
 
             // If we got this far, something failed, redisplay form
             return StatusCode(400);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login([FromBody] string json)
+        {
+            var model = JsonConvert.DeserializeObject<LoginModel>(json);
+
+            if (ModelState.IsValid)
+            {
+                // This doesn't count login failures towards account lockout
+                // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+                var result = await _signInManager.PasswordSignInAsync(model.Brukernavn, model.Passord, model.RememberMe, lockoutOnFailure: false);
+                if (result.Succeeded)
+                {
+                    _logger.LogInformation(1, "User logged in.");
+                    return Ok();
+                }
+                /* Add and modify this to implement TwoFactor
+                if (result.RequiresTwoFactor)
+                {
+                    return RedirectToAction(nameof(SendCode), new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
+                }
+                */
+                if (result.IsLockedOut)
+                {
+                    _logger.LogWarning(2, "User account locked out.");
+                    var user = await _userManager.FindByNameAsync(model.Brukernavn);
+                    return Forbid("User account has been locket out. Lockout ends: " + user.LockoutEnd);
+                }
+                else
+                {
+                    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                    return StatusCode(400, model);
+                }
+            }
+
+            // If we got this far, something failed, redisplay form
+            return NotFound();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LogOut()
+        {
+            await _signInManager.SignOutAsync();
+            _logger.LogInformation(4, "User logged out.");
+            return Ok();
         }
     }
 }
