@@ -42,38 +42,28 @@ namespace KvarteretBackend.Controllers
                 .Select(x => x.id))));
             }
             
-            if (entity.inkluderGruppe.HasValue) {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.inkluderGruppe.Value).Count() > 0)
-                .Select(x => x.id))));
+            if (entity.inkluderGrupper != null && entity.inkluderGrupper.ids.Count > 0) {
+                ids = getInkluderGrupperIds(entity.inkluderGrupper, ids, false);
             }
-            if (entity.inkluderNaavaerendeGruppe.HasValue) 
+            if (entity.inkluderNaavaerendeGrupper != null && entity.inkluderNaavaerendeGrupper.ids.Count > 0) 
             {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.inkluderNaavaerendeGruppe.Value && y.semester == SemesterUtils.GetCurrentSemester()).Count() > 0)
-                .Select(x => x.id))));
+                ids = getInkluderGrupperIds(entity.inkluderNaavaerendeGrupper, ids, true);
             }
-            if (entity.ekskluderGruppe.HasValue)
+            if (entity.ekskluderGrupper != null && entity.ekskluderGrupper.ids.Count > 0)
             {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.ekskluderGruppe.Value).Count() == 0)
-                .Select(x => x.id))));
+                ids = getEkskluderGrupperIds(entity.ekskluderGrupper, ids, false);
             }
-            if (entity.ekskluderNaavaerendeGruppe.HasValue)
+            if (entity.ekskluderNaavaerendeGrupper != null && entity.ekskluderNaavaerendeGrupper.ids.Count > 0)
             {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie.Where(y => y.id_personal == x.id && y.id_gruppe == entity.ekskluderNaavaerendeGruppe.Value && y.semester == SemesterUtils.GetCurrentSemester()).Count() == 0)
-                .Select(x => x.id))));
+                ids = getEkskluderGrupperIds(entity.ekskluderNaavaerendeGrupper, ids, true);
             }
-            if (entity.inkluderKurs.HasValue) {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie_Kurs.Where(y => y.id_personal == x.id && y.id_kurs == entity.inkluderKurs.Value).Count() > 0)
-                .Select(x => x.id))));
+            if (entity.inkluderKurs != null && entity.inkluderKurs.ids.Count > 0)
+            {
+                ids = getInkluderKursIds(entity.inkluderKurs, ids);
             }
-            if (entity.ekskluderKurs.HasValue) {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
-                .Where(x => _context.Historie_Kurs.Where(y => y.id_personal == x.id && y.id_kurs == entity.ekskluderKurs.Value).Count() > 0)
-                .Select(x => x.id))));
+            if (entity.ekskluderKurs != null && entity.ekskluderKurs.ids.Count > 0)
+            {
+                ids = getEkskluderKursIds(entity.ekskluderKurs, ids);
             }
 
             if (entity.pingvinPoengUnder.HasValue || entity.pingvinPoengOver.HasValue) {
@@ -109,6 +99,142 @@ namespace KvarteretBackend.Controllers
             }
 
             return _context.Personal.Select(x => new PersonalListItem(x.id, x.fornavn, x.etternavn, x.fodselsdato, x.telefon)).Where(y => ids.Contains(y.id)).ToList();
+        }
+
+        private HashSet<int> getInkluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)
+        {
+            List<HashSet<int>> juncts = new List<HashSet<int>>();
+            List<Historie> historie = new List<Historie>();
+            if (onlyCurrent)
+            {
+                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
+            }
+            else
+            {
+                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            }
+            foreach (int gruppe in list.ids)
+            {
+                HashSet<int> filtered = new HashSet<int>();
+                foreach (Historie record in historie)
+                {
+                    if (record.id_gruppe == gruppe)
+                    {
+                        filtered.Add(record.id_personal);
+                    }
+                }
+                juncts.Add(filtered);
+            }
+            HashSet<int> result = juncts[0];
+            for (int i = 1; i < juncts.Count; i++)
+            {
+                if (list.conjunction) {
+                    result.IntersectWith(juncts[i]);
+                }
+                else
+                {
+                    result.UnionWith(juncts[i]);
+                }
+            }
+            return new HashSet<int>(result.Intersect(ids));
+        }
+
+        private HashSet<int> getEkskluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)
+        {
+            List<HashSet<int>> juncts = new List<HashSet<int>>();
+            List<Historie> historie = new List<Historie>();
+            if (onlyCurrent)
+            {
+                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
+            }
+            else
+            {
+                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            }
+            foreach (int gruppe in list.ids)
+            {
+                HashSet<int> remove = new HashSet<int>();
+                foreach (Historie record in historie)
+                {
+                    if (record.id_gruppe == gruppe)
+                    {
+                        remove.Add(record.id_personal);
+                    }
+                }
+                juncts.Add(remove);
+            }
+            HashSet<int> result = juncts[0];
+            for (int i = 1; i < juncts.Count; i++)
+            {
+                if (list.conjunction) {
+                    result.UnionWith(juncts[i]);
+                }
+                else
+                {
+                    result.IntersectWith(juncts[i]);
+                }
+            }
+            return new HashSet<int>(ids.Except(result));
+        }
+
+        private HashSet<int> getInkluderKursIds(FilterList list, HashSet<int> ids)
+        {
+            List<HashSet<int>> juncts = new List<HashSet<int>>();
+            List<Historie_Kurs> historie = _context.Historie_Kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            foreach (int kurs in list.ids)
+            {
+                HashSet<int> filtered = new HashSet<int>();
+                foreach (Historie_Kurs record in historie)
+                {
+                    if (record.id_kurs == kurs)
+                    {
+                        filtered.Add(record.id_personal);
+                    }
+                }
+                juncts.Add(filtered);
+            }
+            HashSet<int> result = juncts[0];
+            for (int i = 1; i < juncts.Count; i++)
+            {
+                if (list.conjunction) {
+                    result.IntersectWith(juncts[i]);
+                }
+                else
+                {
+                    result.UnionWith(juncts[i]);
+                }
+            }
+            return new HashSet<int>(result.Intersect(ids));
+        }
+
+        private HashSet<int> getEkskluderKursIds(FilterList list, HashSet<int> ids)
+        {
+            List<HashSet<int>> juncts = new List<HashSet<int>>();
+            List<Historie_Kurs> historie = _context.Historie_Kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            foreach (int kurs in list.ids)
+            {
+                HashSet<int> remove = new HashSet<int>();
+                foreach (Historie_Kurs record in historie)
+                {
+                    if (record.id_kurs == kurs)
+                    {
+                        remove.Add(record.id_personal);
+                    }
+                }
+                juncts.Add(remove);
+            }
+            HashSet<int> result = juncts[0];
+            for (int i = 1; i < juncts.Count; i++)
+            {
+                if (list.conjunction) {
+                    result.UnionWith(juncts[i]);
+                }
+                else
+                {
+                    result.IntersectWith(juncts[i]);
+                }
+            }
+            return new HashSet<int>(ids.Except(result));
         }
 
         private Dictionary<int,int> GetPingvinSummer(HashSet<int> ids)
