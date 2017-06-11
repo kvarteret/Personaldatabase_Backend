@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Administrator_Restriksjoner
     {

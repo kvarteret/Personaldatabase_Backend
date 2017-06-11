@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
-using KvarteretBackend.IdentityTesting;
+using KvarteretBackend.Data;
 
 namespace KvarteretBackend.Migrations
 {
@@ -15,7 +15,7 @@ namespace KvarteretBackend.Migrations
             modelBuilder
                 .HasAnnotation("ProductVersion", "1.1.2");
 
-            modelBuilder.Entity("KvarteretBackend.IdentityTesting.Role", b =>
+            modelBuilder.Entity("KvarteretBackend.Models.Identity.Role", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd();
@@ -35,10 +35,10 @@ namespace KvarteretBackend.Migrations
                         .IsUnique()
                         .HasName("RoleNameIndex");
 
-                    b.ToTable("role");
+                    b.ToTable("AspNetRoles");
                 });
 
-            modelBuilder.Entity("KvarteretBackend.IdentityTesting.User", b =>
+            modelBuilder.Entity("KvarteretBackend.Models.Identity.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd();
@@ -48,14 +48,21 @@ namespace KvarteretBackend.Migrations
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken();
 
+                    b.Property<DateTime>("Created");
+
                     b.Property<string>("Email")
-                        .HasMaxLength(255);
+                        .HasMaxLength(256);
 
                     b.Property<bool>("EmailConfirmed");
+
+                    b.Property<DateTime>("LastLogin");
 
                     b.Property<bool>("LockoutEnabled");
 
                     b.Property<DateTimeOffset?>("LockoutEnd");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256);
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256);
@@ -74,7 +81,7 @@ namespace KvarteretBackend.Migrations
                     b.Property<bool>("TwoFactorEnabled");
 
                     b.Property<string>("UserName")
-                        .HasMaxLength(255);
+                        .HasMaxLength(256);
 
                     b.HasKey("Id");
 
@@ -85,7 +92,7 @@ namespace KvarteretBackend.Migrations
                         .IsUnique()
                         .HasName("UserNameIndex");
 
-                    b.ToTable("user");
+                    b.ToTable("AspNetUsers");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityRoleClaim<int>", b =>
@@ -171,7 +178,7 @@ namespace KvarteretBackend.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityRoleClaim<int>", b =>
                 {
-                    b.HasOne("KvarteretBackend.IdentityTesting.Role")
+                    b.HasOne("KvarteretBackend.Models.Identity.Role")
                         .WithMany("Claims")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -179,7 +186,7 @@ namespace KvarteretBackend.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserClaim<int>", b =>
                 {
-                    b.HasOne("KvarteretBackend.IdentityTesting.User")
+                    b.HasOne("KvarteretBackend.Models.Identity.User")
                         .WithMany("Claims")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -187,7 +194,7 @@ namespace KvarteretBackend.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserLogin<int>", b =>
                 {
-                    b.HasOne("KvarteretBackend.IdentityTesting.User")
+                    b.HasOne("KvarteretBackend.Models.Identity.User")
                         .WithMany("Logins")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -195,12 +202,12 @@ namespace KvarteretBackend.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserRole<int>", b =>
                 {
-                    b.HasOne("KvarteretBackend.IdentityTesting.Role")
+                    b.HasOne("KvarteretBackend.Models.Identity.Role")
                         .WithMany("Users")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade);
 
-                    b.HasOne("KvarteretBackend.IdentityTesting.User")
+                    b.HasOne("KvarteretBackend.Models.Identity.User")
                         .WithMany("Roles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);

@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Verv : KvarteretModel
     {
@@ -10,7 +10,10 @@ namespace KvarteretBackend.Models
         [MaxLength(11)] public int pingvinpoeng { get; set; }
         public DateTime opprettet { get; set; }
 
-        public Verv() { }
+        public Verv()
+        {
+            this.opprettet = DateTime.Now;
+        }
 
         public Verv(string verv, int id_gruppe, int pingvinpoeng) 
         {

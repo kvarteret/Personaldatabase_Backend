@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Administratorer : KvarteretModel
     {
@@ -20,7 +20,8 @@ namespace KvarteretBackend.Models
         /// <summary>
         /// Empty constructor for entity framework.
         /// </summary>
-        public Administratorer() { 
+        public Administratorer()
+        {
             this.logintype = 1;
             this.sist_login = DateTime.Now;
             this.opprettet = DateTime.Now;
@@ -43,14 +44,13 @@ namespace KvarteretBackend.Models
         }
     }
 
-    public class AdminViewModel : KvarteretModel {
-    
+    public class AdminViewModel : KvarteretModel
+    {
         [MaxLength(64)] public string brukernavn { get; set; }
         [MaxLength(255)] public string navn { get; set; }
         [MaxLength(11)] public int status { get; set; }
         [MaxLength(11)] public int logintype { get; set; }
         [MaxLength(1024)] public string epost { get; set; }
-
 
         public AdminViewModel(int id, string brukernavn, string navn, int status, int logintype, string epost)
         {

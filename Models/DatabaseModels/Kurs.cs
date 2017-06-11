@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Kurs : KvarteretModel
     {
@@ -9,7 +9,10 @@ namespace KvarteretBackend.Models
         [MaxLength(1024)] public string beskrivelse { get; set; }
         public DateTime opprettet { get; set; }
 
-        public Kurs() { }
+        public Kurs() 
+        {
+            this.opprettet = DateTime.Now;
+        }
 
         public Kurs(string navn, string beskrivelse) 
         { 

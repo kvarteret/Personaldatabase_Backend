@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Paarorende : KvarteretModel
     {
@@ -10,7 +10,10 @@ namespace KvarteretBackend.Models
         [MaxLength(50)] public string telefon { get; set; }
         public DateTime opprettet { get; set; }
 
-        public Paarorende() { }
+        public Paarorende() 
+        {
+            this.opprettet = DateTime.Now;
+        }
 
         public Paarorende(int id_personal, string navn, string telefon)
         {

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Database
 {
     public class HomeController : Controller
     {

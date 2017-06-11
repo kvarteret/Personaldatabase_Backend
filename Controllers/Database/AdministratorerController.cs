@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.Json;
 using KvarteretBackend.Services;
 using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Http;
@@ -12,15 +13,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
-    public class AdministratorerController : KvarteretController
+    public class AdministratorerController : DatabaseController
     {
         private readonly IEmailSender _emailSender;
         public readonly DbSet<Administratorer> dbSet;
 
-        public AdministratorerController(KvarteretDBContext context, IEmailSender emailSender) : base(context)
+        public AdministratorerController(KvarteretDbContext context, IEmailSender emailSender) : base(context)
         {
             this._emailSender = emailSender;
             this.dbSet = _context.Administratorer;
@@ -33,14 +34,11 @@ namespace KvarteretBackend.Controllers
 
             // Check if username is taken
             if (dbSet.Where(e => e.brukernavn.Equals(entity.brukernavn)).Count() != 0) return StatusCode(409, EntityAlreadyExists);
-
-            // Convert password to hash
-            entity.passord_sha1 = PasswordUtil.PasswordAsSha1(entity.passord);
             
             // Add entity and check for failure
             dbSet.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, UnprocessableJSON);
+            if (result == 0) return StatusCode(400, UnknownError);
 
             return Ok(entity.id);
         }
@@ -53,13 +51,10 @@ namespace KvarteretBackend.Controllers
             // Check if entity exists
             if (dbSet.Where(e => e.brukernavn.Equals(entity.brukernavn)).Count() == 0) return NotFound(EntityDoesNotExist);
 
-            // Convert password to hash
-            entity.passord_sha1 = PasswordUtil.PasswordAsSha1(entity.passord);
-
             // Update entity and check for failure
             dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, UnprocessableJSON);
+            if (result == 0) return StatusCode(400, UnknownError);
 
             return Ok();
         }
@@ -137,7 +132,7 @@ namespace KvarteretBackend.Controllers
             var admin = result.Single();
 
             // Check if password is valid
-            if (!entity.PasswordAsSha1().Equals(admin.passord_sha1)) return Unauthorized();
+            //if (!entity.PasswordAsSha1().Equals(admin.passord_sha1)) return Unauthorized();
 
             return Ok(admin.id);
         }
@@ -150,17 +145,10 @@ namespace KvarteretBackend.Controllers
             if (result.Count() == 0) return NotFound(EntityDoesNotExist);
             var admin = result.Single();
 
-            // Create and hash a new password
-            var newPassword = PasswordUtil.CreatePassword();
-            admin.passord_sha1 = PasswordUtil.PasswordAsSha1(newPassword);
-
             // Update entity and check for failure
             dbSet.Update(admin);
             var updateResult = _context.SaveChanges();
             if (updateResult == 0) return StatusCode(400, UnknownError);
-
-            // Send new password to registered email
-            _emailSender.SendEmailAsync(admin.epost, "Nytt passord", "Ditt nye passord er satt til: " + newPassword);
 
             return Ok();
         }

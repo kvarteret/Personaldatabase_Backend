@@ -1,29 +1,28 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
-    public class PaarorendeController : KvarteretController
+    public class HistorieKursController : DatabaseController
     {
-        private DbSet<Paarorende> dbSet;
+        private DbSet<Historie_Kurs> dbSet;
 
-        public PaarorendeController(KvarteretDBContext context) : base(context) { 
-            this.dbSet = _context.Paarorende;
+        public HistorieKursController(KvarteretDbContext context) : base(context)
+        {
+            this.dbSet = _context.Historie_Kurs;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody]string json)
+        public IActionResult Add([FromBody] string json)
         {
-            var entity = JsonConvert.DeserializeObject<Paarorende>(json);
+            var entity = JsonConvert.DeserializeObject<Historie_Kurs>(json);
             dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);
@@ -31,9 +30,9 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody]string json)
+        public IActionResult Update([FromBody] string json)
         {
-            var entity = JsonConvert.DeserializeObject<Paarorende>(json);
+            var entity = JsonConvert.DeserializeObject<Historie_Kurs>(json);
             dbSet.Update(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);
@@ -41,15 +40,15 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet("{id:int}")]
-        public Paarorende Get(int id)
+        public Historie_Kurs Get(int id)
         {
             return dbSet.Find(id);
         }
 
-        [HttpGet("{personalId:int}")]
-        public List<Paarorende> GetAll(int personalId)
+        [HttpGet("{personalId}")]
+        public List<Historie_Kurs> GetAll(int personalId)
         {
-            return dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
+            return dbSet.Where(p => (p.id_personal == personalId)).ToList();
         }
 
         [HttpGet("{id:int}")]
