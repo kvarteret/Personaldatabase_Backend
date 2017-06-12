@@ -24,6 +24,14 @@ namespace KvarteretBackend.Controllers
             return StatusCode(409, value);
         }
 
+        protected IActionResult Forbidden() {
+            return StatusCode(403);
+        }
+
+        protected IActionResult Forbidden(object value) {
+            return StatusCode(403, value);
+        }
+
         #endregion
     }
 }

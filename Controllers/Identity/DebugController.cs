@@ -15,7 +15,6 @@ namespace KvarteretBackend.Controllers.Identity
             return DateTime.Now.ToString();
         }
 
-        
         [HttpGet]
         [Authorize]
         public string PingAsTilskuer()
@@ -29,7 +28,6 @@ namespace KvarteretBackend.Controllers.Identity
         {
             return DateTime.Now.ToString();
         }
-
         
         [HttpGet]
         [Authorize(Policy = AuthConstants.Admin)]

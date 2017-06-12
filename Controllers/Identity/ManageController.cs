@@ -45,33 +45,100 @@ namespace KvarteretBackend.Controllers.Identity
             return Ok(message);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> ChangePassword([FromBody] string json)
+        // Implement this to add email-verification
+        /* 
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> ConfirmEmail(string userId, string code)
         {
-            var model = JsonConvert.DeserializeObject<ChangePasswordModel>(json);
+            if (userId == null || code == null)
+            {
+                return BadRequest("Error with inputs.");
+            }
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var result = await _userManager.ConfirmEmailAsync(user, code);
+            if (result.Succeeded)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest("Wrong code provided.");
+            }
+
+        }
+        */
+
+        /*
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<IActionResult> SendCode([FromBody] string json)
+        {
+            var model = JsonConvert.DeserializeObject<SendCodeModel>(json);
 
             if (!ModelState.IsValid)
             {
                 return BadRequest();
             }
-            var user = await GetCurrentUserAsync();
+
+            var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
             if (user == null)
             {
                 return NotFound();
             }
+
+            // Generate the token and send it
+            var code = await _userManager.GenerateTwoFactorTokenAsync(user, model.SelectedProvider);
+            if (string.IsNullOrWhiteSpace(code)) { }
+
+            var message = "Your security code is: " + code;
+            if (model.SelectedProvider == "Email")
+            {
+                await _emailSender.SendEmailAsync(await _userManager.GetEmailAsync(user), "Security Code", message);
+            }
+            else if (model.SelectedProvider == "Phone")
+            {
+                await _smsSender.SendSmsAsync(await _userManager.GetPhoneNumberAsync(user), message);
+            }
+
+            return Ok();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<IActionResult> VerifyCode([FromBody] string json)
+        {
+            var model = JsonConvert.DeserializeObject<VerifyCodeModel>(json);
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            // The following code protects for brute force attacks against the two factor codes.
+            // If a user enters incorrect codes for a specified amount of time then the user account
+            // will be locked out for a specified amount of time.
+            var result = await _signInManager.TwoFactorSignInAsync(model.Provider, model.Code, model.RememberMe, model.RememberBrowser);
+            if (result.Succeeded)
+            {
+                return Ok();
+            }
+            if (result.IsLockedOut)
+            {
+                _logger.LogWarning(7, "User account locked out.");
+                return Forbid("Lockout");
+            }
             else
             {
-                var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
-                if (result.Succeeded)
-                {
-                    await _signInManager.SignInAsync(user, isPersistent: false);
-                    _logger.LogInformation(3, "User changed their password successfully.");
-                    return RedirectToAction(nameof(Index), new { Message = ManageMessageId.ChangePasswordSuccess });
-                }
-                AddErrors(result);
+                ModelState.AddModelError(string.Empty, "Invalid code.");
                 return BadRequest(model);
             }
         }
+        */
 
         // Two factor authentication is not available without a paid SmsService
         /*

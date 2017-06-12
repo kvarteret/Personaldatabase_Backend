@@ -30,7 +30,6 @@ namespace KvarteretBackend.Controllers.Identity
     [Route("api/[controller]/[action]")]
     public class AccountController : IdentityController
     {
-        private readonly UserDbContext _context;
         private readonly DbSet<User> _dbSet;
         private readonly IUserService _userService;
         private readonly Tokens _tokens;
@@ -45,7 +44,6 @@ namespace KvarteretBackend.Controllers.Identity
             ISmsSender smsSender,
             ILoggerFactory loggerFactory) : base(userManager, signInManager, emailSender, smsSender, loggerFactory)
         {
-            this._context = context;
             this._dbSet = context.Users;
             this._userService = userService;
             this._tokens = options.Value;
@@ -140,15 +138,13 @@ namespace KvarteretBackend.Controllers.Identity
                 }
             }
 
-            // If we got this far, something failed, redisplay form
+            // If we got this far, something failed
             return BadRequest();
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login([FromBody] string json)
+        public async Task<IActionResult> Login([FromBody] LoginModel model)
         {
-            var model = JsonConvert.DeserializeObject<LoginModel>(json);
-
             if (ModelState.IsValid)
             {
                 var result = await _signInManager.PasswordSignInAsync(model.Username, model.Password, model.RememberMe, lockoutOnFailure: true);
@@ -159,8 +155,7 @@ namespace KvarteretBackend.Controllers.Identity
                     // Update the time of the last login
                     var user = await _userManager.FindByNameAsync(model.Username);
                     user.LastLogin = DateTime.Now;
-                    _dbSet.Update(user);
-                    _context.SaveChanges();
+                    await _userManager.UpdateAsync(user);
 
                     return Ok(new AccountOutputModel(user.Id, user.UserName, user.Name, user.Email, await _userService.GetRoleName(user)));
                 }
@@ -173,8 +168,10 @@ namespace KvarteretBackend.Controllers.Identity
                 if (result.IsLockedOut)
                 {
                     _logger.LogWarning(2, "User account locked out.");
-                    var user = await GetCurrentUserAsync();
-                    return Forbid("User account has been locket out. Lockout ends: " + user.LockoutEnd);
+                    var user = await _userService.GetUserByUsername(model.Username);
+                    var lockoutEndLocal = user.LockoutEnd.Value.LocalDateTime.ToLocalTime();
+                    var returnMessage = "User account has been locked out. Lockout ends: " + lockoutEndLocal;
+                    return Forbidden(returnMessage);
                 }
                 else
                 {
@@ -183,7 +180,7 @@ namespace KvarteretBackend.Controllers.Identity
                 }
             }
 
-            // If we got this far, something failed, redisplay form
+            // If we got this far, something failed
             return BadRequest();
         }
 
@@ -195,29 +192,35 @@ namespace KvarteretBackend.Controllers.Identity
             return Ok();
         }
 
-        [HttpGet]
-        [AllowAnonymous]
-        public async Task<IActionResult> ConfirmEmail(string userId, string code)
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordModel model)
         {
-            if (userId == null || code == null)
+            if (!ModelState.IsValid)
             {
-                return BadRequest("Error with inputs.");
+                return BadRequest();
             }
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await GetCurrentUserAsync();
             if (user == null)
             {
                 return NotFound();
             }
-            var result = await _userManager.ConfirmEmailAsync(user, code);
-            if (result.Succeeded)
-            {
-                return Ok();
-            }
             else
             {
-                return BadRequest("Wrong code provided.");
+                var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
+                if (result.Succeeded)
+                {
+                    await _signInManager.SignInAsync(user, isPersistent: false);
+                    _logger.LogInformation(3, "User changed their password successfully.");
+                    return Ok();
+                }
+                AddErrors(result);
+                var errorString = "";
+                foreach (var error in result.Errors)
+                {
+                    errorString += error.Description + ". ";
+                }
+                return BadRequest(errorString.TrimEnd());
             }
-
         }
 
         [HttpPost]
@@ -257,10 +260,8 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> ResetPassword([FromBody] string json)
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordModel model)
         {
-            var model = JsonConvert.DeserializeObject<ResetPasswordModel>(json);
-
             if (!ModelState.IsValid)
             {
                 return BadRequest();
@@ -280,71 +281,6 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
-        [AllowAnonymous]
-        public async Task<IActionResult> SendCode([FromBody] string json)
-        {
-            var model = JsonConvert.DeserializeObject<SendCodeModel>(json);
-
-            if (!ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-
-            var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
-            if (user == null)
-            {
-                return NotFound();
-            }
-
-            // Generate the token and send it
-            var code = await _userManager.GenerateTwoFactorTokenAsync(user, model.SelectedProvider);
-            if (string.IsNullOrWhiteSpace(code)) { }
-
-            var message = "Your security code is: " + code;
-            if (model.SelectedProvider == "Email")
-            {
-                await _emailSender.SendEmailAsync(await _userManager.GetEmailAsync(user), "Security Code", message);
-            }
-            else if (model.SelectedProvider == "Phone")
-            {
-                await _smsSender.SendSmsAsync(await _userManager.GetPhoneNumberAsync(user), message);
-            }
-
-            return Ok();
-        }
-
-        [HttpPost]
-        [AllowAnonymous]
-        public async Task<IActionResult> VerifyCode([FromBody] string json)
-        {
-            var model = JsonConvert.DeserializeObject<VerifyCodeModel>(json);
-
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
-            // The following code protects for brute force attacks against the two factor codes.
-            // If a user enters incorrect codes for a specified amount of time then the user account
-            // will be locked out for a specified amount of time.
-            var result = await _signInManager.TwoFactorSignInAsync(model.Provider, model.Code, model.RememberMe, model.RememberBrowser);
-            if (result.Succeeded)
-            {
-                return Ok();
-            }
-            if (result.IsLockedOut)
-            {
-                _logger.LogWarning(7, "User account locked out.");
-                return Forbid("Lockout");
-            }
-            else
-            {
-                ModelState.AddModelError(string.Empty, "Invalid code.");
-                return BadRequest(model);
-            }
-        }
-
-        [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Update([FromBody] AccountUpdateModel model)
@@ -356,10 +292,10 @@ namespace KvarteretBackend.Controllers.Identity
 
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
-            
+
             // Update entity and check for failure
             var result = await _userManager.UpdateAsync(entity);
-            if (result.Succeeded) 
+            if (result.Succeeded)
             {
                 await _userManager.UpdateNormalizedEmailAsync(entity);
                 return Ok();
@@ -396,7 +332,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
             var entity = _dbSet.Find(id);
 
@@ -404,11 +340,20 @@ namespace KvarteretBackend.Controllers.Identity
             if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Remove entity and check for failure
-            _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(400, UnknownError);
-            
-            return Ok();
+            var result = await _userManager.DeleteAsync(entity);
+
+            if (result.Succeeded)
+            {
+                return Ok();
+            }
+
+            var errorString = "";
+            foreach (var error in result.Errors)
+            {
+                errorString += error.Description + ". ";
+            }
+
+            return BadRequest(errorString.TrimEnd());
         }
     }
 }

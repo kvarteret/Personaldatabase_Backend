@@ -9,7 +9,7 @@ namespace KvarteretBackend.Models.Database
         [MaxLength(255)] public string fornavn { get; set; }
         [MaxLength(255)] public string etternavn { get; set; }
         [MaxLength(11)] public int? brukerkonto { get; set; }
-        [MaxLength(1024)] public string e_post { get; set; }
+        [MaxLength(1024)] public string epost { get; set; }
         [MaxLength(11)] public int? arb_status { get; set; }
         [MaxLength(1)] public string kjonn { get; set; }
         public DateTime? fodselsdato { get; set; }
@@ -29,13 +29,13 @@ namespace KvarteretBackend.Models.Database
         /// <summary>
         /// Constructor for creating ingoing entities.
         /// </summary>
-        public Personal(string fornavn, string etternavn, int? brukerkonto, string e_post, int? arb_status,
+        public Personal(string fornavn, string etternavn, int? brukerkonto, string epost, int? arb_status,
                         string kjonn, DateTime? fodselsdato, string gateadresse, int? postnummerid, string telefon)
         {
             this.fornavn = fornavn;
             this.etternavn = etternavn;
             this.brukerkonto = brukerkonto;
-            this.e_post = e_post;
+            this.epost = epost;
             this.arb_status = arb_status;
             this.kjonn = kjonn;
             this.fodselsdato = fodselsdato;
@@ -68,7 +68,7 @@ namespace KvarteretBackend.Models.Database
     {
         [MaxLength(255)] public string fornavn { get; set; }
         [MaxLength(255)] public string etternavn { get; set; }
-        [MaxLength(1024)] public string e_post { get; set; }
+        [MaxLength(1024)] public string epost { get; set; }
         [MaxLength(1)] public string kjonn { get; set; }
         public string fodselsdato { get; set; }
         [MaxLength(128)] public string gateadresse { get; set; }
@@ -82,9 +82,9 @@ namespace KvarteretBackend.Models.Database
         {
             if (fornavn != null) entity.fornavn = fornavn;
             if (etternavn != null) entity.etternavn = etternavn;
-            if (e_post != null) {
-                if (e_post.Trim().Equals("")) entity.e_post = null;
-                else entity.e_post = e_post;
+            if (epost != null) {
+                if (epost.Trim().Equals("")) entity.epost = null;
+                else entity.epost = epost;
             }
             if (kjonn != null) entity.kjonn = kjonn;
             if (fodselsdato != null)
