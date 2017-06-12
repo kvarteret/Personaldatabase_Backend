@@ -55,6 +55,12 @@ namespace KvarteretBackend.Services
             return await _userManager.GetClaimsAsync(user);
         }
 
+        public async Task<string> GetRoleName(User user)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            return roles.FirstOrDefault();
+        }
+
         public AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)
         {
             return _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);

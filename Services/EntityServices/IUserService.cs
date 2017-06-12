@@ -18,6 +18,7 @@ namespace KvarteretBackend.Services
         Task SignOut();
         PasswordVerificationResult VerifyHashedPassword(User user, string password);
         Task<IList<Claim>> GetClaims(User user);
+        Task<string> GetRoleName(User user);
         AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl);
     }
 }

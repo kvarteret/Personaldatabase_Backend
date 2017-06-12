@@ -44,7 +44,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = JsonConvert.DeserializeObject<Personal>(json);
             
             // Check if entity exists
-            if (dbSet.Find(entity.id) != null) return NotFound(EntityDoesNotExist);
+            if (dbSet.Find(entity.id) == null) return NotFound(EntityDoesNotExist);
 
             // Update entity and check for failure
             dbSet.Update(entity);

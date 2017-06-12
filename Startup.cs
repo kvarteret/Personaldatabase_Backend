@@ -71,12 +71,12 @@ namespace KvarteretBackend
             });
 
             services.AddIdentity<User, Role>()
-                .AddEntityFrameworkStores<UserDbContext, int>()
-                .AddDefaultTokenProviders();
+            .AddEntityFrameworkStores<UserDbContext, int>()
+            .AddDefaultTokenProviders();
             services.Configure<IdentityOptions>(options =>
             {
                 // Sign-in settings
-                options.SignIn.RequireConfirmedEmail = true;
+                options.SignIn.RequireConfirmedEmail = false; //true; This could be implemented by creating methods for reverifying upon email update
 
                 // Password settings
                 options.Password.RequireDigit = true;
@@ -164,6 +164,25 @@ namespace KvarteretBackend
             app.UseStaticFiles();
 
             app.UseIdentity();
+
+            app.Use(async (context, next) =>
+            {
+                string path = context.Request.Path.Value;
+                if (path != null && !path.ToLower().Contains("/api"))
+                {
+                    // XSRF-TOKEN used by angular in the $http if provided
+                    var tokens = antiforgery.GetAndStoreTokens(context);
+                    context.Response.Cookies.Append("XSRF-TOKEN",
+                        tokens.RequestToken, new CookieOptions
+                        {
+                            HttpOnly = false,
+                            Secure = true
+                        }
+                    );
+                }
+
+                await next();
+            });
 
             // Use antiforgery token
             app.Use(next => context =>

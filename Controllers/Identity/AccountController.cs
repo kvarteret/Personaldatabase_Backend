@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -29,6 +30,7 @@ namespace KvarteretBackend.Controllers.Identity
     public class AccountController : IdentityController
     {
         private readonly UserDbContext _context;
+        private readonly DbSet<User> _dbSet;
         private readonly IUserService _userService;
         private readonly Tokens _tokens;
 
@@ -43,6 +45,7 @@ namespace KvarteretBackend.Controllers.Identity
             ILoggerFactory loggerFactory) : base(userManager, signInManager, emailSender, smsSender, loggerFactory)
         {
             this._context = context;
+            this._dbSet = context.Users;
             this._userService = userService;
             this._tokens = options.Value;
         }
@@ -51,7 +54,7 @@ namespace KvarteretBackend.Controllers.Identity
         [HttpPost]
         public async Task<IActionResult> CreateToken([FromBody] LoginModel model)
         {
-            Console.WriteLine(model);
+            Console.WriteLine(JsonConvert.SerializeObject(model));
             try
             {
                 var user = await _userService.GetUserByUsername(model.Username);
@@ -154,11 +157,10 @@ namespace KvarteretBackend.Controllers.Identity
                     // Update the time of the last login
                     var user = await _userManager.FindByNameAsync(model.Username);
                     user.LastLogin = DateTime.Now;
-                    _context.Users.Update(user);
+                    _dbSet.Update(user);
                     _context.SaveChanges();
 
-                    var roles = await _userManager.GetRolesAsync(user);
-                    return Ok(new AccountOutputModel(user.Id, user.UserName, user.Name, user.Email, roles.FirstOrDefault()));
+                    return Ok(new AccountOutputModel(user.Id, user.UserName, user.Name, user.Email, await _userService.GetRoleName(user)));
                 }
                 /* Add and modify this to implement TwoFactor
                 if (result.RequiresTwoFactor)
@@ -344,6 +346,66 @@ namespace KvarteretBackend.Controllers.Identity
                 ModelState.AddModelError(string.Empty, "Invalid code.");
                 return BadRequest(model);
             }
+        }
+
+        [ValidateModel]
+        [HttpPost]
+        public async Task<IActionResult> Update([FromBody] string json)
+        {
+            var model = JsonConvert.DeserializeObject<AccountUpdateModel>(json);
+
+            Console.WriteLine(JsonConvert.SerializeObject(model));
+
+            var entity = await _userManager.FindByIdAsync(model.Id.ToString());
+
+            // Check if entity exists
+            if (_dbSet.Find(model.Id) == null) return NotFound(EntityDoesNotExist);
+
+            // Update the entity based on the model
+            if (model.Name != null) entity.Name = model.Name;
+            if (model.Email != null) entity.Email = model.Email;
+            
+            // Update entity and check for failure
+            _dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(400, UnknownError);
+
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<AccountOutputModel> Get(int id)
+        {
+            var entity = _dbSet.Find(id);
+            return new AccountOutputModel(entity.Id, entity.UserName, entity.Name, entity.Email, await _userService.GetRoleName(entity));
+        }
+
+        [HttpGet]
+        public async Task<List<AccountOutputModel>> GetAll()
+        {
+            var entities = _dbSet;
+            var outputList = new List<AccountOutputModel>();
+            foreach (var entity in entities)
+            {
+                outputList.Add(new AccountOutputModel(entity.Id, entity.UserName, entity.Name, entity.Email, await _userService.GetRoleName(entity)));
+            }
+            return outputList;
+        }
+
+        [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = _dbSet.Find(id);
+
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+
+            // Remove entity and check for failure
+            _dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return StatusCode(400, UnknownError);
+            
+            return Ok();
         }
     }
 }
