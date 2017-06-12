@@ -97,7 +97,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        [ValidateAntiForgeryToken]
+        //[ValidateAntiForgeryToken]
         public async Task<IActionResult> Register([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<RegisterModel>(json);
@@ -157,7 +157,8 @@ namespace KvarteretBackend.Controllers.Identity
                     _context.Users.Update(user);
                     _context.SaveChanges();
 
-                    return Ok();
+                    var roles = await _userManager.GetRolesAsync(user);
+                    return Ok(roles.FirstOrDefault());
                 }
                 /* Add and modify this to implement TwoFactor
                 if (result.RequiresTwoFactor)
