@@ -3,40 +3,54 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
-    public class PersonalController : KvarteretController
+    public class PersonalController : DatabaseController
     {
         private DbSet<Personal> dbSet;
 
-        public PersonalController(KvarteretDBContext context) : base(context) { 
+        public PersonalController(KvarteretDbContext context) : base(context)
+        {
             this.dbSet = _context.Personal;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody]string json)
+        [ValidateAntiForgeryToken]
+        public IActionResult Add([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Personal>(json);
+
+            // Check if username is taken
+            if (dbSet.Find(entity.id) == null) return Conflict(EntityAlreadyExists);
+
+            // Add entity and check for failure
             dbSet.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(entity);
+
             return Ok();
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody]string json)
+        public IActionResult Update([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Personal>(json);
+            
+            // Check if entity exists
+            if (dbSet.Find(entity.id) != null) return NotFound(EntityDoesNotExist);
+
+            // Update entity and check for failure
             dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(entity);
+
             return Ok();
         }
 
@@ -48,7 +62,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet]
         public List<PersonalListItem> GetAll()
-        {   
+        {
             return dbSet.Select(entity => new PersonalListItem(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon)).ToList();
         }
 
@@ -90,7 +104,6 @@ namespace KvarteretBackend.Controllers
             return result;
         }
 
-
         [HttpGet("{id:int}")]
         public IActionResult Remove(int id)
         {
@@ -102,9 +115,8 @@ namespace KvarteretBackend.Controllers
             return Ok();
         }
 
-        
         [HttpPost]
-        public IActionResult AddKort([FromBody]string json)
+        public IActionResult AddKort([FromBody] string json)
         {
             DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
             var entity = JsonConvert.DeserializeObject<Personal_Kort>(json);
@@ -123,7 +135,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{personalId:int}")]
         public List<Personal_Kort> GetAllKort(int personalId)
-        {   
+        {
             DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
             return dbSet.Where(entity => entity.id_personal == personalId).ToList();
         }

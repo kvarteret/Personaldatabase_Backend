@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Personal : KvarteretModel
     {
@@ -21,7 +21,8 @@ namespace KvarteretBackend.Models
         /// <summary>
         /// Empty constructor for entity framework.
         /// </summary>
-        public Personal() { 
+        public Personal() 
+        { 
             this.opprettet = DateTime.Now;
         }
 

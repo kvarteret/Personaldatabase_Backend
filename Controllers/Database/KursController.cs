@@ -1,29 +1,28 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
-    public class VervController : KvarteretController
+    public class KursController : DatabaseController
     {
-        private DbSet<Verv> dbSet;
+        private DbSet<Kurs> dbSet;
 
-        public VervController(KvarteretDBContext context) : base(context) { 
-            this.dbSet = _context.Verv;
+        public KursController(KvarteretDbContext context) : base(context)
+        {
+            this.dbSet = _context.Kurs;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody]string json)
+        public IActionResult Add([FromBody] string json)
         {
-            var entity = JsonConvert.DeserializeObject<Verv>(json);
+            var entity = JsonConvert.DeserializeObject<Kurs>(json);
             dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);
@@ -31,9 +30,9 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody]string json)
+        public IActionResult Update([FromBody] string json)
         {
-            var entity = JsonConvert.DeserializeObject<Verv>(json);
+            var entity = JsonConvert.DeserializeObject<Kurs>(json);
             dbSet.Update(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);
@@ -41,13 +40,13 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet("{id:int}")]
-        public Verv Get(int id)
+        public Kurs Get(int id)
         {
             return dbSet.Find(id);
         }
 
         [HttpGet]
-        public List<Verv> GetAll()
+        public List<Kurs> GetAll()
         {
             return dbSet.ToList();
         }

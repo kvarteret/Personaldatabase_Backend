@@ -1,35 +1,25 @@
 using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
 using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Data
 {
-    public class KvarteretDBContext : DbContext
+    public class KvarteretDbContext : DbContext
     {
         public DbSet<Administratorer> Administratorer { get; set; }
-
         public DbSet<Administrator_Restriksjoner> Administrator_Restriksjoner { get; set; }
-
         public DbSet<Grupper> Grupper { get; set; }
-
         public DbSet<Grupper_Kurs_Kobling> Grupper_Kurs_Kobling { get; set; }
-
         public DbSet<Historie> Historie { get; set; }
-
         public DbSet<Historie_Kurs> Historie_Kurs { get; set; }
-
         public DbSet<Kurs> Kurs { get; set; }
-
         public DbSet<Paarorende> Paarorende { get; set; }
-        
         public DbSet<Personal> Personal { get; set; }
-
         public DbSet<Personal_Bilde> Personal_Bilde { get; set; }
-
         public DbSet<Personal_Kort> Personal_Kort { get; set; }
-
         public DbSet<Verv> Verv { get; set; }
 
-        public KvarteretDBContext(DbContextOptions options) : base(options) { }
+        public KvarteretDbContext(DbContextOptions<KvarteretDbContext> options) : base(options) { }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

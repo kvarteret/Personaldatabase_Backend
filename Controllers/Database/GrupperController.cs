@@ -1,25 +1,26 @@
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
-    public class GrupperController : KvarteretController
+    public class GrupperController : DatabaseController
     {
         private DbSet<Grupper> dbSet;
 
-        public GrupperController(KvarteretDBContext context) : base(context) {
+        public GrupperController(KvarteretDbContext context) : base(context)
+        {
             this.dbSet = _context.Grupper;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody]string json)
+        public IActionResult Add([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Grupper>(json);
             dbSet.Add(entity);
@@ -29,7 +30,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody]string json)
+        public IActionResult Update([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Grupper>(json);
             dbSet.Update(entity);
@@ -62,7 +63,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
-        public IActionResult AddConnection(int gruppeId, int kursId) 
+        public IActionResult AddConnection(int gruppeId, int kursId)
         {
             var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
             _context.Grupper_Kurs_Kobling.Add(entity);
@@ -72,7 +73,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
-        public IActionResult RemoveConnection(int gruppeId, int kursId) 
+        public IActionResult RemoveConnection(int gruppeId, int kursId)
         {
             var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
             if (entity == null) return NotFound();

@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Personal_Bilde
     {
@@ -10,7 +10,10 @@ namespace KvarteretBackend.Models
         [MaxLength(5)] public string filetype { get; set; }
         public DateTime opprettet { get; set; }
 
-        public Personal_Bilde() { }
+        public Personal_Bilde() 
+        {
+            this.opprettet = DateTime.Now;
+        }
 
         public Personal_Bilde(int id_personal, string sha1, string filetype) 
         {

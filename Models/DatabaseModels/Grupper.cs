@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Grupper : KvarteretModel
     {
@@ -12,7 +12,10 @@ namespace KvarteretBackend.Models
         public DateTime opprettet { get; set; }
         [MaxLength(11)] public int? id_overgruppe { get; set; }
 
-        public Grupper() { }
+        public Grupper() 
+        {
+            this.opprettet = DateTime.Now;
+        }
 
         public Grupper(string navn, string beskrivelse, bool aktiv, int aktiv_til_og_med, int? id_overgruppe) 
         {
