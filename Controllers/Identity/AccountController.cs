@@ -118,7 +118,7 @@ namespace KvarteretBackend.Controllers.Identity
                     _logger.LogInformation(3, "User created a new account with password.");
                     var createdUser = GetCurrentUserAsync();
 
-                    return Ok(createdUser.Id);
+                    return Ok();
                 }
                 else
                 {
@@ -158,7 +158,7 @@ namespace KvarteretBackend.Controllers.Identity
                     _context.SaveChanges();
 
                     var roles = await _userManager.GetRolesAsync(user);
-                    return Ok(roles.FirstOrDefault());
+                    return Ok(new AccountOutputModel(user.Id, user.UserName, user.Name, user.Email, roles.FirstOrDefault()));
                 }
                 /* Add and modify this to implement TwoFactor
                 if (result.RequiresTwoFactor)

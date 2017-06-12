@@ -4,6 +4,44 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace KvarteretBackend.Models.Json
 {
+    public class AccountOutputModel
+    {
+        public int Id { get; set; }
+        public string Username { get; set; }
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public AccountStatus Status { get; set; }
+
+        public AccountOutputModel(int id, string username, string name, string email, string role) 
+        {
+            this.Id = id;
+            this.Username = username;
+            this.Name = name;
+            this.Email = email;
+            this.Status = RoleNameToAccountStatus(role);
+        }
+
+        public enum AccountStatus
+        {
+            ADMIN,
+            GRUPPEADMIN,
+            TILSKUER
+        }
+
+        private AccountStatus RoleNameToAccountStatus(string role)
+        {
+            switch (role)
+            {
+                case "Admin":
+                    return AccountStatus.ADMIN;
+                case "Gruppeadmin":
+                    return AccountStatus.GRUPPEADMIN;
+                default: 
+                    return AccountStatus.TILSKUER;
+            }
+        }
+    }
+
     public class RegisterModel
     {
         [Required]
