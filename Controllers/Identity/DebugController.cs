@@ -1,4 +1,6 @@
+using System;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KvarteretBackend.Controllers.Identity
@@ -23,6 +25,26 @@ namespace KvarteretBackend.Controllers.Identity
                 token = tokens.RequestToken,
                 tokenName = tokens.HeaderName
             });
+        }
+
+        [HttpGet]
+        public string Ping()
+        {
+            return DateTime.Now.ToString();
+        }
+
+        [Authorize]
+        [HttpGet]
+        public string PingWithAuthorize()
+        {
+            return DateTime.Now.ToString();
+        }
+
+        [ValidateAntiForgeryToken]
+        [HttpGet]
+        public string PingWithAntiforgeryToken()
+        {
+            return DateTime.Now.ToString();
         }
     }
 }

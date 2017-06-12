@@ -1,9 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Security.Claims;
+using System.Text;
 using System.Threading.Tasks;
 using IdentityServer4.Services;
 using IdentityServer4.Stores;
 using KvarteretBackend.Data;
+using KvarteretBackend.Filters;
+using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Models.Json;
 using KvarteretBackend.Services;
@@ -14,6 +20,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 
 namespace KvarteretBackend.Controllers.Identity
@@ -21,22 +28,76 @@ namespace KvarteretBackend.Controllers.Identity
     [Route("api/[controller]/[action]")]
     public class AccountController : IdentityController
     {
-        private UserDbContext _context;
-        
+        private readonly UserDbContext _context;
+        private readonly IUserService _userService;
+        private readonly Tokens _tokens;
+
         public AccountController(
             UserDbContext context,
+            IUserService userService,
+            IOptions<Tokens> options,
             UserManager<User> userManager,
             SignInManager<User> signInManager,
             IEmailSender emailSender,
             ISmsSender smsSender,
-            ILoggerFactory loggerFactory) : base(userManager, signInManager, emailSender, smsSender, loggerFactory) 
+            ILoggerFactory loggerFactory) : base(userManager, signInManager, emailSender, smsSender, loggerFactory)
+        {
+            this._context = context;
+            this._userService = userService;
+            this._tokens = options.Value;
+        }
+
+        [ValidateModel]
+        [HttpPost]
+        public async Task<IActionResult> CreateToken([FromBody] LoginModel model)
+        {
+            Console.WriteLine(model);
+            try
             {
-                this._context = context;
+                var user = await _userService.GetUserByUsername(model.Username);
+                if (user != null)
+                {
+                    if (_userService.VerifyHashedPassword(user, model.Password) == PasswordVerificationResult.Success)
+                    {
+                        var userClaims = await _userService.GetClaims(user);
+
+                        var claims = new[]
+                        {
+                            new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
+                            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                            new Claim(JwtRegisteredClaimNames.Email, user.Email)
+                        }.Union(userClaims);
+
+                        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key));
+                        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+                        var token = new JwtSecurityToken(
+                            issuer: _tokens.Issuer,
+                            audience: _tokens.Audience,
+                            claims: claims,
+                            expires: DateTime.Now.AddMinutes(15),
+                            signingCredentials: creds
+                            );
+
+                        return Ok(new
+                        {
+                            token = new JwtSecurityTokenHandler().WriteToken(token),
+                            expiration = token.ValidTo
+                        });
+                    }
+                }
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+            }
+
+            return BadRequest("Failed to login");
+        }
 
         [HttpPost]
         [AllowAnonymous]
-        //[ValidateAntiForgeryToken]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<RegisterModel>(json);
@@ -173,7 +234,6 @@ namespace KvarteretBackend.Controllers.Identity
 
                 // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=532713
                 // Send an email with this link
-
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
                 var callbackUrl = Url.Action(nameof(ResetPasswordConfirmation), "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
                 await _emailSender.SendEmailAsync(model.Email, "Reset Password",
@@ -217,7 +277,7 @@ namespace KvarteretBackend.Controllers.Identity
             AddErrors(result);
             return BadRequest();
         }
-        
+
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]

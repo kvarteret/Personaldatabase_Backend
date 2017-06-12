@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Threading.Tasks;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
@@ -89,18 +90,19 @@ namespace KvarteretBackend
                 options.Lockout.MaxFailedAccessAttempts = 10;
 
                 // Application cookie settings
-                options.Cookies.ApplicationCookie.AuthenticationScheme = "Cookie";
+                options.Cookies.ApplicationCookie.CookieName = "XSRF-TOKEN";
+                options.Cookies.ApplicationCookie.AuthenticationScheme = "XSRF-TOKEN";
                 options.Cookies.ApplicationCookie.Events = new CookieAuthenticationEvents
                 {
                     OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync,
-                    OnRedirectToLogin = context => 
+                    OnRedirectToLogin = context =>
                     {
-                        context.Response.StatusCode = (int) HttpStatusCode.Unauthorized;
+                        context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
                         return Task.CompletedTask;
                     },
-                    OnRedirectToAccessDenied = context => 
+                    OnRedirectToAccessDenied = context =>
                     {
-                        context.Response.StatusCode = (int) HttpStatusCode.Forbidden;
+                        context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                         return Task.CompletedTask;
                     },
                 };
@@ -119,6 +121,7 @@ namespace KvarteretBackend
             });
 
             services.Configure<AppKeys>(Configuration.GetSection("AppKeys"));
+            services.Configure<Tokens>(Configuration.GetSection("Tokens"));
 
             var skipSSL = Configuration.GetValue<bool>("LocalTest:skipSSL");
             services.AddMvc(config =>
@@ -138,25 +141,22 @@ namespace KvarteretBackend
             // Add application services.
             services.AddTransient<IEmailSender, MessageSender>();
             services.AddTransient<ISmsSender, MessageSender>();
+            services.AddTransient<IUserService, UserService>();
 
             services.AddAuthorization(options =>
             {
                 options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
             });
 
-            /*
-            services.AddIdentityServer ()
-                .AddTemporarySigningCredential ()
-                .AddInMemoryPersistedGrants ()
-                .AddInMemoryIdentityResources (Config.GetIdentityResources ())
-                .AddInMemoryApiResources (Config.GetApiResources ())
-                .AddInMemoryClients (Config.GetClients ())
-                .AddAspNetIdentity<User> ();
-            */
+            services.AddAntiforgery(options =>
+            {
+                options.HeaderName = "X-XSRF-TOKEN";
+                options.CookieName = "X-XSRF-TOKEN-PINGVIN";
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, ILoggerFactory loggerFactory)
+        public void Configure(IApplicationBuilder app, ILoggerFactory loggerFactory, IAntiforgery antiforgery)
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
@@ -164,11 +164,40 @@ namespace KvarteretBackend
             app.UseStaticFiles();
 
             app.UseIdentity();
-            //app.UseIdentityServer();
+
+            // Use antiforgery token
+            app.Use(next => context =>
+            {
+                string path = context.Request.Path.Value;
+                if (
+                    string.Equals(path, "/", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(path, "/index.html", StringComparison.OrdinalIgnoreCase))
+                {
+                    // We can send the request token as a JavaScript-readable cookie, 
+                    // and Angular will use it by default.
+                    var tokens = antiforgery.GetAndStoreTokens(context);
+                    context.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken,
+                        new CookieOptions() { HttpOnly = false });
+                }
+
+                return next(context);
+            });
+
+            app.UseJwtBearerAuthentication(new JwtBearerOptions()
+            {
+                AutomaticAuthenticate = true,
+                AutomaticChallenge = true,
+                TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidIssuer = Configuration["Tokens:Issuer"],
+                    ValidAudience = Configuration["Tokens:Audience"],
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Tokens:Key"])),
+                    ValidateLifetime = true
+                }
+            });
 
             app.UseCors("CorsPolicy");
-
-            app.UseAntiforgeryToken();
 
             app.UseMvc();
         }
