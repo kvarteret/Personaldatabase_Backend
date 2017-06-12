@@ -63,4 +63,48 @@ namespace KvarteretBackend.Models.Database
             this.telefon = telefon;
         }
     }
+
+    public class PersonalUpdateModel : KvarteretModel
+    {
+        [MaxLength(255)] public string fornavn { get; set; }
+        [MaxLength(255)] public string etternavn { get; set; }
+        [MaxLength(1024)] public string e_post { get; set; }
+        [MaxLength(1)] public string kjonn { get; set; }
+        public string fodselsdato { get; set; }
+        [MaxLength(128)] public string gateadresse { get; set; }
+        [MaxLength(11)] public string postnummerid { get; set; }
+        [MaxLength(50)] public string telefon { get; set; }
+
+        // [MaxLength(11)] public int? brukerkonto { get; set; }
+        // [MaxLength(11)] public int? arb_status { get; set; }
+
+        public Personal UpdateEntityFromModel(Personal entity)
+        {
+            if (fornavn != null) entity.fornavn = fornavn;
+            if (etternavn != null) entity.etternavn = fornavn;
+            if (e_post != null) {
+                if (e_post.Trim().Equals("")) entity.e_post = null;
+                else entity.e_post = e_post;
+            }
+            if (kjonn != null) entity.kjonn = kjonn;
+            if (fodselsdato != null)
+            {
+                if (fodselsdato.Trim().Equals("")) entity.fodselsdato = null; 
+                else entity.fodselsdato = DateTime.Parse(fodselsdato);
+            } 
+            if (gateadresse != null) {
+                if (gateadresse.Trim().Equals("")) entity.gateadresse = null;
+                else entity.gateadresse = gateadresse;
+            } 
+            if (postnummerid != null) {
+                if (postnummerid.Trim().Equals("")) entity.postnummerid = null;
+                else entity.postnummerid = Int32.Parse(postnummerid);
+            }
+            if (telefon != null) {
+                if (telefon.Trim().Equals("")) entity.telefon = null;
+                else entity.telefon = telefon;
+            }
+            return entity;
+        }
+    }
 }

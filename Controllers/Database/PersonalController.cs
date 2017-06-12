@@ -28,7 +28,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = JsonConvert.DeserializeObject<Personal>(json);
 
             // Check if username is taken
-            if (dbSet.Find(entity.id) != null) return Conflict(EntityAlreadyExists);
+            if (dbSet.AsNoTracking().Where(e => e.id == entity.id).Any()) return Conflict(EntityAlreadyExists);
 
             // Add entity and check for failure
             dbSet.Add(entity);
@@ -41,10 +41,16 @@ namespace KvarteretBackend.Controllers.Database
         [HttpPost]
         public IActionResult Update([FromBody] string json)
         {
-            var entity = JsonConvert.DeserializeObject<Personal>(json);
-            
+            var model = JsonConvert.DeserializeObject<PersonalUpdateModel>(json);
+
+            var entity = dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+
             // Check if entity exists
-            if (dbSet.Find(entity.id) == null) return NotFound(EntityDoesNotExist);
+            if (entity == null) return NotFound(EntityDoesNotExist);
+
+            Console.WriteLine(JsonConvert.SerializeObject(entity));
+            entity = model.UpdateEntityFromModel(entity);
+            Console.WriteLine(JsonConvert.SerializeObject(entity));
 
             // Update entity and check for failure
             dbSet.Update(entity);

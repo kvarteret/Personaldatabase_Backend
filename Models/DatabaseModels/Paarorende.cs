@@ -22,4 +22,10 @@ namespace KvarteretBackend.Models.Database
             this.telefon = telefon;
         }
     }
+
+    public class PaarorendeUpdateModel : KvarteretModel
+    {
+        [MaxLength(512)] public string navn { get; set; }
+        [MaxLength(50)] public string telefon { get; set; }
+    }
 }
