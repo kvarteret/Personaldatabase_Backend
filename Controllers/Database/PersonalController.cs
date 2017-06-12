@@ -28,7 +28,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = JsonConvert.DeserializeObject<Personal>(json);
 
             // Check if username is taken
-            if (dbSet.Find(entity.id) == null) return Conflict(EntityAlreadyExists);
+            if (dbSet.Find(entity.id) != null) return Conflict(EntityAlreadyExists);
 
             // Add entity and check for failure
             dbSet.Add(entity);
