@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using IdentityServer4.Services;
 using IdentityServer4.Stores;
+using KvarteretBackend.Constants;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models;
@@ -50,8 +51,9 @@ namespace KvarteretBackend.Controllers.Identity
             this._tokens = options.Value;
         }
 
-        [ValidateModel]
         [HttpPost]
+        [ValidateModel]
+        [AllowAnonymous]
         public async Task<IActionResult> CreateToken([FromBody] LoginModel model)
         {
             Console.WriteLine(JsonConvert.SerializeObject(model));
@@ -110,11 +112,14 @@ namespace KvarteretBackend.Controllers.Identity
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    // Send an email with this link
+                    // Implement to enable email-verification
+                    // Send an email with this link 
+                    /*
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     var callbackUrl = Url.Action("ConfirmEmail", "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
                     await _emailSender.SendEmailAsync(model.Email, "Confirm your account",
                         "Please confirm your account by clicking this link: <a href=\"" + callbackUrl + "\">link</a>");
+                    */
                     await _signInManager.SignInAsync(user, isPersistent: false);
 
                     _logger.LogInformation(3, "User created a new account with password.");
@@ -140,7 +145,6 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> Login([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<LoginModel>(json);
@@ -218,13 +222,12 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> ForgotPassword([FromBody] string json)
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordModel model)
         {
-            var model = JsonConvert.DeserializeObject<ForgotPasswordModel>(json);
+            var user = await _userManager.FindByNameAsync(model.Username);
 
             if (ModelState.IsValid)
             {
-                var user = await _userManager.FindByEmailAsync(model.Email);
                 if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
                 {
                     // Don't reveal that the user does not exist or is not confirmed
@@ -235,7 +238,7 @@ namespace KvarteretBackend.Controllers.Identity
                 // Send an email with this link
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
                 var callbackUrl = Url.Action(nameof(ResetPasswordConfirmation), "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
-                await _emailSender.SendEmailAsync(model.Email, "Reset Password",
+                await _emailSender.SendEmailAsync(user.Email, "Reset Password",
                     $"Please reset your password by clicking here: <a href='{callbackUrl}'>link</a>");
                 return Ok();
             }
@@ -341,14 +344,11 @@ namespace KvarteretBackend.Controllers.Identity
             }
         }
 
-        [ValidateModel]
         [HttpPost]
-        public async Task<IActionResult> Update([FromBody] string json)
+        [ValidateModel]
+        [Authorize(Policy = AuthConstants.Admin)]
+        public async Task<IActionResult> Update([FromBody] AccountUpdateModel model)
         {
-            var model = JsonConvert.DeserializeObject<AccountUpdateModel>(json);
-
-            Console.WriteLine(JsonConvert.SerializeObject(model));
-
             var entity = await _userManager.FindByIdAsync(model.Id.ToString());
 
             // Check if entity exists
@@ -358,14 +358,23 @@ namespace KvarteretBackend.Controllers.Identity
             entity = model.UpdateEntityFromModel(entity);
             
             // Update entity and check for failure
-            _dbSet.Update(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(400, UnknownError);
+            var result = await _userManager.UpdateAsync(entity);
+            if (result.Succeeded) 
+            {
+                await _userManager.UpdateNormalizedEmailAsync(entity);
+                return Ok();
+            }
+            var errorString = "";
+            foreach (var error in result.Errors)
+            {
+                errorString += error.Description + ". ";
+            }
 
-            return Ok();
+            return BadRequest(errorString.TrimEnd());
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public async Task<AccountOutputModel> Get(int id)
         {
             var entity = _dbSet.Find(id);
@@ -373,6 +382,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet]
+        [Authorize]
         public async Task<List<AccountOutputModel>> GetAll()
         {
             var entities = _dbSet;
@@ -385,6 +395,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Remove(int id)
         {
             var entity = _dbSet.Find(id);

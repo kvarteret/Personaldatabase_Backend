@@ -22,7 +22,6 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public IActionResult Add([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Personal>(json);
@@ -33,7 +32,7 @@ namespace KvarteretBackend.Controllers.Database
             // Add entity and check for failure
             dbSet.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(entity);
+            if (result == 0) return BadRequest(UnknownError);
 
             return Ok(entity.id);
         }

@@ -46,7 +46,36 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword([FromBody] string json)
+        {
+            var model = JsonConvert.DeserializeObject<ChangePasswordModel>(json);
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            var user = await GetCurrentUserAsync();
+            if (user == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
+                if (result.Succeeded)
+                {
+                    await _signInManager.SignInAsync(user, isPersistent: false);
+                    _logger.LogInformation(3, "User changed their password successfully.");
+                    return RedirectToAction(nameof(Index), new { Message = ManageMessageId.ChangePasswordSuccess });
+                }
+                AddErrors(result);
+                return BadRequest(model);
+            }
+        }
+
+        // Two factor authentication is not available without a paid SmsService
+        /*
+        [HttpPost]
         public async Task<IActionResult> EnableTwoFactorAuthentication()
         {
             var user = await GetCurrentUserAsync();
@@ -60,7 +89,6 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DisableTwoFactorAuthentication()
         {
             var user = await GetCurrentUserAsync();
@@ -72,9 +100,11 @@ namespace KvarteretBackend.Controllers.Identity
             }
             return RedirectToAction(nameof(Index), "Manage");
         }
+        */
 
+        // Implment these methods for allowing external logins
+        /*
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveLogin([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<RemoveLoginModel>(json);
@@ -97,7 +127,6 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost("{provider}")]
-        [ValidateAntiForgeryToken]
         public IActionResult LinkLogin(string provider)
         {
             // Request a redirect to the external login provider to link a login for the current user
@@ -126,38 +155,11 @@ namespace KvarteretBackend.Controllers.Identity
             }
             return BadRequest();
         }
+        */
 
+        // Not implemented as all users are given password on api/account/register
+        /* 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword([FromBody] string json)
-        {
-            var model = JsonConvert.DeserializeObject<ChangePasswordModel>(json);
-
-            if (!ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            var user = await GetCurrentUserAsync();
-            if (user == null)
-            {
-                return NotFound();
-            }
-            else
-            {
-                var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
-                if (result.Succeeded)
-                {
-                    await _signInManager.SignInAsync(user, isPersistent: false);
-                    _logger.LogInformation(3, "User changed their password successfully.");
-                    return RedirectToAction(nameof(Index), new { Message = ManageMessageId.ChangePasswordSuccess });
-                }
-                AddErrors(result);
-                return BadRequest(model);
-            }
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetPassword([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<SetPasswordModel>(json);
@@ -183,6 +185,7 @@ namespace KvarteretBackend.Controllers.Identity
                 return BadRequest(model);
             }
         }
+        */
 
         // Add these methods to implement PhoneRegistration
         // Requires PAID service like: https://www.aspsms.com/en/ or https://www.twilio.com/ to be added to the SmsSender

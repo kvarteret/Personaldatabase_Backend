@@ -93,8 +93,7 @@ namespace KvarteretBackend.Models.Json
     public class ForgotPasswordModel
     {
         [Required] 
-        [EmailAddress] 
-        public string Email { get; set; }
+        public string Username { get; set; }
     }
 
     public class ResetPasswordModel
