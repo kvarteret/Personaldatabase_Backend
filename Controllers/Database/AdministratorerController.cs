@@ -5,6 +5,7 @@ using System.Text;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Json;
+using KvarteretBackend.Models.Search;
 using KvarteretBackend.Services;
 using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Http;

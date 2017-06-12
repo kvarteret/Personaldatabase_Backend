@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Search
 {
     public class FilterList
     {

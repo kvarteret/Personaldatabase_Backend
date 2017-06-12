@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Utils;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.Search;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -13,10 +14,11 @@ namespace KvarteretBackend.Controllers
     [Route("api/[controller]/[action]")]
     public class SearchController : KvarteretController
     {
-
-        public SearchController(KvarteretDBContext context) : base(context)
+        private readonly KvarteretDbContext _context;
+        
+        public SearchController(KvarteretDbContext context) : base()
         {
-
+            this._context = context;
         }
 
         [HttpGet]
