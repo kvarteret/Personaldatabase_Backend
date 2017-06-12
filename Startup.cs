@@ -6,6 +6,7 @@ using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
+using KvarteretBackend.Constants;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
@@ -90,8 +91,10 @@ namespace KvarteretBackend
                 options.Lockout.MaxFailedAccessAttempts = 10;
 
                 // Application cookie settings
+                /*
                 options.Cookies.ApplicationCookie.CookieName = "XSRF-TOKEN";
                 options.Cookies.ApplicationCookie.AuthenticationScheme = "XSRF-TOKEN";
+                */
                 options.Cookies.ApplicationCookie.Events = new CookieAuthenticationEvents
                 {
                     OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync,
@@ -145,18 +148,13 @@ namespace KvarteretBackend
 
             services.AddAuthorization(options =>
             {
-                options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
-            });
-
-            services.AddAntiforgery(options =>
-            {
-                options.HeaderName = "X-XSRF-TOKEN";
-                options.CookieName = "X-XSRF-TOKEN-PINGVIN";
+                options.AddPolicy(AuthConstants.Admin, policy => policy.RequireRole(AuthConstants.Admin));
+                options.AddPolicy(AuthConstants.Gruppeadmin, policy => policy.RequireRole(AuthConstants.Admin, AuthConstants.Gruppeadmin));
             });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, ILoggerFactory loggerFactory, IAntiforgery antiforgery)
+        public void Configure(IApplicationBuilder app, ILoggerFactory loggerFactory)
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
@@ -164,43 +162,6 @@ namespace KvarteretBackend
             app.UseStaticFiles();
 
             app.UseIdentity();
-
-            app.Use(async (context, next) =>
-            {
-                string path = context.Request.Path.Value;
-                if (path != null && !path.ToLower().Contains("/api"))
-                {
-                    // XSRF-TOKEN used by angular in the $http if provided
-                    var tokens = antiforgery.GetAndStoreTokens(context);
-                    context.Response.Cookies.Append("XSRF-TOKEN",
-                        tokens.RequestToken, new CookieOptions
-                        {
-                            HttpOnly = false,
-                            Secure = true
-                        }
-                    );
-                }
-
-                await next();
-            });
-
-            // Use antiforgery token
-            app.Use(next => context =>
-            {
-                string path = context.Request.Path.Value;
-                if (
-                    string.Equals(path, "/", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(path, "/index.html", StringComparison.OrdinalIgnoreCase))
-                {
-                    // We can send the request token as a JavaScript-readable cookie, 
-                    // and Angular will use it by default.
-                    var tokens = antiforgery.GetAndStoreTokens(context);
-                    context.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken,
-                        new CookieOptions() { HttpOnly = false });
-                }
-
-                return next(context);
-            });
 
             app.UseJwtBearerAuthentication(new JwtBearerOptions()
             {

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace KvarteretBackend.Models.Json
@@ -51,6 +52,13 @@ namespace KvarteretBackend.Models.Json
         
         [EmailAddress] 
         public string Email { get; set; }
+
+        public User UpdateEntityFromModel(User entity)
+        {
+            if (Name != null) entity.Name = Name;
+            if (Email != null) entity.Email = Email;
+            return entity;
+        }
     }
 
     public class RegisterModel

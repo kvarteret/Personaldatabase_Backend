@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using KvarteretBackend.Constants;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Models.JsonModels;
 using KvarteretBackend.Services;
@@ -30,8 +31,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
-        [Authorize(Policy = "Admin")]
-        [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Add([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<AddRoleModel>(json);
@@ -49,18 +49,8 @@ namespace KvarteretBackend.Controllers.Identity
             return BadRequest();
         }
 
-        [HttpGet]
-        [AllowAnonymous]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CurrentUserRole()
-        {
-            var user = await GetCurrentUserAsync();
-
-            return Ok(user);
-        }
-
         [HttpPost]
-        //[ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> AddUserToRole([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<AddUserToRoleModel>(json);

@@ -81,7 +81,7 @@ namespace KvarteretBackend.Models.Database
         public Personal UpdateEntityFromModel(Personal entity)
         {
             if (fornavn != null) entity.fornavn = fornavn;
-            if (etternavn != null) entity.etternavn = fornavn;
+            if (etternavn != null) entity.etternavn = etternavn;
             if (e_post != null) {
                 if (e_post.Trim().Equals("")) entity.e_post = null;
                 else entity.e_post = e_post;

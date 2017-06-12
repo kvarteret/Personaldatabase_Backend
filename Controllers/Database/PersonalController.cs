@@ -48,9 +48,8 @@ namespace KvarteretBackend.Controllers.Database
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            Console.WriteLine(JsonConvert.SerializeObject(entity));
+            // Update entity based on the model
             entity = model.UpdateEntityFromModel(entity);
-            Console.WriteLine(JsonConvert.SerializeObject(entity));
 
             // Update entity and check for failure
             dbSet.Update(entity);

@@ -100,7 +100,6 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        //[ValidateAntiForgeryToken]
         public async Task<IActionResult> Register([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<RegisterModel>(json);
@@ -142,7 +141,6 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        //[ValidateAntiForgeryToken]
         public async Task<IActionResult> Login([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<LoginModel>(json);
@@ -186,7 +184,6 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
-        //[ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
@@ -221,7 +218,6 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgotPassword([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<ForgotPasswordModel>(json);
@@ -258,7 +254,6 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<ResetPasswordModel>(json);
@@ -283,7 +278,6 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendCode([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<SendCodeModel>(json);
@@ -318,7 +312,6 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [AllowAnonymous]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyCode([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<VerifyCodeModel>(json);
@@ -362,8 +355,7 @@ namespace KvarteretBackend.Controllers.Identity
             if (_dbSet.Find(model.Id) == null) return NotFound(EntityDoesNotExist);
 
             // Update the entity based on the model
-            if (model.Name != null) entity.Name = model.Name;
-            if (model.Email != null) entity.Email = model.Email;
+            entity = model.UpdateEntityFromModel(entity);
             
             // Update entity and check for failure
             _dbSet.Update(entity);
