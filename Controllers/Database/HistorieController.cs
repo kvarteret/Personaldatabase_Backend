@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Data;
@@ -26,6 +27,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = model.ToEntity();
 
+            // Add entity and check for failure
             _dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
@@ -69,10 +71,15 @@ namespace KvarteretBackend.Controllers.Database
         public IActionResult Remove(int id)
         {
             var entity = Get(id);
+
+            // Check if entity exists
             if (entity == null) return NotFound();
+
+            // Remove entity and check for failure
             _dbSet.Remove(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
+            if (result == 0) return BadRequest(UnknownError);
+            
             return Ok();
         }
     }

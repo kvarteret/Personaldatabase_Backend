@@ -5,7 +5,8 @@ namespace KvarteretBackend.Models.Database
 {
     public abstract class KvarteretModel 
     {
-        [MaxLength(11)] public int id { get; set; }
+        [Required]
+        public int id { get; set; }
         
         public DateTime opprettet { get; set; }
 

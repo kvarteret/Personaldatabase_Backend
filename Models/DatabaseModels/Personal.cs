@@ -43,46 +43,49 @@ namespace KvarteretBackend.Models.Database
         }
     }
 
-    public class PersonalUpdateModel : KvarteretModel
+    public class PersonalUpdateModel : UpdateModel<Personal>
     {
-        [MaxLength(255)] public string fornavn { get; set; }
-        [MaxLength(255)] public string etternavn { get; set; }
-        [MaxLength(1024)] public string epost { get; set; }
-        [MaxLength(1)] public string kjonn { get; set; }
+        [Required]
+        [MaxLength(255)] 
+        public string fornavn { get; set; }
+
+        [Required]
+        [MaxLength(255)] 
+        public string etternavn { get; set; }
+
+        [Required]
+        [MaxLength(1024)] 
+        public string epost { get; set; }
+
+        [Required]
+        [MaxLength(1)] 
+        public string kjonn { get; set; }
+
+        [Required]
         public string fodselsdato { get; set; }
-        [MaxLength(128)] public string gateadresse { get; set; }
-        [MaxLength(11)] public string postnummerid { get; set; }
-        [MaxLength(50)] public string telefon { get; set; }
 
-        // [MaxLength(11)] public int? brukerkonto { get; set; }
-        // [MaxLength(11)] public int? arb_status { get; set; }
+        [Required]
+        [MaxLength(128)] 
+        public string gateadresse { get; set; }
+        
+        [Required]
+        [MaxLength(11)] 
+        public string postnummerid { get; set; }
 
-        public Personal UpdateEntityFromModel(Personal entity)
+        [Required]
+        [MaxLength(50)] 
+        public string telefon { get; set; }
+
+        public override Personal UpdateEntityFromModel(Personal entity)
         {
-            if (fornavn != null) entity.fornavn = fornavn;
-            if (etternavn != null) entity.etternavn = etternavn;
-            if (epost != null) {
-                if (epost.Trim().Equals("")) entity.epost = null;
-                else entity.epost = epost;
-            }
-            if (kjonn != null) entity.kjonn = kjonn;
-            if (fodselsdato != null)
-            {
-                if (fodselsdato.Trim().Equals("")) entity.fodselsdato = null; 
-                else entity.fodselsdato = DateTime.Parse(fodselsdato);
-            } 
-            if (gateadresse != null) {
-                if (gateadresse.Trim().Equals("")) entity.gateadresse = null;
-                else entity.gateadresse = gateadresse;
-            } 
-            if (postnummerid != null) {
-                if (postnummerid.Trim().Equals("")) entity.postnummerid = null;
-                else entity.postnummerid = Int32.Parse(postnummerid);
-            }
-            if (telefon != null) {
-                if (telefon.Trim().Equals("")) entity.telefon = null;
-                else entity.telefon = telefon;
-            }
+            entity.fornavn = fornavn;
+            entity.etternavn = etternavn;
+            entity.epost = epost;
+            entity.kjonn = kjonn;
+            entity.fodselsdato = DateTime.Parse(fodselsdato);
+            entity.gateadresse = gateadresse;
+            entity.postnummerid = Int32.Parse(postnummerid);
+            entity.telefon = telefon;
             return entity;
         }
     }

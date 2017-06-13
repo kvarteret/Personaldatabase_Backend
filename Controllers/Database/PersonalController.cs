@@ -71,6 +71,22 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+
+            // Check if entity exists
+            if (entity == null) return NotFound();
+
+            // Remove entity and check for failure
+            dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return BadRequest(UnknownError);
+
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
         public int GetPingvinSum(int id)
         {
             var historie = _context.Historie.Where(entity => (entity.id_personal == id)).ToList();
@@ -106,17 +122,6 @@ namespace KvarteretBackend.Controllers.Database
                 }
             }
             return result;
-        }
-
-        [HttpGet("{id:int}")]
-        public IActionResult Remove(int id)
-        {
-            var entity = Get(id);
-            if (entity == null) return NotFound();
-            dbSet.Remove(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
-            return Ok();
         }
 
         [HttpPost]
