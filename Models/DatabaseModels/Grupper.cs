@@ -11,13 +11,9 @@ namespace KvarteretBackend.Models.Database
         [MaxLength(5)] public int aktiv_til_og_med { get; set; }
         [MaxLength(11)] public int? id_overgruppe { get; set; }
 
-        public Grupper(string navn, string beskrivelse, bool aktiv, int aktiv_til_og_med, int? id_overgruppe) 
+        public Grupper() : base()
         {
-            this.navn = navn;
-            this.beskrivelse = beskrivelse;
-            this.aktiv = aktiv;
-            this.aktiv_til_og_med = aktiv_til_og_med;
-            this.id_overgruppe = id_overgruppe;
+            
         }
     }
 }
