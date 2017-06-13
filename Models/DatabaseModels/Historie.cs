@@ -11,9 +11,14 @@ namespace KvarteretBackend.Models.Database
         [MaxLength(11)] public int? id_verv { get; set; }
         [MaxLength(5)] public int semester { get; set; }
         public bool signert_kontrakt { get; set; }
+
+        public Historie() : base()
+        {
+            
+        }
     }
 
-    public class HistorieAddModel
+    public class HistorieAddModel: AddModel<Historie> 
     {
         [Required]
         [MaxLength(11)]
@@ -33,7 +38,7 @@ namespace KvarteretBackend.Models.Database
         public bool signert_kontrakt { get; set; }
     }
 
-    public class HistorieUpdateModel
+    public class HistorieUpdateModel : UpdateModel<Historie>
     {
         [ForeignKey("verv")]
         [MaxLength(11)] 
@@ -46,7 +51,7 @@ namespace KvarteretBackend.Models.Database
         [Required]
         public bool signert_kontrakt { get; set; }
 
-        public Historie UpdateEntityFromModel(Historie entity)
+        public override Historie UpdateEntityFromModel(Historie entity)
         {
             entity.id_verv = id_verv;
             entity.semester = semester;

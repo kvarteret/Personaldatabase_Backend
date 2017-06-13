@@ -8,6 +8,11 @@ namespace KvarteretBackend.Models.Database
         [MaxLength(11)] public int id_personal { get; set; }
         [MaxLength(512)] public string navn { get; set; }
         [MaxLength(50)] public string telefon { get; set; }
+
+        public Paarorende() : base()
+        {
+            
+        }
     }
 
     public class PaarorendeUpdateModel : KvarteretModel

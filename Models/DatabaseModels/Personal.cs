@@ -16,6 +16,11 @@ namespace KvarteretBackend.Models.Database
         [MaxLength(128)] public string gateadresse { get; set; }
         [MaxLength(11)] public int? postnummerid { get; set; }
         [MaxLength(50)] public string telefon { get; set; }
+
+        public Personal() : base()
+        {
+            
+        }
     }
 
     public class PersonalListItemModel : KvarteretModel

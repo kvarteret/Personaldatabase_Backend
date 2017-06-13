@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Data;
+using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,45 +13,56 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class HistorieController : DatabaseController
     {
-        private DbSet<Historie> dbSet;
+        private DbSet<Historie> _dbSet;
 
         public HistorieController(KvarteretDbContext context) : base(context)
         {
-            this.dbSet = _context.Historie;
+            this._dbSet = _context.Historie;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody] string json)
+        [ValidateModel]
+        public IActionResult Add([FromBody] HistorieAddModel model)
         {
-            var entity = JsonConvert.DeserializeObject<Historie>(json);
+            var entity = model.ToEntity();
 
-            
-            dbSet.Add(entity);
+            _dbSet.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody] string json)
+        [ValidateModel]
+        public IActionResult Update([FromBody] HistorieUpdateModel model)
         {
-            var entity = JsonConvert.DeserializeObject<Historie>(json);
-            dbSet.Update(entity);
+            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+
+            // Update the entity based on the model
+            entity = model.UpdateEntityFromModel(entity);
+
+            // Update entity and check for failure
+            _dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Historie Get(int id)
         {
-            return dbSet.Find(id);
+            return _dbSet.Find(id);
         }
 
         [HttpGet("{personalId:int}")]
         public List<Historie> GetAll(int personalId)
         {
-            return dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
+            return _dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
         }
 
         [HttpGet("{id:int}")]
@@ -58,7 +70,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = Get(id);
             if (entity == null) return NotFound();
-            dbSet.Remove(entity);
+            _dbSet.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return NotFound();
             return Ok();
