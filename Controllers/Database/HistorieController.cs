@@ -62,8 +62,7 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet("{personalId:int}")]
         public List<Historie> GetAll(int personalId)
         {
-<<<<<<< HEAD
-            return dbSet.Where(entity => (entity.id_personal == personalId)).OrderByDescending(x => x.semester).ToList();
+            return _dbSet.Where(entity => (entity.id_personal == personalId)).OrderByDescending(x => x.semester).ToList();
         }
 
         [HttpGet("{personalId:int}")]
@@ -82,7 +81,7 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet("{gruppeId:int}")]
         public List<HistorieByPerson> GetAllForGruppe(int gruppeId)
         {
-            List<Historie> result = dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ToList();
+            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ToList();
             return result.Select(x => GetByPersonModel(x)).ToList();
         }
 
@@ -92,9 +91,6 @@ namespace KvarteretBackend.Controllers.Database
             string verv = _context.Verv.Find(historie.id_verv).verv;
             List<Personal_Kort> internkort = _context.Personal_Kort.Where(entity => entity.id_personal == personal.id).ToList();
             return new HistorieByGruppe(personal.GetFullName(), verv, personal.telefon, internkort, historie.semester, historie.signert_kontrakt);
-=======
-            return _dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
->>>>>>> d2a3f60168ea7daf83c328f348df28a9e7ab014d
         }
 
         [HttpGet("{id:int}")]

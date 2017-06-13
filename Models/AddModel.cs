@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Generic
 {
     public abstract class AddModel<T>
     {

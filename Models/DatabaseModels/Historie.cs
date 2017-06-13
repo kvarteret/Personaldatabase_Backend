@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -19,7 +20,6 @@ namespace KvarteretBackend.Models.Database
         }
     }
 
-<<<<<<< HEAD
     public class HistorieByPerson : KvarteretModel
     {
         public string gruppenavn { get; set; }
@@ -59,11 +59,7 @@ namespace KvarteretBackend.Models.Database
     }
 
 
-
-    public class HistorieAddModel
-=======
     public class HistorieAddModel: AddModel<Historie> 
->>>>>>> d2a3f60168ea7daf83c328f348df28a9e7ab014d
     {
         [Required]
         [MaxLength(11)]

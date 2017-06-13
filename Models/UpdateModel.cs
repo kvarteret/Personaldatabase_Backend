@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Generic
 {
     public abstract class UpdateModel<T>
     {
