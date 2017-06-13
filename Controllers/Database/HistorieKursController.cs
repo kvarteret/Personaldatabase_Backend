@@ -51,6 +51,30 @@ namespace KvarteretBackend.Controllers.Database
             return dbSet.Where(p => (p.id_personal == personalId)).ToList();
         }
 
+        [HttpGet("{personalId}")]
+        public List<Historie_KursListItemForPerson> GetAllByPerson(int personalId)
+        {
+            List<Historie_Kurs> result = dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
+            return result.Select(x => GetListItemForPersonModel(x)).ToList();
+        }
+
+        [HttpGet("{kursId}")]
+        public List<Historie_KursListItemForKurs> GetAllByKurs(int kursId)
+        {
+            List<Historie_Kurs> result = dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
+            return result.Select(x => GetListItemForKursModel(x)).ToList();
+        }
+
+        private Historie_KursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
+        {
+            return new Historie_KursListItemForKurs(_context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
+        }
+
+        private Historie_KursListItemForPerson GetListItemForPersonModel(Historie_Kurs historie)
+        {
+            return new Historie_KursListItemForPerson(_context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
+        }
+
         [HttpGet("{id:int}")]
         public IActionResult Remove(int id)
         {
