@@ -13,6 +13,26 @@ namespace KvarteretBackend.Models.Database
         public bool signert_kontrakt { get; set; }
     }
 
+        public class HistorieByPerson : KvarteretModel
+    {
+        public string gruppenavn { get; set; }
+        public string verv { get; set; }
+        public int pingvinPoeng { get; set; }
+        [MaxLength(5)] public int semester { get; set; }
+        public bool signert_kontrakt { get; set; }
+
+        public HistorieByPerson(string gruppenavn, string verv, int pingvinPoeng, int semester, bool signert_kontrakt)
+        {
+            this.gruppenavn = gruppenavn;
+            this.verv = verv;
+            this.pingvinPoeng = pingvinPoeng;
+            this.semester = semester;
+            this.signert_kontrakt = signert_kontrakt;
+        }
+    }
+
+
+
     public class HistorieAddModel
     {
         [Required]

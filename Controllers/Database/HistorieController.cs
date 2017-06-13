@@ -53,6 +53,19 @@ namespace KvarteretBackend.Controllers.Database
             return dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
         }
 
+                [HttpGet("{personalId:int}")]
+        public List<HistorieByPerson> GetAllForPerson(int personalId)
+        {
+            return GetAll(personalId).Select(x => GetByPersonModel(x)).ToList();
+        }
+
+        private HistorieByPerson GetByPersonModel(Historie historie)
+        {
+            string gruppenavn = _context.Grupper.Find(historie.id_gruppe).navn;
+            Verv verv = _context.Verv.Find(historie.id_verv);
+            return new HistorieByPerson(gruppenavn, verv.verv, verv.pingvinpoeng, historie.semester, historie.signert_kontrakt);
+        }
+
         [HttpGet("{id:int}")]
         public IActionResult Remove(int id)
         {
