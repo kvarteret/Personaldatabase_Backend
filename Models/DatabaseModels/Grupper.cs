@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
@@ -12,7 +13,11 @@ namespace KvarteretBackend.Models.Database
         public int aktiv_til_og_med { get; set; }
         public int? id_overgruppe { get; set; }
 
-        public Grupper() : base() { }
+        public Grupper() : base()
+        {
+            this.aktiv = true;
+            this.aktiv_til_og_med = 0;
+        }
     }
 
     public class GrupperAddModel : AddModel<Grupper>

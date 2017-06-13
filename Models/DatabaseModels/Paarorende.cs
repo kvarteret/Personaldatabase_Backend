@@ -1,23 +1,43 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {
     public class Paarorende : KvarteretModel
     {
-        [MaxLength(11)] public int id_personal { get; set; }
-        [MaxLength(512)] public string navn { get; set; }
-        [MaxLength(50)] public string telefon { get; set; }
+        public int id_personal { get; set; }
+        public string navn { get; set; }
+        public string telefon { get; set; }
 
-        public Paarorende() : base()
-        {
-            
-        }
+        public Paarorende() : base() { }
     }
 
-    public class PaarorendeUpdateModel : KvarteretModel
+    public class PaarorendeAddModel : AddModel<Paarorende>
     {
-        [MaxLength(512)] public string navn { get; set; }
-        [MaxLength(50)] public string telefon { get; set; }
+        [Required]
+        public int id_personal { get; set; }
+
+        [Required]
+        public string navn { get; set; }
+
+        [Required]
+        public string telefon { get; set; }
+    }
+
+    public class PaarorendeUpdateModel : UpdateModel<Paarorende>
+    {
+        [Required]
+        public string navn { get; set; }
+        
+        [Required]
+        public string telefon { get; set; }
+
+        public override Paarorende UpdateEntityFromModel(Paarorende entity)
+        {
+            entity.navn = navn;
+            entity.telefon = telefon;
+            return entity;
+        }
     }
 }

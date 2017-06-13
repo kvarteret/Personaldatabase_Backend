@@ -123,39 +123,42 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
-        public IActionResult AddKort([FromBody] string json)
+        [ValidateModel]
+        public IActionResult AddKort([FromBody] Personal_Kort entity)
         {
-            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
-            var entity = JsonConvert.DeserializeObject<Personal_Kort>(json);
-            dbSet.Add(entity);
+            // Add entity and check for failure
+            _context.Personal_Kort.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Personal_Kort GetKort(int id)
         {
-            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
-            return dbSet.Find(id);
+            return _context.Personal_Kort.Find(id);
         }
 
         [HttpGet("{personalId:int}")]
         public List<Personal_Kort> GetAllKort(int personalId)
         {
-            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
-            return dbSet.Where(entity => entity.id_personal == personalId).ToList();
+            return _context.Personal_Kort.Where(entity => entity.id_personal == personalId).ToList();
         }
 
         [HttpGet("{id:int}")]
         public IActionResult RemoveKort(int id)
         {
-            DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
             var entity = GetKort(id);
+
+            // Check if entity exists
             if (entity == null) return NotFound();
-            dbSet.Remove(entity);
+
+            // Remove entity and check for failure
+            _context.Personal_Kort.Remove(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
     }

@@ -18,14 +18,11 @@ namespace KvarteretBackend.Models.Database
         public int? postnummerid { get; set; }
         public string telefon { get; set; }
 
+        public Personal() : base() { }
+
         public string GetFullName()
         {
             return fornavn + " " + etternavn;
-        }
-
-        public Personal() : base()
-        {
-            
         }
     }
 

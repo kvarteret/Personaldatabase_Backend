@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Data;
+using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
+        [ValidateModel]
         public IActionResult Add([FromBody] GrupperAddModel model)
         {
             var entity = model.ToEntity();
@@ -33,6 +35,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
+        [ValidateModel]
         public IActionResult Update([FromBody] GrupperUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
@@ -64,41 +67,67 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+
+            // Check if entity exists
+            if (entity == null) return NotFound();
+
+            // Remove entity and check for failure
+            _dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
         public List<Kurs> GetAssociatedKurs(int id)
         {
             List<Grupper_Kurs_Kobling> koblinger = _context.Grupper_Kurs_Kobling.Where(x => x.id_gruppe == id).ToList();
             return koblinger.Select(x => _context.Kurs.Find(x.id_kurs)).ToList();
         }
 
-        [HttpGet("{id:int}")]
-        public IActionResult Remove(int id)
+        [HttpGet("{gruppeId:int}")]
+        public List<Verv> GetAssociatedVerv(int gruppeId)
         {
-            var entity = Get(id);
-            if (entity == null) return NotFound();
-            _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
-            return Ok();
+            return _context.Verv.Where(x => x.id_gruppe == gruppeId).ToList();
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
         public IActionResult AddConnection(int gruppeId, int kursId)
         {
+            var exist = _context.Grupper_Kurs_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
+
+            // Check if connection exist
+            if (exist) return Conflict(EntityAlreadyExists);
+            
             var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
+
+            // Add connection and check for failure
             _context.Grupper_Kurs_Kobling.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
         public IActionResult RemoveConnection(int gruppeId, int kursId)
         {
+            var exist = _context.Grupper_Kurs_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
+
+            // Check if connection exist
+            if (!exist) return NotFound();
+
             var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
-            if (entity == null) return NotFound();
+            
+            // Remove connection and check for failure
             _context.Grupper_Kurs_Kobling.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return NotFound();
+
             return Ok();
         }
     }

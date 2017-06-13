@@ -73,6 +73,22 @@ namespace KvarteretBackend.Controllers.Database
             return GetAll(personalId).Select(x => GetByPersonModel(x)).ToList();
         }
 
+        [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+
+            // Check if entity exists
+            if (entity == null) return NotFound();
+
+            // Remove entity and check for failure
+            _dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return BadRequest(UnknownError);
+            
+            return Ok();
+        }
+
         private HistorieByPerson GetByPersonModel(Historie historie)
         {
             string gruppenavn = _context.Grupper.Find(historie.id_gruppe).navn;
@@ -93,22 +109,6 @@ namespace KvarteretBackend.Controllers.Database
             string verv = _context.Verv.Find(historie.id_verv).verv;
             List<Personal_Kort> internkort = _context.Personal_Kort.Where(entity => entity.id_personal == personal.id).ToList();
             return new HistorieByGruppe(personal.GetFullName(), verv, personal.telefon, internkort, historie.semester, historie.signert_kontrakt);
-        }
-
-        [HttpGet("{id:int}")]
-        public IActionResult Remove(int id)
-        {
-            var entity = Get(id);
-
-            // Check if entity exists
-            if (entity == null) return NotFound();
-
-            // Remove entity and check for failure
-            _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
-            
-            return Ok();
         }
     }
 }
