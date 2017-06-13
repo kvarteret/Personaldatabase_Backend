@@ -3,11 +3,21 @@ using System.Net;
 using System.Threading.Tasks;
 using MailKit.Net.Smtp;
 using MimeKit;
+using Microsoft.Extensions.Configuration;
+using KvarteretBackend.Models;
+using Microsoft.Extensions.Options;
 
 namespace KvarteretBackend.Services
 {
-    public class AuthMessageSender : IEmailSender, ISmsSender
+    public class MessageSender : IEmailSender, ISmsSender
     {
+        private readonly AppKeys _keys;
+
+        public MessageSender(IOptions<AppKeys> options) 
+        {
+            this._keys = options.Value;
+        }   
+
         public Task SendEmailAsync(string email, string subject, string message)
         {
             var mail = new MimeMessage();
@@ -32,7 +42,7 @@ namespace KvarteretBackend.Services
                 client.AuthenticationMechanisms.Remove("XOAUTH2");
 
                 // Note: only needed if the SMTP server requires authentication
-                client.Authenticate("noreply@duodomain.no", "DUO123duo");
+                client.Authenticate("noreply@duodomain.no", _keys.EmailPassword);
 
                 client.Send(mail);
                 client.Disconnect(true);

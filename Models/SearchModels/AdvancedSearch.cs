@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Search
 {
     public class AdvancedSearch
     {

@@ -1,26 +1,26 @@
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models;
+using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
-    public class KursController : KvarteretController
+    public class KursController : DatabaseController
     {
         private DbSet<Kurs> dbSet;
 
-        public KursController(KvarteretDBContext context) : base(context)
+        public KursController(KvarteretDbContext context) : base(context)
         {
             this.dbSet = _context.Kurs;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody]string json)
+        public IActionResult Add([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Kurs>(json);
             dbSet.Add(entity);
@@ -30,7 +30,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody]string json)
+        public IActionResult Update([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Kurs>(json);
             dbSet.Update(entity);

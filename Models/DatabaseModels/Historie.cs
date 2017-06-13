@@ -1,7 +1,8 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace KvarteretBackend.Models
+namespace KvarteretBackend.Models.Database
 {
     public class Historie : KvarteretModel
     {
@@ -10,17 +11,47 @@ namespace KvarteretBackend.Models
         [MaxLength(11)] public int? id_verv { get; set; }
         [MaxLength(5)] public int semester { get; set; }
         public bool signert_kontrakt { get; set; }
-        public DateTime opprettet { get; set; }
+    }
 
-        public Historie() { }
+    public class HistorieAddModel
+    {
+        [Required]
+        [MaxLength(11)]
+        public int id_personal { get; set; }
 
-        public Historie(int id_personal, int id_gruppe, int? id_verv, int semester, bool signert_kontrakt) 
+        [Required]
+        [ForeignKey("grupper")]
+        [MaxLength(11)] public int id_gruppe { get; set; }
+
+        [ForeignKey("verv")]
+        [MaxLength(11)] public int? id_verv { get; set; }
+
+        [Required]
+        [MaxLength(5)] public int semester { get; set; }
+
+        [Required]
+        public bool signert_kontrakt { get; set; }
+    }
+
+    public class HistorieUpdateModel
+    {
+        [ForeignKey("verv")]
+        [MaxLength(11)] 
+        public int? id_verv { get; set; }
+
+        [Required]
+        [MaxLength(5)]
+        public int semester { get; set; }
+
+        [Required]
+        public bool signert_kontrakt { get; set; }
+
+        public Historie UpdateEntityFromModel(Historie entity)
         {
-            this.id_personal = id_personal;
-            this.id_gruppe = id_gruppe;
-            this.id_verv = id_verv;
-            this.semester = semester;
-            this.signert_kontrakt = signert_kontrakt;
+            entity.id_verv = id_verv;
+            entity.semester = semester;
+            entity.signert_kontrakt = signert_kontrakt;
+            return entity;
         }
     }
 }
