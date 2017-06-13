@@ -55,7 +55,7 @@ namespace KvarteretBackend.Models.Database
         }
     }
 
-    public class HistorieByPerson : KvarteretModel
+    public class HistorieListItemForPersonal : KvarteretModel
     {
         public string gruppenavn { get; set; }
         public string verv { get; set; }
@@ -63,7 +63,7 @@ namespace KvarteretBackend.Models.Database
         public int semester { get; set; }
         public bool signert_kontrakt { get; set; }
 
-        public HistorieByPerson(string gruppenavn, string verv, int pingvinPoeng, int semester, bool signert_kontrakt)
+        public HistorieListItemForPersonal(string gruppenavn, string verv, int pingvinPoeng, int semester, bool signert_kontrakt)
         {
             this.gruppenavn = gruppenavn;
             this.verv = verv;
@@ -73,7 +73,7 @@ namespace KvarteretBackend.Models.Database
         }
     }
 
-    public class HistorieByGruppe : KvarteretModel
+    public class HistorieListItemForGruppe : KvarteretModel
     {
         public string personnavn { get; set; }
         public string verv { get; set; }
@@ -82,7 +82,7 @@ namespace KvarteretBackend.Models.Database
         public int semester { get; set; }
         public bool signert_kontrakt { get; set; }
 
-        public HistorieByGruppe(string personnavn, string verv, string telefon, List<Personal_Kort> internkort, int semester, bool signert_kontrakt)
+        public HistorieListItemForGruppe(string personnavn, string verv, string telefon, List<Personal_Kort> internkort, int semester, bool signert_kontrakt)
         {
             this.personnavn = personnavn;
             this.verv = verv;

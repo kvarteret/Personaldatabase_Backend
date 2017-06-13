@@ -94,7 +94,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
-        public List<Historie> GetAllGroups(int id)
+        public List<Historie> GetAllGrupper(int id)
         {
             var historie = _context.Historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
             List<Historie> result = new List<Historie>();
@@ -147,11 +147,11 @@ namespace KvarteretBackend.Controllers.Database
             return dbSet.Where(entity => entity.id_personal == personalId).ToList();
         }
 
-        [HttpGet("{id:int}")]
-        public IActionResult RemoveKort(int id)
+        [HttpGet("{kortId:int}")]
+        public IActionResult RemoveKort(int kortId)
         {
             DbSet<Personal_Kort> dbSet = _context.Personal_Kort;
-            var entity = GetKort(id);
+            var entity = GetKort(kortId);
             if (entity == null) return NotFound();
             dbSet.Remove(entity);
             var result = _context.SaveChanges();

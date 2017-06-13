@@ -53,7 +53,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}")]
-        public List<Verv> GetAllByGroup(int gruppeId)
+        public List<Verv> GetAllForGruppe(int gruppeId)
         {
             return dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
         }

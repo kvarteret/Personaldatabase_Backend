@@ -52,14 +52,14 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{personalId}")]
-        public List<Historie_KursListItemForPerson> GetAllByPerson(int personalId)
+        public List<Historie_KursListItemForPerson> GetAllForPersonal(int personalId)
         {
             List<Historie_Kurs> result = dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForPersonModel(x)).ToList();
         }
 
         [HttpGet("{kursId}")]
-        public List<Historie_KursListItemForKurs> GetAllByKurs(int kursId)
+        public List<Historie_KursListItemForKurs> GetAllForKurs(int kursId)
         {
             List<Historie_Kurs> result = dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForKursModel(x)).ToList();
