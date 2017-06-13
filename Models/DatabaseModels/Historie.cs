@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -13,7 +14,7 @@ namespace KvarteretBackend.Models.Database
         public bool signert_kontrakt { get; set; }
     }
 
-        public class HistorieByPerson : KvarteretModel
+    public class HistorieByPerson : KvarteretModel
     {
         public string gruppenavn { get; set; }
         public string verv { get; set; }
@@ -26,6 +27,26 @@ namespace KvarteretBackend.Models.Database
             this.gruppenavn = gruppenavn;
             this.verv = verv;
             this.pingvinPoeng = pingvinPoeng;
+            this.semester = semester;
+            this.signert_kontrakt = signert_kontrakt;
+        }
+    }
+
+    public class HistorieByGruppe : KvarteretModel
+    {
+        public string personnavn { get; set; }
+        public string verv { get; set; }
+        public string telefon { get; set; }
+        public List<Personal_Kort> internkort { get; set; }
+        [MaxLength(5)] public int semester { get; set; }
+        public bool signert_kontrakt { get; set; }
+
+        public HistorieByGruppe(string personnavn, string verv, string telefon, List<Personal_Kort> internkort, int semester, bool signert_kontrakt)
+        {
+            this.personnavn = personnavn;
+            this.verv = verv;
+            this.telefon = telefon;
+            this.internkort = internkort;
             this.semester = semester;
             this.signert_kontrakt = signert_kontrakt;
         }
