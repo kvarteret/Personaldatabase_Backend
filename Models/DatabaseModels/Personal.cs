@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
+using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -17,29 +18,14 @@ namespace KvarteretBackend.Models.Database
         [MaxLength(11)] public int? postnummerid { get; set; }
         [MaxLength(50)] public string telefon { get; set; }
 
+        public string GetFullName()
+        {
+            return fornavn + " " + etternavn;
+        }
+        
         public Personal() : base()
         {
             
-        }
-    }
-
-    public class PersonalListItemModel : KvarteretModel
-    {
-        [MaxLength(512)] public string fornavn { get; set; }
-
-        [MaxLength(512)] public string etternavn { get; set; }
-
-        public DateTime? fodselsdato { get; set; }
-
-        [MaxLength(50)] public string telefon { get; set; }
-
-        public PersonalListItemModel(int id, string fornavn, string etternavn, DateTime? fodselsdato, string telefon)
-        {
-            this.id = id;
-            this.fornavn = fornavn;
-            this.etternavn = etternavn;
-            this.fodselsdato = fodselsdato;
-            this.telefon = telefon;
         }
     }
 
@@ -87,6 +73,26 @@ namespace KvarteretBackend.Models.Database
             entity.postnummerid = Int32.Parse(postnummerid);
             entity.telefon = telefon;
             return entity;
+        }
+    }
+
+    public class PersonalListItemModel : KvarteretModel
+    {
+        [MaxLength(512)] public string fornavn { get; set; }
+
+        [MaxLength(512)] public string etternavn { get; set; }
+
+        public DateTime? fodselsdato { get; set; }
+
+        [MaxLength(50)] public string telefon { get; set; }
+
+        public PersonalListItemModel(int id, string fornavn, string etternavn, DateTime? fodselsdato, string telefon)
+        {
+            this.id = id;
+            this.fornavn = fornavn;
+            this.etternavn = etternavn;
+            this.fodselsdato = fodselsdato;
+            this.telefon = telefon;
         }
     }
 }

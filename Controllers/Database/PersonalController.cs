@@ -38,10 +38,8 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody] string json)
+        public IActionResult Update([FromBody] PersonalUpdateModel model)
         {
-            var model = JsonConvert.DeserializeObject<PersonalUpdateModel>(json);
-
             var entity = dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
 
             // Check if entity exists

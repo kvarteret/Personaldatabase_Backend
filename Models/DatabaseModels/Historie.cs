@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -15,7 +17,7 @@ namespace KvarteretBackend.Models.Database
         public Historie() : base() { }
     }
 
-    public class HistorieAddModel : AddModel<Historie> 
+    public class HistorieAddModel: AddModel<Historie> 
     {
         [Required]
         public int id_personal { get; set; }
@@ -50,6 +52,44 @@ namespace KvarteretBackend.Models.Database
             entity.semester = semester;
             entity.signert_kontrakt = signert_kontrakt;
             return entity;
+        }
+    }
+
+    public class HistorieByPerson : KvarteretModel
+    {
+        public string gruppenavn { get; set; }
+        public string verv { get; set; }
+        public int pingvinPoeng { get; set; }
+        public int semester { get; set; }
+        public bool signert_kontrakt { get; set; }
+
+        public HistorieByPerson(string gruppenavn, string verv, int pingvinPoeng, int semester, bool signert_kontrakt)
+        {
+            this.gruppenavn = gruppenavn;
+            this.verv = verv;
+            this.pingvinPoeng = pingvinPoeng;
+            this.semester = semester;
+            this.signert_kontrakt = signert_kontrakt;
+        }
+    }
+
+    public class HistorieByGruppe : KvarteretModel
+    {
+        public string personnavn { get; set; }
+        public string verv { get; set; }
+        public string telefon { get; set; }
+        public List<Personal_Kort> internkort { get; set; }
+        public int semester { get; set; }
+        public bool signert_kontrakt { get; set; }
+
+        public HistorieByGruppe(string personnavn, string verv, string telefon, List<Personal_Kort> internkort, int semester, bool signert_kontrakt)
+        {
+            this.personnavn = personnavn;
+            this.verv = verv;
+            this.telefon = telefon;
+            this.internkort = internkort;
+            this.semester = semester;
+            this.signert_kontrakt = signert_kontrakt;
         }
     }
 }
