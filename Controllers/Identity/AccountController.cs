@@ -184,7 +184,7 @@ namespace KvarteretBackend.Controllers.Identity
         [ValidateModel]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordModel model)
         {
-            var user = await GetCurrentUserAsync();
+            var user = await _userManager.FindByNameAsync(model.Username);
             if (user == null)
             {
                 return NotFound();

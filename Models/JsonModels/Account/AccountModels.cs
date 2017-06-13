@@ -93,6 +93,9 @@ namespace KvarteretBackend.Models.Json
     public class ChangePasswordModel
     {
         [Required]
+        public string Username { get; set; }
+
+        [Required]
         [DataType(DataType.Password)]
         public string OldPassword { get; set; }
 

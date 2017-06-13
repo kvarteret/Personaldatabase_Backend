@@ -12,43 +12,55 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class GrupperController : DatabaseController
     {
-        private DbSet<Grupper> dbSet;
+        private DbSet<Grupper> _dbSet;
 
         public GrupperController(KvarteretDbContext context) : base(context)
         {
-            this.dbSet = _context.Grupper;
+            this._dbSet = _context.Grupper;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody] string json)
+        public IActionResult Add([FromBody] GrupperAddModel model)
         {
-            var entity = JsonConvert.DeserializeObject<Grupper>(json);
-            dbSet.Add(entity);
+            var entity = model.ToEntity();
+
+            // Add entity and check for failure
+            _dbSet.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody] string json)
+        public IActionResult Update([FromBody] GrupperUpdateModel model)
         {
-            var entity = JsonConvert.DeserializeObject<Grupper>(json);
-            dbSet.Update(entity);
+            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+
+            // Update the entity based on the model
+            entity = model.UpdateEntityFromModel(entity);
+
+            // Update entity and check for failure
+            _dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Grupper Get(int id)
         {
-            return dbSet.Find(id);
+            return _dbSet.Find(id);
         }
 
         [HttpGet]
         public List<Grupper> GetAll()
         {
-            return dbSet.ToList();
+            return _dbSet.ToList();
         }
 
         [HttpGet("{id:int}")]
@@ -63,7 +75,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = Get(id);
             if (entity == null) return NotFound();
-            dbSet.Remove(entity);
+            _dbSet.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return NotFound();
             return Ok();
