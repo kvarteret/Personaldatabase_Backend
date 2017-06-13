@@ -1,38 +1,60 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {
     public class Historie_Kurs : KvarteretModel
     {
-        [MaxLength(11)] public int id_personal { get; set; }
-        [MaxLength(11)] public int id_kurs { get; set; }
-        [MaxLength(5)] public int gjennomfort_dato { get; set; }
+        public int id_personal { get; set; }
+        public int id_kurs { get; set; }
+        public int gjennomfort_dato { get; set; }
 
-        public Historie_Kurs() : base()
+        public Historie_Kurs() : base() { }
+    }
+
+    public class HistorieKursAddModel : AddModel<Historie_Kurs>
+    {
+        [Required]
+        public int id_personal { get; set; }
+
+        [Required]
+        public int id_kurs { get; set; }
+
+        [Required]
+        public int gjennomfort_dato { get; set; }
+    }
+
+    public class HistorieKursUpdateModel : UpdateModel<Historie_Kurs>
+    {
+        [Required]
+        public int gjennomfort_dato { get; set; }
+
+        public override Historie_Kurs UpdateEntityFromModel(Historie_Kurs entity)
         {
-            
+            entity.gjennomfort_dato = gjennomfort_dato;
+            return entity;
         }
     }
 
-    public class Historie_KursListItemForKurs : KvarteretModel
+    public class HistorieKursListItemForKurs : KvarteretModel
     {
         public string personnavn { get; set; }
         public int semester { get; set; }
 
-        public Historie_KursListItemForKurs(string personnavn, int semester)
+        public HistorieKursListItemForKurs(string personnavn, int semester)
         {
             this.personnavn = personnavn;
             this.semester = semester;
         }
     }
 
-    public class Historie_KursListItemForPerson : KvarteretModel
+    public class HistorieKursListItemForPerson : KvarteretModel
     {
         public string kursnavn { get; set; }
         public int semester { get; set; }
 
-        public Historie_KursListItemForPerson(string kursnavn, int semester)
+        public HistorieKursListItemForPerson(string kursnavn, int semester)
         {
             this.kursnavn = kursnavn;
             this.semester = semester;

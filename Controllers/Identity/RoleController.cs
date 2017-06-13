@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using KvarteretBackend.Constants;
+using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Models.JsonModels;
 using KvarteretBackend.Services;
@@ -35,7 +36,7 @@ namespace KvarteretBackend.Controllers.Identity
         public async Task<IActionResult> Add([FromBody] string json)
         {
             var model = JsonConvert.DeserializeObject<AddRoleModel>(json);
-            
+
             if (ModelState.IsValid)
             {
                 var role = new Role();
@@ -50,34 +51,33 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
+        [ValidateModel]
         [Authorize(Policy = AuthConstants.Admin)]
-        public async Task<IActionResult> AddUserToRole([FromBody] string json)
+        public async Task<IActionResult> AddUserToRole([FromBody] AddUserToRoleModel model)
         {
-            var model = JsonConvert.DeserializeObject<AddUserToRoleModel>(json);
-
-            if (ModelState.IsValid)
+            User user = null;
+            if (model.UserId != null)
             {
-                User user = null;
-                if (model.UserId != null)
-                {
-                    user = await _userManager.FindByIdAsync(model.UserId.ToString());
-                }
-                else if (model.Username != null)
-                {
-                    user = await _userManager.FindByNameAsync(model.Username);
-                }
-                else
-                {
-                    return BadRequest(ErrorsInJSONInput);
-                }
-                var role = await _roleManager.FindByNameAsync(model.RoleName);
-                var result = await _userManager.AddToRoleAsync(user, role.Name);
-                if (result.Succeeded)
-                {
-                    return Ok();
-                }
+                user = await _userManager.FindByIdAsync(model.UserId.ToString());
             }
-            return BadRequest();
+            else if (model.Username != null)
+            {
+                user = await _userManager.FindByNameAsync(model.Username);
+            }
+            else
+            {
+                return BadRequest(ErrorsInJSONInput);
+            }
+            var role = await _roleManager.FindByNameAsync(model.RoleName);
+            var result = await _userManager.AddToRoleAsync(user, role.Name);
+            if (result.Succeeded)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest();
+            }
         }
     }
 }

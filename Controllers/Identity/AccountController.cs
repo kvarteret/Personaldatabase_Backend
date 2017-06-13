@@ -54,7 +54,6 @@ namespace KvarteretBackend.Controllers.Identity
         [AllowAnonymous]
         public async Task<IActionResult> CreateToken([FromBody] LoginModel model)
         {
-            Console.WriteLine(JsonConvert.SerializeObject(model));
             try
             {
                 var user = await _userService.GetUserByUsername(model.Username);
@@ -95,7 +94,7 @@ namespace KvarteretBackend.Controllers.Identity
                 _logger.LogError(ex.Message);
             }
 
-            return BadRequest("Failed to login");
+            return BadRequest("Failed to login.");
         }
 
         [HttpPost]
@@ -104,84 +103,73 @@ namespace KvarteretBackend.Controllers.Identity
         {
             var model = JsonConvert.DeserializeObject<RegisterModel>(json);
 
-            if (ModelState.IsValid)
+            var user = new User { UserName = model.Username, Name = model.Name, Email = model.Email };
+            var result = await _userManager.CreateAsync(user, model.Password);
+            if (result.Succeeded)
             {
-                var user = new User { UserName = model.Username, Name = model.Name, Email = model.Email };
-                var result = await _userManager.CreateAsync(user, model.Password);
-                if (result.Succeeded)
-                {
-                    // Implement to enable email-verification
-                    // Send an email with this link 
-                    /*
-                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                    var callbackUrl = Url.Action("ConfirmEmail", "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
-                    await _emailSender.SendEmailAsync(model.Email, "Confirm your account",
-                        "Please confirm your account by clicking this link: <a href=\"" + callbackUrl + "\">link</a>");
-                    */
-                    await _signInManager.SignInAsync(user, isPersistent: false);
+                // Implement to enable email-verification
+                // Send an email with this link 
+                /*
+                var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                var callbackUrl = Url.Action("ConfirmEmail", "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
+                await _emailSender.SendEmailAsync(model.Email, "Confirm your account",
+                    "Please confirm your account by clicking this link: <a href=\"" + callbackUrl + "\">link</a>");
+                */
+                await _signInManager.SignInAsync(user, isPersistent: false);
 
-                    _logger.LogInformation(3, "User created a new account with password.");
-                    var createdUser = GetCurrentUserAsync();
+                _logger.LogInformation(3, "User created a new account with password.");
+                var createdUser = GetCurrentUserAsync();
 
-                    return Ok();
-                }
-                else
-                {
-                    var errorString = "";
-                    var errors = result.Errors;
-                    foreach (var err in errors)
-                    {
-                        errorString += err.Description + " ";
-                    }
-                    ModelState.AddModelError(string.Empty, "Invalid register attempt.");
-                    return BadRequest("Registration failed.\nError: " + errorString.TrimEnd());
-                }
+                return Ok();
             }
-
-            // If we got this far, something failed
-            return BadRequest();
+            else
+            {
+                var errorString = "";
+                var errors = result.Errors;
+                foreach (var err in errors)
+                {
+                    errorString += err.Description + " ";
+                }
+                ModelState.AddModelError(string.Empty, "Invalid register attempt.");
+                return BadRequest("Registration failed.\nError: " + errorString.TrimEnd());
+            }
         }
 
         [HttpPost]
+        [ValidateModel]
         public async Task<IActionResult> Login([FromBody] LoginModel model)
         {
-            if (ModelState.IsValid)
+            var result = await _signInManager.PasswordSignInAsync(model.Username, model.Password, model.RememberMe, lockoutOnFailure: true);
+            if (result.Succeeded)
             {
-                var result = await _signInManager.PasswordSignInAsync(model.Username, model.Password, model.RememberMe, lockoutOnFailure: true);
-                if (result.Succeeded)
-                {
-                    _logger.LogInformation(1, "User logged in.");
+                _logger.LogInformation(1, "User logged in.");
 
-                    // Update the time of the last login
-                    var user = await _userManager.FindByNameAsync(model.Username);
-                    user.LastLogin = DateTime.Now;
-                    await _userManager.UpdateAsync(user);
+                // Update the time of the last login
+                var user = await _userManager.FindByNameAsync(model.Username);
+                user.LastLogin = DateTime.Now;
+                await _userManager.UpdateAsync(user);
 
-                    return Ok(new AccountOutputModel(user.Id, user.UserName, user.Name, user.Email, await _userService.GetRoleName(user)));
-                }
-                /* Add and modify this to implement TwoFactor
-                if (result.RequiresTwoFactor)
-                {
-                    return RedirectToAction(nameof(SendCode), new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
-                }
-                */
-                if (result.IsLockedOut)
-                {
-                    _logger.LogWarning(2, "User account locked out.");
-                    var user = await _userService.GetUserByUsername(model.Username);
-                    var lockoutEndLocal = user.LockoutEnd.Value.LocalDateTime.ToLocalTime();
-                    var returnMessage = "User account has been locked out. Lockout ends: " + lockoutEndLocal;
-                    return Forbidden(returnMessage);
-                }
-                else
-                {
-                    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-                    return BadRequest("Invalid login attempt. Have you verified your email?");
-                }
+                return Ok(new AccountOutputModel(user.Id, user.UserName, user.Name, user.Email, await _userService.GetRoleName(user)));
             }
-
-            // If we got this far, something failed
-            return BadRequest();
+            /* Add and modify this to implement TwoFactor
+            if (result.RequiresTwoFactor)
+            {
+                return RedirectToAction(nameof(SendCode), new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
+            }
+            */
+            if (result.IsLockedOut)
+            {
+                _logger.LogWarning(2, "User account locked out.");
+                var user = await _userService.GetUserByUsername(model.Username);
+                var lockoutEndLocal = user.LockoutEnd.Value.LocalDateTime.ToLocalTime();
+                var returnMessage = "User account has been locked out. Lockout ends: " + lockoutEndLocal;
+                return Forbidden(returnMessage);
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                return BadRequest("Invalid login attempt. Have you verified your email?");
+            }
         }
 
         [HttpPost]
@@ -193,13 +181,10 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
+        [ValidateModel]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            var user = await GetCurrentUserAsync();
+            var user = await _userManager.FindByNameAsync(model.Username);
             if (user == null)
             {
                 return NotFound();
@@ -213,13 +198,16 @@ namespace KvarteretBackend.Controllers.Identity
                     _logger.LogInformation(3, "User changed their password successfully.");
                     return Ok();
                 }
-                AddErrors(result);
-                var errorString = "";
-                foreach (var error in result.Errors)
+                else
                 {
-                    errorString += error.Description + ". ";
+                    AddErrors(result);
+                    var errorString = "";
+                    foreach (var error in result.Errors)
+                    {
+                        errorString += error.Description + ". ";
+                    }
+                    return BadRequest(errorString.TrimEnd());
                 }
-                return BadRequest(errorString.TrimEnd());
             }
         }
 
@@ -232,7 +220,6 @@ namespace KvarteretBackend.Controllers.Identity
 
             if (user == null) // || !(await _userManager.IsEmailConfirmedAsync(user))) ==> We are not using email confirmation
             {
-                // Don't reveal that the user does not exist or is not confirmed
                 return NotFound();
             }
 
@@ -245,13 +232,10 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
+        [ValidateModel]
         [AllowAnonymous]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest();
-            }
             var user = await _userManager.FindByNameAsync(model.Username);
             if (user == null)
             {

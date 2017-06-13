@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Data;
+using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,56 +13,86 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class HistorieKursController : DatabaseController
     {
-        private DbSet<Historie_Kurs> dbSet;
+        private DbSet<Historie_Kurs> _dbSet;
 
         public HistorieKursController(KvarteretDbContext context) : base(context)
         {
-            this.dbSet = _context.Historie_Kurs;
+            this._dbSet = _context.Historie_Kurs;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody] string json)
+        [ValidateModel]
+        public IActionResult Add([FromBody] HistorieKursAddModel model)
         {
-            var entity = JsonConvert.DeserializeObject<Historie_Kurs>(json);
-            dbSet.Add(entity);
+            var entity = model.ToEntity();
+
+            // Add entity and check for failure
+            _dbSet.Add(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(UnknownError);
+
             return Ok();
         }
 
         [HttpPost]
-        public IActionResult Update([FromBody] string json)
+        [ValidateModel]
+        public IActionResult Update([FromBody] HistorieKursUpdateModel model)
         {
-            var entity = JsonConvert.DeserializeObject<Historie_Kurs>(json);
-            dbSet.Update(entity);
+            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+
+            // Update entity based on the model
+            entity = model.UpdateEntityFromModel(entity);
+
+            // Update entity and check for failure
+            _dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return StatusCode(422, entity);
+            if (result == 0) return BadRequest(entity);
+
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         public Historie_Kurs Get(int id)
         {
-            return dbSet.Find(id);
+            return _dbSet.Find(id);
         }
 
         [HttpGet("{personalId}")]
         public List<Historie_Kurs> GetAll(int personalId)
         {
-            return dbSet.Where(p => (p.id_personal == personalId)).ToList();
+            return _dbSet.Where(p => (p.id_personal == personalId)).ToList();
+        }
+
+        [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+
+            // Check if entity exists
+            if (entity == null) return NotFound();
+
+            // Remove entity and check for failure
+            _dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return NotFound();
+
+            return Ok();
         }
 
         [HttpGet("{personalId}")]
         public List<Historie_KursListItemForPerson> GetAllForPersonal(int personalId)
         {
-            List<Historie_Kurs> result = dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
+            List<Historie_Kurs> result = _dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForPersonModel(x)).ToList();
         }
 
         [HttpGet("{kursId}")]
         public List<Historie_KursListItemForKurs> GetAllForKurs(int kursId)
         {
-            List<Historie_Kurs> result = dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
+            List<Historie_Kurs> result = _dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForKursModel(x)).ToList();
         }
 
@@ -73,17 +104,6 @@ namespace KvarteretBackend.Controllers.Database
         private Historie_KursListItemForPerson GetListItemForPersonModel(Historie_Kurs historie)
         {
             return new Historie_KursListItemForPerson(_context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
-        }
-
-        [HttpGet("{id:int}")]
-        public IActionResult Remove(int id)
-        {
-            var entity = Get(id);
-            if (entity == null) return NotFound();
-            dbSet.Remove(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
-            return Ok();
         }
     }
 }

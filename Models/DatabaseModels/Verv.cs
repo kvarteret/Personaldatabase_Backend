@@ -1,17 +1,43 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {
     public class Verv : KvarteretModel
     {
-        [MaxLength(255)] public string verv { get; set; }
-        [MaxLength(11)] public int id_gruppe { get; set; }
-        [MaxLength(11)] public int pingvinpoeng { get; set; }
+        public string verv { get; set; }
+        public int id_gruppe { get; set; }
+        public int pingvinpoeng { get; set; }
 
-        public Verv() : base()
+        public Verv() : base() { }
+    }
+
+    public class VervAddModel : AddModel<Verv>
+    {
+        [Required]
+        public string verv { get; set; }
+
+        [Required]
+        public int id_gruppe { get; set; }
+
+        [Required]
+        public int pingvinpoeng { get; set; }
+    }
+
+    public class VervUpdateModel : UpdateModel<Verv>
+    {
+        [Required]
+        public string verv { get; set; }
+
+        [Required]
+        public int pingvinpoeng { get; set; }
+
+        public override Verv UpdateEntityFromModel(Verv entity)
         {
-            
+            entity.verv = verv;
+            entity.pingvinpoeng = pingvinpoeng;
+            return entity;
         }
     }
 }
