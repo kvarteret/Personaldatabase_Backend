@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Data;
+using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,33 +15,32 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class PersonalController : DatabaseController
     {
-        private DbSet<Personal> dbSet;
+        private DbSet<Personal> _dbSet;
 
         public PersonalController(KvarteretDbContext context) : base(context)
         {
-            this.dbSet = _context.Personal;
+            this._dbSet = _context.Personal;
         }
 
         [HttpPost]
-        public IActionResult Add([FromBody] string json)
+        [ValidateModel]
+        public IActionResult Add([FromBody] PersonalAddModel model)
         {
-            var entity = JsonConvert.DeserializeObject<Personal>(json);
-
-            // Check if username is taken
-            if (dbSet.AsNoTracking().Where(e => e.id == entity.id).Any()) return Conflict(EntityAlreadyExists);
+            var entity = model.ToEntity();
 
             // Add entity and check for failure
-            dbSet.Add(entity);
+            _dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
-            return Ok(entity.id);
+            return Ok();
         }
 
         [HttpPost]
+        [ValidateModel]
         public IActionResult Update([FromBody] PersonalUpdateModel model)
         {
-            var entity = dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
@@ -49,7 +49,7 @@ namespace KvarteretBackend.Controllers.Database
             entity = model.UpdateEntityFromModel(entity);
 
             // Update entity and check for failure
-            dbSet.Update(entity);
+            _dbSet.Update(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(entity);
 
@@ -59,13 +59,13 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet("{id:int}")]
         public Personal Get(int id)
         {
-            return dbSet.Find(id);
+            return _dbSet.Find(id);
         }
 
         [HttpGet]
         public List<PersonalListItemModel> GetAll()
         {
-            return dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon)).ToList();
+            return _dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon)).ToList();
         }
 
         [HttpGet("{id:int}")]
@@ -77,7 +77,7 @@ namespace KvarteretBackend.Controllers.Database
             if (entity == null) return NotFound();
 
             // Remove entity and check for failure
-            dbSet.Remove(entity);
+            _dbSet.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 

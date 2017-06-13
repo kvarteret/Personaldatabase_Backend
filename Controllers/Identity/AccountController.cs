@@ -224,30 +224,24 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
+        [ValidateModel]
         [AllowAnonymous]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordModel model)
         {
             var user = await _userManager.FindByNameAsync(model.Username);
 
-            if (ModelState.IsValid)
+            if (user == null) // || !(await _userManager.IsEmailConfirmedAsync(user))) ==> We are not using email confirmation
             {
-                if (user == null) // || !(await _userManager.IsEmailConfirmedAsync(user))) ==> We are not using email confirmation
-                {
-                    // Don't reveal that the user does not exist or is not confirmed
-                    return NotFound();
-                }
-
-                // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=532713
-                // Send an email with this link
-                var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var callbackUrl = Url.Action(nameof(ResetPassword), "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
-                await _emailSender.SendEmailAsync(user.Email, "Reset Password",
-                    $"Please reset your password by clicking here: <a href='{callbackUrl}'>link</a>");
-                return Ok();
+                // Don't reveal that the user does not exist or is not confirmed
+                return NotFound();
             }
 
-            // If we got this far, something failed
-            return BadRequest();
+            // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=532713
+            // Send an email with this link
+            var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var message = "Provide this code while creating your new password: " + code;
+            await _emailSender.SendEmailAsync(user.Email, "Reset Password", message);
+            return Ok();
         }
 
         [HttpPost]
@@ -258,7 +252,7 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 return BadRequest();
             }
-            var user = await _userManager.FindByEmailAsync(model.Email);
+            var user = await _userManager.FindByNameAsync(model.Username);
             if (user == null)
             {
                 return NotFound();
