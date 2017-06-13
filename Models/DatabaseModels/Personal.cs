@@ -49,7 +49,9 @@ namespace KvarteretBackend.Models.Database
 
     public class PersonalListItem : KvarteretModel
     {
-        [MaxLength(512)] public string fullt_navn { get; set; }
+        [MaxLength(512)] public string fornavn { get; set; }
+
+        [MaxLength(512)] public string etternavn { get; set; }
 
         public DateTime? fodselsdato { get; set; }
 
@@ -58,7 +60,8 @@ namespace KvarteretBackend.Models.Database
         public PersonalListItem(int id, string fornavn, string etternavn, DateTime? fodselsdato, string telefon)
         {
             this.id = id;
-            this.fullt_navn = fornavn + " " + etternavn;
+            this.fornavn = fornavn;
+            this.etternavn = etternavn;
             this.fodselsdato = fodselsdato;
             this.telefon = telefon;
         }
