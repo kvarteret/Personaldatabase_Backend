@@ -91,10 +91,6 @@ namespace KvarteretBackend
                 options.Lockout.MaxFailedAccessAttempts = 10;
 
                 // Application cookie settings
-                /*
-                options.Cookies.ApplicationCookie.CookieName = "XSRF-TOKEN";
-                options.Cookies.ApplicationCookie.AuthenticationScheme = "XSRF-TOKEN";
-                */
                 options.Cookies.ApplicationCookie.Events = new CookieAuthenticationEvents
                 {
                     OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync,

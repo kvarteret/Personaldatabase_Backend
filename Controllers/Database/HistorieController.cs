@@ -23,6 +23,8 @@ namespace KvarteretBackend.Controllers.Database
         public IActionResult Add([FromBody] string json)
         {
             var entity = JsonConvert.DeserializeObject<Historie>(json);
+
+            
             dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return StatusCode(422, entity);

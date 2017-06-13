@@ -28,7 +28,7 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public List<PersonalListItem> GetSearchResults([FromBody]string json)
+        public List<PersonalListItemModel> GetSearchResults([FromBody]string json)
         {
             var entity = JsonConvert.DeserializeObject<AdvancedSearch>(json);
             HashSet<int> ids = new HashSet<int>(_context.Personal
@@ -100,7 +100,7 @@ namespace KvarteretBackend.Controllers
                 }
             }
 
-            return _context.Personal.Select(x => new PersonalListItem(x.id, x.fornavn, x.etternavn, x.fodselsdato, x.telefon)).Where(y => ids.Contains(y.id)).ToList();
+            return _context.Personal.Select(x => new PersonalListItemModel(x.id, x.fornavn, x.etternavn, x.fodselsdato, x.telefon)).Where(y => ids.Contains(y.id)).ToList();
         }
 
         private HashSet<int> getInkluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)

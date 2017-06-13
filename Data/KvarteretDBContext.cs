@@ -6,8 +6,6 @@ namespace KvarteretBackend.Data
 {
     public class KvarteretDbContext : DbContext
     {
-        public DbSet<Administratorer> Administratorer { get; set; }
-        public DbSet<Administrator_Restriksjoner> Administrator_Restriksjoner { get; set; }
         public DbSet<Grupper> Grupper { get; set; }
         public DbSet<Grupper_Kurs_Kobling> Grupper_Kurs_Kobling { get; set; }
         public DbSet<Historie> Historie { get; set; }
@@ -24,12 +22,6 @@ namespace KvarteretBackend.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
-
-            builder.Entity<Administrator_Restriksjoner>().HasKey(k => new
-            {
-                k.id_administrator,
-                k.id_gruppe,
-            });
 
             builder.Entity<Grupper_Kurs_Kobling>().HasKey(k => new
             {

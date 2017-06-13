@@ -16,38 +16,9 @@ namespace KvarteretBackend.Models.Database
         [MaxLength(128)] public string gateadresse { get; set; }
         [MaxLength(11)] public int? postnummerid { get; set; }
         [MaxLength(50)] public string telefon { get; set; }
-        public DateTime opprettet { get; set; }
-
-        /// <summary>
-        /// Empty constructor for entity framework.
-        /// </summary>
-        public Personal() 
-        { 
-            this.opprettet = DateTime.Now;
-        }
-
-        /// <summary>
-        /// Constructor for creating ingoing entities.
-        /// </summary>
-        public Personal(string fornavn, string etternavn, int? brukerkonto, string epost, int? arb_status,
-                        string kjonn, DateTime? fodselsdato, string gateadresse, int? postnummerid, string telefon)
-        {
-            this.fornavn = fornavn;
-            this.etternavn = etternavn;
-            this.brukerkonto = brukerkonto;
-            this.epost = epost;
-            this.arb_status = arb_status;
-            this.kjonn = kjonn;
-            this.fodselsdato = fodselsdato;
-            this.gateadresse = gateadresse;
-            this.postnummerid = postnummerid;
-            this.telefon = telefon;
-            this.opprettet = DateTime.Now;
-        }
-
     }
 
-    public class PersonalListItem : KvarteretModel
+    public class PersonalListItemModel : KvarteretModel
     {
         [MaxLength(512)] public string fornavn { get; set; }
 
@@ -57,7 +28,7 @@ namespace KvarteretBackend.Models.Database
 
         [MaxLength(50)] public string telefon { get; set; }
 
-        public PersonalListItem(int id, string fornavn, string etternavn, DateTime? fodselsdato, string telefon)
+        public PersonalListItemModel(int id, string fornavn, string etternavn, DateTime? fodselsdato, string telefon)
         {
             this.id = id;
             this.fornavn = fornavn;

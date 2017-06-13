@@ -231,7 +231,7 @@ namespace KvarteretBackend.Controllers.Identity
 
             if (ModelState.IsValid)
             {
-                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                if (user == null) // || !(await _userManager.IsEmailConfirmedAsync(user))) ==> We are not using email confirmation
                 {
                     // Don't reveal that the user does not exist or is not confirmed
                     return NotFound();
@@ -240,7 +240,7 @@ namespace KvarteretBackend.Controllers.Identity
                 // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=532713
                 // Send an email with this link
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var callbackUrl = Url.Action(nameof(ResetPasswordConfirmation), "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
+                var callbackUrl = Url.Action(nameof(ResetPassword), "Account", new { userId = user.Id, code = code }, protocol: HttpContext.Request.Scheme);
                 await _emailSender.SendEmailAsync(user.Email, "Reset Password",
                     $"Please reset your password by clicking here: <a href='{callbackUrl}'>link</a>");
                 return Ok();
@@ -248,14 +248,6 @@ namespace KvarteretBackend.Controllers.Identity
 
             // If we got this far, something failed
             return BadRequest();
-        }
-
-        [HttpGet]
-        [AllowAnonymous]
-        public IActionResult ResetPasswordConfirmation()
-        {
-            // TODO Return a simple verification view
-            return Ok();
         }
 
         [HttpPost]

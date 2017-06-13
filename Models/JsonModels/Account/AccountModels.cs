@@ -123,8 +123,8 @@ namespace KvarteretBackend.Models.Json
         [DataType(DataType.Password)]
         public string Password { get; set; }
 
-        [DataType(DataType.Password)]
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        [DataType(DataType.Password)]
         public string ConfirmPassword { get; set; }
 
         public string Code { get; set; }
