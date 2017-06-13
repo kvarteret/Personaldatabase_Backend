@@ -52,6 +52,13 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        public List<Grupper> GetAssociatedGrupper(int id)
+        {
+            List<Grupper_Kurs_Kobling> koblinger = _context.Grupper_Kurs_Kobling.Where(x => x.id_kurs == id).ToList();
+            return koblinger.Select(x => _context.Grupper.Find(x.id_gruppe)).ToList();
+        }
+
+        [HttpGet("{id:int}")]
         public IActionResult Remove(int id)
         {
             var entity = Get(id);

@@ -14,4 +14,17 @@ namespace KvarteretBackend.Models.Database
             
         }
     }
+
+    public class Historie_KursListItem : KvarteretModel
+    {
+        public string personnavn { get; set; }
+        public int semester { get; set; }
+
+        public Historie_KursListItem(string personnavn, int semester)
+        {
+            this.personnavn = personnavn;
+            this.semester = semester;
+        }
+    }
+
 }
