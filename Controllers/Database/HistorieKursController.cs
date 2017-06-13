@@ -83,27 +83,27 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{personalId}")]
-        public List<Historie_KursListItemForPerson> GetAllForPersonal(int personalId)
+        public List<HistorieKursListItemForPersonal> GetAllForPersonal(int personalId)
         {
             List<Historie_Kurs> result = _dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForPersonModel(x)).ToList();
         }
 
         [HttpGet("{kursId}")]
-        public List<Historie_KursListItemForKurs> GetAllForKurs(int kursId)
+        public List<HistorieKursListItemForKurs> GetAllForKurs(int kursId)
         {
             List<Historie_Kurs> result = _dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForKursModel(x)).ToList();
         }
 
-        private Historie_KursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
+        private HistorieKursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
         {
-            return new Historie_KursListItemForKurs(_context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
+            return new HistorieKursListItemForKurs(_context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
         }
 
-        private Historie_KursListItemForPerson GetListItemForPersonModel(Historie_Kurs historie)
+        private HistorieKursListItemForPersonal GetListItemForPersonModel(Historie_Kurs historie)
         {
-            return new Historie_KursListItemForPerson(_context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
+            return new HistorieKursListItemForPersonal(_context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
         }
     }
 }

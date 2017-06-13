@@ -49,12 +49,12 @@ namespace KvarteretBackend.Models.Database
         }
     }
 
-    public class HistorieKursListItemForPerson : KvarteretModel
+    public class HistorieKursListItemForPersonal : KvarteretModel
     {
         public string kursnavn { get; set; }
         public int semester { get; set; }
 
-        public HistorieKursListItemForPerson(string kursnavn, int semester)
+        public HistorieKursListItemForPersonal(string kursnavn, int semester)
         {
             this.kursnavn = kursnavn;
             this.semester = semester;
