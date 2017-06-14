@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace KvarteretBackend.Authorization
 {
-    public class HasGroupAuthorityHandler : AuthorizationHandler<GruppeadminRequirement, Grupper_Admin_Kobling>
+    public class HasGroupAuthorityHandler : AuthorizationHandler<GruppeadminRequirement>
     {
         private readonly KvarteretDbContext _context;
 
@@ -19,10 +19,9 @@ namespace KvarteretBackend.Authorization
         }
 
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context,
-                                                       GruppeadminRequirement requirement,
-                                                       Grupper_Admin_Kobling resource)
+                                                       GruppeadminRequirement requirement)
         {
-            if (context.User == null || resource == null)
+            if (context.User == null)
             {
                 return Task.CompletedTask;
             }
@@ -35,7 +34,7 @@ namespace KvarteretBackend.Authorization
 
             if (context.User.IsInRole(AuthConstants.Gruppeadmin))
             {
-                var isAdminOfGroup = _context.Grupper_Admin_Kobling.Find(resource.id_user, resource.id_gruppe) != null;
+                var isAdminOfGroup = _context.Grupper_Admin_Kobling.Find(requirement.userId, requirement.gruppeId) != null;
                 if (isAdminOfGroup)
                 {
                     context.Succeed(requirement);

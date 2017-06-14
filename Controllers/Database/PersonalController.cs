@@ -124,8 +124,10 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
-        public IActionResult AddKort([FromBody] Personal_Kort entity)
+        public IActionResult AddKort([FromBody] PersonalKortAddModel model)
         {
+            var entity = model.ToEntity();
+
             // Add entity and check for failure
             _context.Personal_Kort.Add(entity);
             var result = _context.SaveChanges();
