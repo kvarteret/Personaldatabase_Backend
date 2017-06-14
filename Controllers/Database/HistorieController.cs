@@ -101,7 +101,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = Get(id);
 
             // Check if entity exists
-            if (entity == null) return NotFound();
+            if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Remove entity and check for failure
             _dbSet.Remove(entity);

@@ -6,7 +6,8 @@ using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
-using KvarteretBackend.Constants;
+using ContosoUniversity.Data;
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
@@ -66,13 +67,13 @@ namespace KvarteretBackend
                 options.UseMySql(Configuration.GetConnectionString("KvarteretConnection"));
             });
 
-            services.AddDbContext<UserDbContext>(options =>
+            services.AddDbContext<IdentityDbContext>(options =>
             {
                 options.UseMySql(Configuration.GetConnectionString("IdentityConnection"));
             });
 
             services.AddIdentity<User, Role>()
-            .AddEntityFrameworkStores<UserDbContext, int>()
+            .AddEntityFrameworkStores<IdentityDbContext, int>()
             .AddDefaultTokenProviders();
             services.Configure<IdentityOptions>(options =>
             {
@@ -142,6 +143,9 @@ namespace KvarteretBackend
             services.AddTransient<ISmsSender, MessageSender>();
             services.AddTransient<IUserService, UserService>();
 
+            
+            services.AddSingleton<IAuthorizationHandler, HasGroupAuthorityHandler>();
+
             services.AddAuthorization(options =>
             {
                 options.AddPolicy(AuthConstants.Admin, policy => policy.RequireRole(AuthConstants.Admin));
@@ -150,7 +154,7 @@ namespace KvarteretBackend
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, ILoggerFactory loggerFactory)
+        public void Configure(IApplicationBuilder app, ILoggerFactory loggerFactory, IdentityDbContext context, UserManager<User> userManager, RoleManager<Role> roleManager)
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
@@ -176,6 +180,9 @@ namespace KvarteretBackend
             app.UseCors("CorsPolicy");
 
             app.UseMvc();
+
+            // Populate database with required data
+            DbInitializer.Initialize(context, userManager, roleManager);
         }
     }
 }

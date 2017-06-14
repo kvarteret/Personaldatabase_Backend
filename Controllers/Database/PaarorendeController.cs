@@ -51,7 +51,7 @@ namespace KvarteretBackend.Controllers.Database
             // Update entity and check for failure
             _dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(entity);
+            if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
         }
@@ -72,10 +72,14 @@ namespace KvarteretBackend.Controllers.Database
         public IActionResult Remove(int id)
         {
             var entity = Get(id);
-            if (entity == null) return NotFound();
+            
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+            
+            // Remove entity and check for failure
             _dbSet.Remove(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
+            if (result == 0) return NotFound(UnknownError);
             return Ok();
         }
     }

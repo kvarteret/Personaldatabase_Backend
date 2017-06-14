@@ -31,7 +31,7 @@ namespace KvarteretBackend.Controllers.Identity
             this._signInManager = signInManager;
             this._emailSender = emailSender;
             this._smsSender = smsSender;
-            this._logger = loggerFactory.CreateLogger<ManageController>();
+            this._logger = loggerFactory.CreateLogger<IdentityController>();
         }
 
         #region Helpers
@@ -43,12 +43,7 @@ namespace KvarteretBackend.Controllers.Identity
                 ModelState.AddModelError(string.Empty, error.Description);
             }
         }
-
-        protected Task<User> GetCurrentUserAsync()
-        {
-            return _userManager.GetUserAsync(HttpContext.User);
-        }
-
+        
         #endregion
     }
 }

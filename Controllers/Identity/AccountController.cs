@@ -5,14 +5,11 @@ using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
-using IdentityServer4.Services;
-using IdentityServer4.Stores;
-using KvarteretBackend.Constants;
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Models.Json;
 using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -35,7 +32,7 @@ namespace KvarteretBackend.Controllers.Identity
         private readonly Tokens _tokens;
 
         public AccountController(
-            UserDbContext context,
+            IdentityDbContext context,
             IUserService userService,
             IOptions<Tokens> options,
             UserManager<User> userManager,
@@ -98,11 +95,10 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpPost]
+        [ValidateModel]
         [AllowAnonymous]
-        public async Task<IActionResult> Register([FromBody] string json)
+        public async Task<IActionResult> Register([FromBody] RegisterModel model)
         {
-            var model = JsonConvert.DeserializeObject<RegisterModel>(json);
-
             var user = new User { UserName = model.Username, Name = model.Name, Email = model.Email };
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
@@ -118,7 +114,7 @@ namespace KvarteretBackend.Controllers.Identity
                 await _signInManager.SignInAsync(user, isPersistent: false);
 
                 _logger.LogInformation(3, "User created a new account with password.");
-                var createdUser = GetCurrentUserAsync();
+                var createdUser = await _userService.GetUserByUsername(user.UserName);
 
                 return Ok();
             }
