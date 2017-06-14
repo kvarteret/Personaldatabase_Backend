@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -32,11 +33,11 @@ namespace KvarteretBackend.Controllers.Database
             var entity = model.ToEntity();
 
             // Add entity and check for failure
-            _dbSet.Add(entity);
+            var addRes = _dbSet.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
-            return Ok();
+            return Ok(entity.id);
         }
 
         [HttpPost]

@@ -31,7 +31,7 @@ namespace KvarteretBackend.Controllers.Database
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
-            return Ok();
+            return Ok(entity.id);
         }
 
         [HttpPost]
