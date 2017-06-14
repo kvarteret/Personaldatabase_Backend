@@ -84,15 +84,16 @@ namespace KvarteretBackend.Controllers.Database
         public List<HistorieListItemForGruppe> GetAllForGruppe(int gruppeId)
         {
             List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ToList();
-            return result.Select(x => GetForGruppeModel(x)).ToList();
+            List<Verv> verv = _context.Verv.Where(x => x.id_gruppe == gruppeId).ToList();
+            return result.Select(x => GetForGruppeModel(x, verv)).ToList();
         }
 
-        private HistorieListItemForGruppe GetForGruppeModel(Historie historie)
+        private HistorieListItemForGruppe GetForGruppeModel(Historie historie, List<Verv> verv)
         {
             Personal personal = _context.Personal.Find(historie.id_personal);
-            string verv = _context.Verv.Find(historie.id_verv).verv;
+            string vervnavn = verv.Where(x => x.id == historie.id_verv).First().verv;
             List<Personal_Kort> internkort = _context.Personal_Kort.Where(entity => entity.id_personal == personal.id).ToList();
-            return new HistorieListItemForGruppe(personal.GetFullName(), verv, personal.telefon, internkort, historie.semester, historie.signert_kontrakt);
+            return new HistorieListItemForGruppe(personal.GetFullName(), vervnavn, personal.telefon, internkort, historie.semester, historie.signert_kontrakt);
         }
 
         [HttpGet("{id:int}")]
