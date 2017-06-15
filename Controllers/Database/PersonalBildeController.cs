@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Threading.Tasks;
+using KvarteretBackend.Data;
+using KvarteretBackend.Filters;
+using KvarteretBackend.Models.Database;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Newtonsoft.Json;
+
+namespace KvarteretBackend.Controllers.Database
+{
+    [Route("api/[controller]/[action]")]
+    public class PersonalBildeController : DatabaseController
+    {
+        private DbSet<Personal_Bilde> _dbSet;
+        private const string IMAGE_DIRECTORY = "img";
+
+        public PersonalBildeController(KvarteretDbContext context) : base(context)
+        {
+            this._dbSet = _context.Personal_Bilde;
+        }
+
+        [HttpPost("{personalId:int}")]
+        public async Task<IActionResult> Upload(int personalId)
+        {
+            string filename = "INVALID_PATH";
+            bool entityExistsAlready = false;
+
+            Personal_Bilde bilde = _dbSet.Find(personalId);
+            if (bilde != null)
+            {
+                entityExistsAlready = true;
+                filename =  bilde.sha1;
+                if (System.IO.File.Exists(IMAGE_DIRECTORY + "/" + filename + "." + bilde.filetype))
+                {
+                    System.IO.File.Delete(filename);
+                }
+            }
+            if (!entityExistsAlready)
+            {
+                var chars = "abcdef0123456789";
+                var stringChars = new char[40];
+                var random = new Random();
+                for (int i = 0; i < stringChars.Length; i++)
+                {
+                    stringChars[i] = chars[random.Next(chars.Length)];
+                }
+                filename = new String(stringChars);
+            }
+
+            string filetype = await UploadImage(filename);
+            if (filetype != null)
+            {
+                if (!entityExistsAlready)
+                {
+                    _dbSet.Add(new Personal_Bilde(personalId, filename, filetype.Substring(1)));
+                    var result = _context.SaveChanges();
+                    if (result == 0)
+                    {
+                        System.IO.File.Delete(IMAGE_DIRECTORY + "/" + filename + filetype);
+                        return BadRequest(UnknownError);
+                    }
+                }
+                return Ok();
+            }
+            return BadRequest(UnknownError);
+        }
+
+        [HttpGet("{personalId:int}")]
+        public IActionResult GetBilde(int personalId)
+        {
+            Personal_Bilde bilde = _dbSet.Find(personalId);
+            if (bilde != null)
+            {
+                string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+                if (System.IO.File.Exists(imagePath))
+                {
+
+                    FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(imagePath), "image/jpeg")
+                    {
+                        FileDownloadName = Path.GetFileName(imagePath)
+                    };
+                    return result;
+                }
+            }
+            return NoContent();
+
+        }
+
+        private async Task<string> UploadImage(string filename)
+        {
+            string ext = null;
+            if (ModelState.IsValid)
+            {
+                var files = HttpContext.Request.Form.Files;
+
+                var image = files[0];
+                if (image != null && image.Length > 0)
+                {
+                    ext = System.IO.Path.GetExtension(image.FileName);
+
+                    string tempImagePath = IMAGE_DIRECTORY + "/" + filename + ext;
+
+                    using (var fileStream = new FileStream(tempImagePath, FileMode.Create))
+                    {
+                        await image.CopyToAsync(fileStream);
+                    }
+                }
+            }
+            else
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors);
+            }
+
+            return ext;
+        }
+    }
+}
