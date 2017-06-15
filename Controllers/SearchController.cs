@@ -28,9 +28,8 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpPost]
-        public List<PersonalListItemModel> GetSearchResults([FromBody]string json)
+        public List<PersonalListItemModel> GetSearchResults([FromBody] AdvancedSearch entity)
         {
-            var entity = JsonConvert.DeserializeObject<AdvancedSearch>(json);
             HashSet<int> ids = new HashSet<int>(_context.Personal
             .Select(x => x.id));
             if (entity.fodselFor.HasValue) {

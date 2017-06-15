@@ -31,7 +31,7 @@ namespace KvarteretBackend.Controllers.Database
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
-            return Ok();
+            return Ok(entity.id);
         }
 
         [HttpPost]
@@ -49,7 +49,7 @@ namespace KvarteretBackend.Controllers.Database
             // Update entity and check for failure
             _dbSet.Update(entity);
             var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(entity);
+            if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
         }
@@ -67,21 +67,26 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        public IActionResult Remove(int id)
+        {
+            var entity = Get(id);
+
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+
+            // Remove entity and check for failure
+            _dbSet.Remove(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return BadRequest(UnknownError);
+            
+            return Ok();
+        }
+
+        [HttpGet("{id:int}")]
         public List<Grupper> GetAssociatedGrupper(int id)
         {
             List<Grupper_Kurs_Kobling> koblinger = _context.Grupper_Kurs_Kobling.Where(x => x.id_kurs == id).ToList();
             return koblinger.Select(x => _context.Grupper.Find(x.id_gruppe)).ToList();
-        }
-
-        [HttpGet("{id:int}")]
-        public IActionResult Remove(int id)
-        {
-            var entity = Get(id);
-            if (entity == null) return NotFound();
-            _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return NotFound();
-            return Ok();
         }
     }
 }
