@@ -100,6 +100,24 @@ namespace KvarteretBackend.Controllers.Database
 
         }
 
+        [HttpGet("{personalId:int}")]
+        public IActionResult Remove(int personalId)
+        {
+            Personal_Bilde bilde = _dbSet.Find(personalId);
+
+            // Check if entity exists
+            if (bilde == null) return NotFound(EntityDoesNotExist);
+
+            // Remove entity and check for failure
+            string filePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+            System.IO.File.Delete(filePath);
+            _dbSet.Remove(bilde);
+            var result = _context.SaveChanges();
+            if (result == 0) return BadRequest(UnknownError);
+
+            return Ok();
+        }
+
         private async Task<string> UploadImage(string filename)
         {
             string ext = null;

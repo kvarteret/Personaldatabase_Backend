@@ -15,6 +15,7 @@ namespace KvarteretBackend.Data
         public DbSet<Paarorende> Paarorende { get; set; }
         public DbSet<Personal> Personal { get; set; }
         public DbSet<Personal_Bilde> Personal_Bilde { get; set; }
+        public DbSet<PersonalFil> Personal_Fil { get; set; }
         public DbSet<Personal_Kort> Personal_Kort { get; set; }
         public DbSet<Verv> Verv { get; set; }
 
