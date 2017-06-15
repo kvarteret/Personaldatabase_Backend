@@ -64,6 +64,10 @@ namespace KvarteretBackend.Controllers.Database
                         System.IO.File.Delete(IMAGE_DIRECTORY + "/" + filename + filetype);
                         return BadRequest(UnknownError);
                     }
+                } else
+                {
+                    bilde.filetype = filetype.Substring(1);
+                    _context.SaveChanges();
                 }
                 return Ok();
             }
@@ -79,8 +83,13 @@ namespace KvarteretBackend.Controllers.Database
                 string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
                 if (System.IO.File.Exists(imagePath))
                 {
+                    string typeOut = "image/jpeg";
+                    if (bilde.filetype == "png")
+                    {
+                        typeOut = "image/png";
+                    }
 
-                    FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(imagePath), "image/jpeg")
+                    FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(imagePath), typeOut)
                     {
                         FileDownloadName = Path.GetFileName(imagePath)
                     };
