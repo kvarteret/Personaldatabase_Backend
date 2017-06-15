@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
+using ImageSharp;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
@@ -10,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
+using ImageSharp.Formats;
+using ImageSharp.Processing;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -74,13 +77,14 @@ namespace KvarteretBackend.Controllers.Database
             return BadRequest(UnknownError);
         }
 
-        [HttpGet("{personalId:int}")]
-        public IActionResult GetBilde(int personalId)
+        [HttpGet("{personalId:int}/{thumb:bool}")]
+        public IActionResult GetBilde(int personalId, bool thumb)
         {
             Personal_Bilde bilde = _dbSet.Find(personalId);
             if (bilde != null)
             {
                 string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+                string thumbPath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "THUMB." + bilde.filetype;
                 if (System.IO.File.Exists(imagePath))
                 {
                     string typeOut = "image/jpeg";
@@ -89,6 +93,34 @@ namespace KvarteretBackend.Controllers.Database
                         typeOut = "image/png";
                     }
 
+                    if (thumb)
+                    {
+                        if (!System.IO.File.Exists(thumbPath))
+                        {
+                            const int size = 50;
+
+                            Configuration.Default.AddImageFormat(new JpegFormat());
+                            using (var input = System.IO.File.OpenRead(imagePath))
+                            {
+                                using (var output = System.IO.File.OpenWrite(thumbPath))
+                                {
+                                    var image = Image.Load(imagePath)
+                                        .Resize(new ResizeOptions
+                                        {
+                                            Size = new Size(size, size),
+                                            Mode = ResizeMode.Max
+                                        });
+                                    image.Save(output);
+                                }
+                            }
+                        }
+                        FileContentResult thumbResult = new FileContentResult(System.IO.File.ReadAllBytes(thumbPath), typeOut)
+                        {
+                            FileDownloadName = Path.GetFileName(imagePath)
+                        };
+                        return thumbResult;
+
+                    }
                     FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(imagePath), typeOut)
                     {
                         FileDownloadName = Path.GetFileName(imagePath)
@@ -110,7 +142,9 @@ namespace KvarteretBackend.Controllers.Database
 
             // Remove entity and check for failure
             string filePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+            string thumbPath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "THUMB." + bilde.filetype;
             System.IO.File.Delete(filePath);
+            System.IO.File.Delete(thumbPath);
             _dbSet.Remove(bilde);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);

@@ -29,26 +29,21 @@ namespace KvarteretBackend.Controllers.Database
         public async Task<IActionResult> Upload(int personalId)
         {
             var file = HttpContext.Request.Form.Files[0];
-
-            if (_dbSet.Where(x => x.filename == file.FileName).Count() == 0)
+            string directory = FILE_DIRECTORY + "/" + personalId;
+            Directory.CreateDirectory(directory);
+            PersonalFil fil = new PersonalFil(personalId, file.FileName, System.IO.Path.GetExtension(file.FileName).Substring(1));
+            if (await UploadFile(file, directory))
             {
-                string directory = FILE_DIRECTORY + "/" + personalId;
-                Directory.CreateDirectory(directory);
-                PersonalFil fil = new PersonalFil(personalId, file.FileName, System.IO.Path.GetExtension(file.FileName).Substring(1));
-                if (await UploadFile(file, directory))
+                _dbSet.Add(fil);
+                var result = _context.SaveChanges();
+                if (result == 0)
                 {
-                    _dbSet.Add(fil);
-                    var result = _context.SaveChanges();
-                    if (result == 0)
-                    {
-                        System.IO.File.Delete(directory + "/" + file.FileName + System.IO.Path.GetExtension(file.FileName));
-                        return BadRequest(UnknownError);
-                    }
-                    return Ok();
+                    System.IO.File.Delete(directory + "/" + file.FileName + System.IO.Path.GetExtension(file.FileName));
+                    return BadRequest(UnknownError);
                 }
-                return BadRequest("Upload failed");
+                return Ok();
             }
-            return BadRequest("File already exists");
+            return BadRequest("Upload failed");
         }
 
         [HttpPost("{id:int}")]
