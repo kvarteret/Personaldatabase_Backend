@@ -70,7 +70,13 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet("{gruppeId:int}")]
         public List<Verv> GetAllForGruppe(int gruppeId)
         {
-            return _dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
+            var verv = _dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
+            return verv.OrderByDescending(v => GetLastUsedSemester(v.id)).ToList();
+        }
+
+        private int GetLastUsedSemester(int id)
+        {
+            return _context.Historie.Where(x => x.id_verv == id).OrderByDescending(x => x.semester).First().semester;
         }
 
         [HttpGet("{id:int}")]

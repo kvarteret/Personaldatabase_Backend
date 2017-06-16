@@ -101,12 +101,6 @@ namespace KvarteretBackend.Controllers.Database
             return koblinger.Select(x => _context.Kurs.Find(x.id_kurs)).ToList();
         }
 
-        [HttpGet("{gruppeId:int}")]
-        public List<Verv> GetAssociatedVerv(int gruppeId)
-        {
-            return _context.Verv.Where(x => x.id_gruppe == gruppeId).ToList();
-        }
-
         [HttpGet("{gruppeId:int}/{userId:int}")]
         public async Task<IActionResult> AddGroupAdmin(int gruppeId, int userId)
         {
