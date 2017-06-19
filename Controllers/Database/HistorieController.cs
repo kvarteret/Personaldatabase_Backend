@@ -49,14 +49,11 @@ namespace KvarteretBackend.Controllers.Database
             foreach (HistorieAddModel item in model)
             {
                 var entity = item.ToEntity();
-                if (IsValid(entity))
-                {
                     // Add entity and check for failure
                     _dbSet.Add(entity);
                     var result = _context.SaveChanges();
                     if (result == 0) return BadRequest(UnknownError);
                     ids.Add(entity.id);
-                }
             }
             return Ok(ids);
         }
