@@ -66,13 +66,12 @@ namespace KvarteretBackend.Controllers.Database
         public IActionResult Update([FromBody] HistorieUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
+            // Update the entity based on the model
+            entity = model.UpdateEntityFromModel(entity);
             if (IsValid(entity))
             {
-                // Check if entity exists
-                if (entity == null) return NotFound(EntityDoesNotExist);
-
-                // Update the entity based on the model
-                entity = model.UpdateEntityFromModel(entity);
 
                 // Update entity and check for failure
                 _dbSet.Update(entity);
@@ -81,7 +80,7 @@ namespace KvarteretBackend.Controllers.Database
 
                 return Ok();
             }
-            return BadRequest("Ulovlig operasjon. Forsøkte du å legge til en eksisterende historikk eller et semester som ikke har begynt?");
+            return BadRequest("Feil i innsendt objekt");
         }
 
         [HttpGet("{id:int}")]
