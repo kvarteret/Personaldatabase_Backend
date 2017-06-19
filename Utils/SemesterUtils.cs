@@ -15,6 +15,11 @@ namespace KvarteretBackend.Utils
             return result;
         }
 
+        public static bool IsValidSemester(int semester)
+        {
+            return semester > 19900 && semester < GetCurrentSemester() + 1;
+        }
+
         public static string GetSemesterString(int semester)
         {
             string year = (semester / 10).ToString();

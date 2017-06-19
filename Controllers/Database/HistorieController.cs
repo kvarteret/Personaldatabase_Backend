@@ -27,13 +27,17 @@ namespace KvarteretBackend.Controllers.Database
         public IActionResult Add([FromBody] HistorieAddModel model)
         {
             var entity = model.ToEntity();
+            if (IsValid(entity))
+            {
 
-            // Add entity and check for failure
-            _dbSet.Add(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = _context.SaveChanges();
+                if (result == 0) return BadRequest(UnknownError);
 
-            return Ok(entity.id);
+                return Ok(entity.id);
+            }
+            return BadRequest("Ulovlig operasjon. Forsøkte du å legge til en eksisterende historikk eller et semester som ikke har begynt?");
         }
 
         [HttpPost]
@@ -44,14 +48,15 @@ namespace KvarteretBackend.Controllers.Database
             foreach (HistorieAddModel item in model)
             {
                 var entity = item.ToEntity();
-
-                // Add entity and check for failure
-                _dbSet.Add(entity);
-                var result = _context.SaveChanges();
-                if (result == 0) return BadRequest(UnknownError);
-                ids.Add(entity.id);
+                if (IsValid(entity))
+                {
+                    // Add entity and check for failure
+                    _dbSet.Add(entity);
+                    var result = _context.SaveChanges();
+                    if (result == 0) return BadRequest(UnknownError);
+                    ids.Add(entity.id);
+                }
             }
-
             return Ok(ids);
         }
 
@@ -60,19 +65,22 @@ namespace KvarteretBackend.Controllers.Database
         public IActionResult Update([FromBody] HistorieUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+            if (IsValid(entity))
+            {
+                // Check if entity exists
+                if (entity == null) return NotFound(EntityDoesNotExist);
 
-            // Check if entity exists
-            if (entity == null) return NotFound(EntityDoesNotExist);
+                // Update the entity based on the model
+                entity = model.UpdateEntityFromModel(entity);
 
-            // Update the entity based on the model
-            entity = model.UpdateEntityFromModel(entity);
+                // Update entity and check for failure
+                _dbSet.Update(entity);
+                var result = _context.SaveChanges();
+                if (result == 0) return BadRequest(UnknownError);
 
-            // Update entity and check for failure
-            _dbSet.Update(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
-
-            return Ok();
+                return Ok();
+            }
+            return BadRequest("Ulovlig operasjon. Forsøkte du å legge til en eksisterende historikk eller et semester som ikke har begynt?");
         }
 
         [HttpGet("{id:int}")]
@@ -104,7 +112,7 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet("{gruppeId:int}")]
         public List<HistorieListItemForGruppe> GetAllForGruppe(int gruppeId)
         {
-            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ToList();
+            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ThenBy(x => x.id_verv).ToList();
             return result.Select(x => GetForGruppeModel(x)).ToList();
         }
 
@@ -130,6 +138,18 @@ namespace KvarteretBackend.Controllers.Database
             if (result == 0) return BadRequest(UnknownError);
             
             return Ok();
+        }
+
+        private bool IsValid(Historie historie)
+        {
+            if (SemesterUtils.IsValidSemester(historie.semester))
+            {
+                if (_dbSet.Where(x => x.id_personal == historie.id_personal && x.id_gruppe == historie.id_gruppe && x.semester == historie.semester).Count() == 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
     }

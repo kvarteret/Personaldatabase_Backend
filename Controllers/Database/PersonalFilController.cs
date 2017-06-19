@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using KvarteretBackend.Controllers.Identity;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Authorization;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -90,12 +91,18 @@ namespace KvarteretBackend.Controllers.Database
             PersonalFil fil = _dbSet.Find(id);
             if (fil != null)
             {
-                if (fil.gruppekobling.HasValue &&
-                authorizor.PingGroupAsGruppeadmin(fil.gruppekobling.Value).Result is OkResult)
+                if (fil.gruppekobling.HasValue)
                 {
-                    return RetrieveFile(fil);
+                    if (authorizor.PingGroupAsGruppeadmin(fil.gruppekobling.Value).Result is OkResult)
+                    {
+                        return RetrieveFile(fil);
+                    }
+                    else
+                    {
+                        return Forbidden();
+                    }
                 }
-                return Forbidden();
+                return RetrieveFile(fil);
             }
             return NoContent();
         }
