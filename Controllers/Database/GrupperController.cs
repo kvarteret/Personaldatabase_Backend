@@ -22,18 +22,15 @@ namespace KvarteretBackend.Controllers.Database
     {
         private DbSet<Grupper> _dbSet;
         private UserManager<User> _userManager;
-        private DebugController authorizor;
 
-        public GrupperController(KvarteretDbContext context, IAuthorizationService authService, UserManager<User> userManager) : base(context)
+        public GrupperController(KvarteretDbContext context, UserManager<User> userManager) : base(context)
         {
             this._dbSet = _context.Grupper;
             this._userManager = userManager;
-            authorizor = new DebugController(authService, userManager);
         }
 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Add([FromBody] GrupperAddModel model)
         {
             var entity = model.ToEntity();
@@ -48,11 +45,8 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Update([FromBody] GrupperUpdateModel model)
         {
-            if (authorizor.PingGroupAsGruppeadmin(model.id).Result is OkResult)
-            {
                 var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
 
                 // Check if entity exists
@@ -67,29 +61,22 @@ namespace KvarteretBackend.Controllers.Database
                 if (result == 0) return BadRequest(UnknownError);
 
                 return Ok();
-            }
-            else
-            {
-                return Forbidden();
-            }
+          
         }
 
         [HttpGet("{id:int}")]
-        [Authorize]
         public Grupper Get(int id)
         {
             return _dbSet.Find(id);
         }
 
         [HttpGet]
-        [Authorize]
         public List<Grupper> GetAll()
         {
             return _dbSet.ToList();
         }
 
         [HttpGet("{id:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Remove(int id)
         {
             var entity = Get(id);
@@ -106,14 +93,12 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}")]
-        [Authorize]
         public List<Grupper_Admin_Kobling> GetAssociatedGruppeadmins(int gruppeId)
         {
             return _context.Grupper_Admin_Kobling.Where(x => x.id_gruppe == gruppeId).ToList();
         }
 
         [HttpGet("{gruppeId:int}")]
-        [Authorize]
         public List<Kurs> GetAssociatedKurs(int gruppeId)
         {
             List<Grupper_Kurs_Kobling> koblinger = _context.Grupper_Kurs_Kobling.Where(x => x.id_gruppe == gruppeId).ToList();
@@ -121,7 +106,6 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}/{userId:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> AddGroupAdmin(int gruppeId, int userId)
         {
             var groupExist = _dbSet.AsNoTracking().Where(e => e.id == gruppeId).Any();
@@ -146,7 +130,6 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}/{userId:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult RemoveGroupAdmin(int gruppeId, int userId)
         {
             var exist = _context.Grupper_Admin_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_user == userId)).Any();
@@ -165,7 +148,6 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult AddGroupKurs(int gruppeId, int kursId)
         {
             var exist = _context.Grupper_Kurs_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
@@ -184,7 +166,6 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult RemoveGroupKurs(int gruppeId, int kursId)
         {
             var exist = _context.Grupper_Kurs_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
