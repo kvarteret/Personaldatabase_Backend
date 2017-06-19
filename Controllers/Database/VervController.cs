@@ -71,7 +71,11 @@ namespace KvarteretBackend.Controllers.Database
         public List<Verv> GetAllForGruppe(int gruppeId)
         {
             var verv = _dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
-            return verv.OrderByDescending(v => GetLastUsedSemester(v.id)).ToList();
+            if (verv.Count > 0)
+            {
+                return verv.OrderByDescending(v => GetLastUsedSemester(v.id)).ToList();
+            }
+            return new List<Verv>();
         }
 
         private int GetLastUsedSemester(int id)
