@@ -16,21 +16,16 @@ namespace KvarteretBackend.Controllers.Database
     public class HistorieController : DatabaseController
     {
         private DbSet<Historie> _dbSet;
-        private DebugController authorizor;
 
-        public HistorieController(KvarteretDbContext context, IAuthorizationService authService, UserManager<User> userManager) : base(context)
+        public HistorieController(KvarteretDbContext context) : base(context)
         {
             this._dbSet = _context.Historie;
-            authorizor = new DebugController(authService, userManager);
         }
 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Add([FromBody] HistorieAddModel model)
         {
-            if (authorizor.PingGroupAsGruppeadmin(model.id_gruppe).Result is OkResult)
-            {
                 var entity = model.ToEntity();
                 if (IsValid(entity))
                 {
@@ -43,11 +38,7 @@ namespace KvarteretBackend.Controllers.Database
                     return Ok(entity.id);
                 }
                 return BadRequest("Ulovlig operasjon. Forsøkte du å legge til en eksisterende historikk eller et semester som ikke har begynt?");
-            }
-            else
-            {
-                return Forbidden();
-            }
+            
         }
 
         [HttpPost]
