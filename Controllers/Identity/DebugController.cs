@@ -49,7 +49,7 @@ namespace KvarteretBackend.Controllers.Identity
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
             Console.WriteLine("user: " + user.Id);
-            
+
             var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);
             Console.WriteLine("isAuth: " + isAuthorized);
 
@@ -60,7 +60,7 @@ namespace KvarteretBackend.Controllers.Identity
 
             return Ok(DateTime.Now.ToString());
         }
-        
+
         [HttpGet]
         [Authorize(Policy = AuthConstants.Admin)]
         public string PingAsAdmin()
