@@ -87,48 +87,42 @@ namespace KvarteretBackend.Controllers.Database
                 string thumbPath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "THUMB." + bilde.filetype;
                 if (System.IO.File.Exists(imagePath))
                 {
-                    string typeOut = "image/jpeg";
-                    if (bilde.filetype == "png")
-                    {
-                        typeOut = "image/png";
-                    }
-
+                    Image<ImageSharp.Rgba32> image = null;
                     if (thumb)
                     {
-                        if (!System.IO.File.Exists(thumbPath))
-                        {
-                            const int size = 50;
-
-                            Configuration.Default.AddImageFormat(new JpegFormat());
-                            using (var input = System.IO.File.OpenRead(imagePath))
+                        const int size = 50;
+                        Configuration.Default.AddImageFormat(new JpegFormat());
+                        Configuration.Default.AddImageFormat(new PngFormat());
+                        image = Image.Load(imagePath)
+                            .Resize(new ResizeOptions
                             {
-                                using (var output = System.IO.File.OpenWrite(thumbPath))
-                                {
-                                    var image = Image.Load(imagePath)
-                                        .Resize(new ResizeOptions
-                                        {
-                                            Size = new Size(size, size),
-                                            Mode = ResizeMode.Max
-                                        });
-                                    image.Save(output);
-                                }
-                            }
-                        }
-                        FileContentResult thumbResult = new FileContentResult(System.IO.File.ReadAllBytes(thumbPath), typeOut)
-                        {
-                            FileDownloadName = Path.GetFileName(imagePath)
-                        };
-                        return thumbResult;
-
+                                Size = new Size(size, size),
+                                Mode = ResizeMode.Max
+                            });
                     }
-                    FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(imagePath), typeOut)
+                    else
                     {
-                        FileDownloadName = Path.GetFileName(imagePath)
-                    };
-                    return result;
+                        image = Image.Load(imagePath);
+                    }
+                    using (MemoryStream m = new MemoryStream())
+                    {
+                        image.Save(m, image.CurrentImageFormat);
+                        byte[] imageBytes = m.ToArray();
+
+                        // Convert byte[] to Base64 String
+                        string base64String = Convert.ToBase64String(imageBytes);
+                        if (bilde.filetype == "png")
+                        {
+                            return Accepted(base64String);
+                        }
+                        else
+                        {
+                            return Ok(base64String);
+                        }
+                    }
                 }
             }
-            return NoContent();
+            return BadRequest(UnknownError);
 
         }
 

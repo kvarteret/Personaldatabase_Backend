@@ -23,4 +23,13 @@ namespace KvarteretBackend.Models.Identity
         [Required]
         public int UserId { get; set; }
     }
+
+    public class ChangeUserRoleModel
+    {
+        [Required]
+        public string RoleName { get; set; }
+
+        [Required]
+        public int UserId { get; set; }
+    }
 }

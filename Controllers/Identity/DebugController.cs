@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KvarteretBackend.Controllers.Identity
 {
     [Route("api/[controller]/[action]")]
-    public class DebugController : Controller
+    public class DebugController : KvarteretController
     {
         public IAuthorizationService _authService;
         public UserManager<User> _userManager;
@@ -48,10 +48,10 @@ namespace KvarteretBackend.Controllers.Identity
         public async Task<IActionResult> PingGroupAsGruppeadmin(int groupId)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            Console.WriteLine("user: " + user.Id);
-            
+            System.Diagnostics.Debug.WriteLine("user: " + user.Id);
+
             var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);
-            Console.WriteLine("isAuth: " + isAuthorized);
+            System.Diagnostics.Debug.WriteLine("isAuth: " + isAuthorized);
 
             if(!isAuthorized)
             {
@@ -60,7 +60,7 @@ namespace KvarteretBackend.Controllers.Identity
 
             return Ok(DateTime.Now.ToString());
         }
-        
+
         [HttpGet]
         [Authorize(Policy = AuthConstants.Admin)]
         public string PingAsAdmin()

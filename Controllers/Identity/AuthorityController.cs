@@ -53,7 +53,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize]
         public async Task<IActionResult> AddUserToRole([FromBody] AddUserToRoleModel model)
         {
             var user = await _userManager.FindByIdAsync(model.UserId.ToString());
@@ -68,6 +68,65 @@ namespace KvarteretBackend.Controllers.Identity
             }
             var result = await _userManager.AddToRoleAsync(user, role.Name);
             if (result.Succeeded)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpPost]
+        [ValidateModel]
+        [Authorize]
+        public async Task<IActionResult> RemoveUserFromRole([FromBody] AddUserToRoleModel model)
+        {
+            var user = await _userManager.FindByIdAsync(model.UserId.ToString());
+            if (user == null)
+            {
+                return NotFound(EntityDoesNotExist);
+            }
+            var role = await _roleManager.FindByNameAsync(model.RoleName);
+            if (role == null)
+            {
+                return NotFound(EntityDoesNotExist);
+            }
+            var result = await _userManager.RemoveFromRoleAsync(user, role.Name);
+            if (result.Succeeded)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpPost]
+        [ValidateModel]
+        public async Task<IActionResult> ChangeUserStatus([FromBody] ChangeUserRoleModel model)
+        {
+            var user = await _userManager.FindByIdAsync(model.UserId.ToString());
+            if (user == null)
+            {
+                return NotFound(EntityDoesNotExist);
+            }
+            string role = model.RoleName;
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Contains(role))
+            {
+                return BadRequest("User already has this role");
+            }
+
+            bool success = true;
+            if (role == AuthConstants.Admin || role == AuthConstants.Gruppeadmin)
+            {
+                var added = await _userManager.AddToRoleAsync(user, role);
+                success = added.Succeeded;
+            }
+            var result = await _userManager.RemoveFromRolesAsync(user, roles);
+            if (result.Succeeded && success)
             {
                 return Ok();
             }

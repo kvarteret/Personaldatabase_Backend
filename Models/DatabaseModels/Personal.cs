@@ -91,9 +91,24 @@ namespace KvarteretBackend.Models.Database
 
         public string etternavn { get; set; }
 
+        public int pingvinPoengSum { get; set; }
+
+        public int sisteSemester { get; set; }
+
         public DateTime? fodselsdato { get; set; }
 
         public string telefon { get; set; }
+
+        public PersonalListItemModel(int id, string fornavn, string etternavn, int pingvinPoengSum, int sisteSemester, DateTime? fodselsdato, string telefon)
+        {
+            this.id = id;
+            this.fornavn = fornavn;
+            this.etternavn = etternavn;
+            this.pingvinPoengSum = pingvinPoengSum;
+            this.sisteSemester = sisteSemester;
+            this.fodselsdato = fodselsdato;
+            this.telefon = telefon;
+        }
 
         public PersonalListItemModel(int id, string fornavn, string etternavn, DateTime? fodselsdato, string telefon)
         {

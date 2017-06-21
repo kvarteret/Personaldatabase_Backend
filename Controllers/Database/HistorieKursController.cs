@@ -36,6 +36,25 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
+        public IActionResult AddAll([FromBody] List<HistorieKursAddModel> model)
+        {
+            List<int> ids = new List<int>();
+            foreach (HistorieKursAddModel item in model)
+            {
+                var entity = item.ToEntity();
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = _context.SaveChanges();
+                if (result == 0)
+                {
+                    ids.Add(entity.id);
+                }
+            }
+            return Ok(ids);
+        }
+
+        [HttpPost]
+        [ValidateModel]
         public IActionResult Update([FromBody] HistorieKursUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
@@ -98,12 +117,12 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieKursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
         {
-            return new HistorieKursListItemForKurs(_context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
+            return new HistorieKursListItemForKurs(historie.id, _context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
         }
 
         private HistorieKursListItemForPersonal GetListItemForPersonModel(Historie_Kurs historie)
         {
-            return new HistorieKursListItemForPersonal(_context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
+            return new HistorieKursListItemForPersonal(historie.id, _context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
         }
     }
 }

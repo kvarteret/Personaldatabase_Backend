@@ -4,6 +4,7 @@ using System.Linq;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
+using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -25,14 +26,38 @@ namespace KvarteretBackend.Controllers.Database
         [ValidateModel]
         public IActionResult Add([FromBody] HistorieAddModel model)
         {
-            var entity = model.ToEntity();
+                var entity = model.ToEntity();
+                if (IsValid(entity))
+                {
 
-            // Add entity and check for failure
-            _dbSet.Add(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
+                    // Add entity and check for failure
+                    _dbSet.Add(entity);
+                    var result = _context.SaveChanges();
+                    if (result == 0) return BadRequest(UnknownError);
 
-            return Ok(entity.id);
+                    return Ok(entity.id);
+                }
+                return BadRequest("Ulovlig operasjon. Forsøkte du å legge til en eksisterende historikk eller et semester som ikke har begynt?");
+            
+        }
+
+        [HttpPost]
+        [ValidateModel]
+        public IActionResult AddAll([FromBody] List<HistorieAddModel> model)
+        {
+            List<int> ids = new List<int>();
+            foreach (HistorieAddModel item in model)
+            {
+                var entity = item.ToEntity();
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = _context.SaveChanges();
+                if (result == 0)
+                {
+                    ids.Add(entity.id);
+                }
+            }
+            return Ok(ids);
         }
 
         [HttpPost]
@@ -40,19 +65,21 @@ namespace KvarteretBackend.Controllers.Database
         public IActionResult Update([FromBody] HistorieUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
-
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
-
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
+            if (IsValid(entity))
+            {
 
-            // Update entity and check for failure
-            _dbSet.Update(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
+                // Update entity and check for failure
+                _dbSet.Update(entity);
+                var result = _context.SaveChanges();
+                if (result == 0) return BadRequest(UnknownError);
 
-            return Ok();
+                return Ok();
+            }
+            return BadRequest("Feil i innsendt objekt");
         }
 
         [HttpGet("{id:int}")]
@@ -75,25 +102,25 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
-            string gruppenavn = _context.Grupper.Find(historie.id_gruppe).navn;
+            Grupper gruppe = _context.Grupper.Find(historie.id_gruppe);
             Verv verv = _context.Verv.Find(historie.id_verv);
-            return new HistorieListItemForPersonal(gruppenavn, verv.verv, verv.pingvinpoeng, historie.semester, historie.signert_kontrakt);
+            return new HistorieListItemForPersonal(gruppe.id, gruppe.navn, verv.id, verv.verv,
+                verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         [HttpGet("{gruppeId:int}")]
         public List<HistorieListItemForGruppe> GetAllForGruppe(int gruppeId)
         {
-            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ToList();
-            List<Verv> verv = _context.Verv.Where(x => x.id_gruppe == gruppeId).ToList();
-            return result.Select(x => GetForGruppeModel(x, verv)).ToList();
+            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ThenBy(x => x.id_verv).ToList();
+            return result.Select(x => GetForGruppeModel(x)).ToList();
         }
 
-        private HistorieListItemForGruppe GetForGruppeModel(Historie historie, List<Verv> verv)
+        private HistorieListItemForGruppe GetForGruppeModel(Historie historie)
         {
             Personal personal = _context.Personal.Find(historie.id_personal);
-            string vervnavn = verv.Where(x => x.id == historie.id_verv).First().verv;
+            Verv verv = _context.Verv.Find(historie.id_verv.Value);
             List<Personal_Kort> internkort = _context.Personal_Kort.Where(entity => entity.id_personal == personal.id).ToList();
-            return new HistorieListItemForGruppe(personal.GetFullName(), vervnavn, personal.telefon, internkort, historie.semester, historie.signert_kontrakt);
+            return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), verv.id, verv.verv, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         [HttpGet("{id:int}")]
@@ -110,6 +137,18 @@ namespace KvarteretBackend.Controllers.Database
             if (result == 0) return BadRequest(UnknownError);
             
             return Ok();
+        }
+
+        private bool IsValid(Historie historie)
+        {
+            if (SemesterUtils.IsValidSemester(historie.semester))
+            {
+                if (_dbSet.Where(x => x.id_personal == historie.id_personal && x.id_gruppe == historie.id_gruppe && x.semester == historie.semester).Count() == 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
     }

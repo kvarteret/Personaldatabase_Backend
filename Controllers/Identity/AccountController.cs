@@ -21,6 +21,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
+using KvarteretBackend.Models.Database;
 
 namespace KvarteretBackend.Controllers.Identity
 {
@@ -321,5 +322,6 @@ namespace KvarteretBackend.Controllers.Identity
 
             return BadRequest(errorString.TrimEnd());
         }
+
     }
 }

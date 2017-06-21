@@ -67,8 +67,9 @@ namespace KvarteretBackend.Controllers
                 ids = getEkskluderKursIds(entity.ekskluderKurs, ids);
             }
 
-            if (entity.pingvinPoengUnder.HasValue || entity.pingvinPoengOver.HasValue) {
-                Dictionary<int,int> pingvinpoeng = GetPingvinSummer(ids);
+            Dictionary<int, int> pingvinpoeng = AggregateCalculations.GetPingvinSummer(ids, _context);
+            Dictionary<int, int> sisteSemester = AggregateCalculations.GetSisteSemester(ids, _context);
+            if (entity.pingvinPoengUnder.HasValue || entity.pingvinPoengOver.HasValue) {     
                 if (entity.pingvinPoengUnder.HasValue) {
                 List<int> idsToRemove = new List<int>();
                     foreach (int id in ids)
@@ -99,7 +100,7 @@ namespace KvarteretBackend.Controllers
                 }
             }
 
-            return _context.Personal.Select(x => new PersonalListItemModel(x.id, x.fornavn, x.etternavn, x.fodselsdato, x.telefon)).Where(y => ids.Contains(y.id)).ToList();
+            return _context.Personal.Where(y => ids.Contains(y.id)).Select(x => new PersonalListItemModel(x.id, x.fornavn, x.etternavn, pingvinpoeng[x.id], sisteSemester[x.id], x.fodselsdato, x.telefon)).ToList();
         }
 
         private HashSet<int> getInkluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)
@@ -238,19 +239,7 @@ namespace KvarteretBackend.Controllers
             return new HashSet<int>(ids.Except(result));
         }
 
-        private Dictionary<int,int> GetPingvinSummer(HashSet<int> ids)
-        {
-            Dictionary<int,int> result = new Dictionary<int,int>();
-            foreach (int id in ids) {
-                result.Add(id, 0);
-            }
-            List<Historie> allHistorie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
-            foreach (var historie in allHistorie) {
-                result[historie.id_personal] = result[historie.id_personal] 
-                + _context.Verv.Find(historie.id_verv.Value).pingvinpoeng;
-            }
-            return result;
-        }
-        
+
+
     }
 }

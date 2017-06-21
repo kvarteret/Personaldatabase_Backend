@@ -37,6 +37,7 @@ namespace KvarteretBackend.Models.Database
         {
             entity.verv = verv;
             entity.pingvinpoeng = pingvinpoeng;
+            entity.opprettet = DateTime.Now;
             return entity;
         }
     }
