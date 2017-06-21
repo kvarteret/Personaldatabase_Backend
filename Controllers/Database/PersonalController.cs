@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
+using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -94,7 +95,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
-        public List<Historie> GetAllGrupper(int id)
+        public List<HistorieListItemForPersonal> GetAllGrupper(int id)
         {
             var historie = _context.Historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
             List<Historie> result = new List<Historie>();
@@ -105,7 +106,15 @@ namespace KvarteretBackend.Controllers.Database
                     result.Add(record);
                 }
             }
-            return result;
+            return result.Select(x => GetForPersonModel(x)).ToList();
+        }
+
+        private HistorieListItemForPersonal GetForPersonModel(Historie historie)
+        {
+            Grupper gruppe = _context.Grupper.Find(historie.id_gruppe);
+            Verv verv = _context.Verv.Find(historie.id_verv);
+            return new HistorieListItemForPersonal(gruppe.id, gruppe.navn, verv.id, verv.verv,
+                verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         private bool HasGroupInList(int groupId, List<Historie> historie)
