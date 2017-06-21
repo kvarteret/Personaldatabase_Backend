@@ -65,8 +65,9 @@ namespace KvarteretBackend.Models.Database
         public string semester { get; set; }
         public bool signert_kontrakt { get; set; }
 
-        public HistorieListItemForPersonal(int id_gruppe, string gruppenavn, int id_verv, string verv, int pingvinPoeng, string semester, bool signert_kontrakt)
+        public HistorieListItemForPersonal(int id, int id_gruppe, string gruppenavn, int id_verv, string verv, int pingvinPoeng, string semester, bool signert_kontrakt)
         {
+            this.id = id;
             this.id_gruppe = id_gruppe;
             this.gruppenavn = gruppenavn;
             this.id_verv = id_verv;

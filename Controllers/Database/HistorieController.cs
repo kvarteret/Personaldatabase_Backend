@@ -37,7 +37,7 @@ namespace KvarteretBackend.Controllers.Database
 
                     return Ok(entity.id);
                 }
-                return BadRequest("Ulovlig operasjon. Forsøkte du å legge til en eksisterende historikk eller et semester som ikke har begynt?");
+                return BadRequest("Ulovlig operasjon. Forsï¿½kte du ï¿½ legge til en eksisterende historikk eller et semester som ikke har begynt?");
             
         }
 
@@ -104,7 +104,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             Grupper gruppe = _context.Grupper.Find(historie.id_gruppe);
             Verv verv = _context.Verv.Find(historie.id_verv);
-            return new HistorieListItemForPersonal(gruppe.id, gruppe.navn, verv.id, verv.verv,
+            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
                 verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
