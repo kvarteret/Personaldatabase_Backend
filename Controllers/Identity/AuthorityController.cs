@@ -102,5 +102,38 @@ namespace KvarteretBackend.Controllers.Identity
                 return BadRequest();
             }
         }
+
+        [HttpPost]
+        [ValidateModel]
+        public async Task<IActionResult> ChangeUserStatus([FromBody] ChangeUserRoleModel model)
+        {
+            var user = await _userManager.FindByIdAsync(model.UserId.ToString());
+            if (user == null)
+            {
+                return NotFound(EntityDoesNotExist);
+            }
+            string role = model.RoleName;
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Contains(role))
+            {
+                return BadRequest("User already has this role");
+            }
+
+            bool success = true;
+            if (role == AuthConstants.Admin || role == AuthConstants.Gruppeadmin)
+            {
+                var added = await _userManager.AddToRoleAsync(user, role);
+                success = added.Succeeded;
+            }
+            var result = await _userManager.RemoveFromRolesAsync(user, roles);
+            if (result.Succeeded && success)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
     }
 }

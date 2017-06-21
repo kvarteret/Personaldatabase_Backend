@@ -41,8 +41,6 @@ namespace KvarteretBackend.Controllers.Database
         [HttpPost("{personalId:int}/{gruppeId:int}")]
         public async Task<IActionResult> UploadToGruppe(int personalId, int gruppeId)
         {
-            if (authorizor.PingGroupAsGruppeadmin(gruppeId).Result is OkResult)
-            {
                 if (_context.Historie.Where(x => x.id_personal == personalId && x.id_gruppe == gruppeId).Count() > 0)
                 {
                     return await PerformUpload(personalId, gruppeId);
@@ -51,11 +49,6 @@ namespace KvarteretBackend.Controllers.Database
                 {
                     return BadRequest("Personal har ikke historikk i gitt gruppe");
                 }
-            }
-            else
-            {
-                return Forbidden();
-            }
         }
 
         [HttpPost("{id:int}")]
@@ -65,7 +58,7 @@ namespace KvarteretBackend.Controllers.Database
             PersonalFil fil = _dbSet.Find(id);
             if (fil != null)
             {
-                if (fil.gruppekobling.HasValue && authorizor.PingGroupAsGruppeadmin(fil.gruppekobling.Value).Result is OkResult)
+                if (fil.gruppekobling.HasValue)
                 {
                     await PerformReplacement(fil, file);
                 }
@@ -80,9 +73,7 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet("{personalId:int}")]
         public List<PersonalFil> GetAllAvailable(int personalId)
         {
-            return _dbSet.Where(entity => (entity.id_personal == personalId) && 
-                entity.gruppekobling.HasValue &&
-                authorizor.PingGroupAsGruppeadmin(entity.gruppekobling.Value).Result is OkResult).ToList();
+            return _dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
         }
 
         [HttpGet("{id:int}")]
@@ -93,14 +84,7 @@ namespace KvarteretBackend.Controllers.Database
             {
                 if (fil.gruppekobling.HasValue)
                 {
-                    if (authorizor.PingGroupAsGruppeadmin(fil.gruppekobling.Value).Result is OkResult)
-                    {
                         return RetrieveFile(fil);
-                    }
-                    else
-                    {
-                        return Forbidden();
-                    }
                 }
                 return RetrieveFile(fil);
             }
@@ -113,7 +97,7 @@ namespace KvarteretBackend.Controllers.Database
             PersonalFil fil = _dbSet.Find(id);
             // Check if entity exists
             if (fil == null) return NotFound(EntityDoesNotExist);
-            if (fil.gruppekobling.HasValue && authorizor.PingGroupAsGruppeadmin(fil.gruppekobling.Value).Result is OkResult)
+            if (fil.gruppekobling.HasValue)
             {
                 return DeleteFile(fil);
             }
@@ -209,7 +193,7 @@ namespace KvarteretBackend.Controllers.Database
 
                 FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(filePath), typeOut)
                 {
-                    FileDownloadName = personalName + fil.filename
+                    FileDownloadName = personalName + " - " + fil.filename
                 };
                 return result;
             }

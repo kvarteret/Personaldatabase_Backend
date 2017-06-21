@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Models.Generic;
+using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -41,11 +42,14 @@ namespace KvarteretBackend.Models.Database
     {
         public string personnavn { get; set; }
         public int semester { get; set; }
+        public string semesterString { get; set; }
 
-        public HistorieKursListItemForKurs(string personnavn, int semester)
+        public HistorieKursListItemForKurs(int id, string personnavn, int semester)
         {
+            this.id = id;
             this.personnavn = personnavn;
             this.semester = semester;
+            this.semesterString = SemesterUtils.GetSemesterString(semester);
         }
     }
 
@@ -54,8 +58,9 @@ namespace KvarteretBackend.Models.Database
         public string kursnavn { get; set; }
         public int semester { get; set; }
 
-        public HistorieKursListItemForPersonal(string kursnavn, int semester)
+        public HistorieKursListItemForPersonal(int id, string kursnavn, int semester)
         {
+            this.id = id;
             this.kursnavn = kursnavn;
             this.semester = semester;
         }

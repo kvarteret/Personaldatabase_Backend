@@ -117,12 +117,12 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieKursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
         {
-            return new HistorieKursListItemForKurs(_context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
+            return new HistorieKursListItemForKurs(historie.id, _context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
         }
 
         private HistorieKursListItemForPersonal GetListItemForPersonModel(Historie_Kurs historie)
         {
-            return new HistorieKursListItemForPersonal(_context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
+            return new HistorieKursListItemForPersonal(historie.id, _context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
         }
     }
 }
