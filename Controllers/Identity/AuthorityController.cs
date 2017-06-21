@@ -16,12 +16,12 @@ using Newtonsoft.Json;
 namespace KvarteretBackend.Controllers.Identity
 {
     [Route("api/[controller]/[action]")]
-    public class RoleController : IdentityController
+    public class AuthorityController : IdentityController
     {
         private readonly KvarteretDbContext _kvarteretContext;
         private readonly RoleManager<Role> _roleManager;
 
-        public RoleController(
+        public AuthorityController(
             KvarteretDbContext kvarteretContext,
             RoleManager<Role> roleManager,
             UserManager<User> userManager,
