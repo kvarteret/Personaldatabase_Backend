@@ -53,7 +53,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize]
         public async Task<IActionResult> AddUserToRole([FromBody] AddUserToRoleModel model)
         {
             var user = await _userManager.FindByIdAsync(model.UserId.ToString());
@@ -67,6 +67,32 @@ namespace KvarteretBackend.Controllers.Identity
                 return NotFound(EntityDoesNotExist);
             }
             var result = await _userManager.AddToRoleAsync(user, role.Name);
+            if (result.Succeeded)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpPost]
+        [ValidateModel]
+        [Authorize]
+        public async Task<IActionResult> RemoveUserFromRole([FromBody] AddUserToRoleModel model)
+        {
+            var user = await _userManager.FindByIdAsync(model.UserId.ToString());
+            if (user == null)
+            {
+                return NotFound(EntityDoesNotExist);
+            }
+            var role = await _roleManager.FindByNameAsync(model.RoleName);
+            if (role == null)
+            {
+                return NotFound(EntityDoesNotExist);
+            }
+            var result = await _userManager.RemoveFromRoleAsync(user, role.Name);
             if (result.Succeeded)
             {
                 return Ok();
