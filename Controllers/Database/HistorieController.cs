@@ -103,9 +103,14 @@ namespace KvarteretBackend.Controllers.Database
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
             Grupper gruppe = _context.Grupper.Find(historie.id_gruppe);
-            Verv verv = _context.Verv.Find(historie.id_verv);
-            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
-                verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            if (historie.id_verv != null)
+            {
+                Verv verv = _context.Verv.Find(historie.id_verv);
+                return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
+                    verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            }
+            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, null, null,
+                    0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         [HttpGet("{gruppeId:int}")]

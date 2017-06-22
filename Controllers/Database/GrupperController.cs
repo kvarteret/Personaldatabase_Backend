@@ -73,7 +73,7 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet]
         public List<Grupper> GetAll()
         {
-            return _dbSet.ToList();
+            return _dbSet.OrderBy(x => x.navn).ToList();
         }
 
         [HttpGet("{id:int}")]

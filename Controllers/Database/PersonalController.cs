@@ -66,7 +66,7 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet]
         public List<PersonalListItemModel> GetAll()
         {
-            return _dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon)).ToList();
+            return _dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon)).OrderBy(x => x.opprettet).ToList();
         }
 
         [HttpGet("{id:int}")]
@@ -112,9 +112,15 @@ namespace KvarteretBackend.Controllers.Database
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
             Grupper gruppe = _context.Grupper.Find(historie.id_gruppe);
-            Verv verv = _context.Verv.Find(historie.id_verv);
-            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
+            if (historie.id_verv != null)
+            {
+                Verv verv = _context.Verv.Find(historie.id_verv);
+                return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
                 verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            }
+            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, null, null,
+                0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+
         }
 
         private bool HasGroupInList(int groupId, List<Historie> historie)

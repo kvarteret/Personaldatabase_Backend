@@ -25,7 +25,6 @@ namespace KvarteretBackend.Models.Database
         [Required]
         public int id_gruppe { get; set; }
 
-        [Required]
         public int? id_verv { get; set; }
 
         [Required]
@@ -37,11 +36,7 @@ namespace KvarteretBackend.Models.Database
 
     public class HistorieUpdateModel : UpdateModel<Historie>
     {
-        [Required]
         public int? id_verv { get; set; }
-
-        [Required]
-        public int semester { get; set; }
 
         [Required]
         public bool signert_kontrakt { get; set; }
@@ -49,7 +44,6 @@ namespace KvarteretBackend.Models.Database
         public override Historie UpdateEntityFromModel(Historie entity)
         {
             entity.id_verv = id_verv;
-            entity.semester = semester;
             entity.signert_kontrakt = signert_kontrakt;
             return entity;
         }
@@ -59,13 +53,13 @@ namespace KvarteretBackend.Models.Database
     {
         public int id_gruppe { get; set; }
         public string gruppenavn { get; set; }
-        public int id_verv { get; set; }
+        public int? id_verv { get; set; }
         public string verv { get; set; }
         public int pingvinPoeng { get; set; }
         public string semester { get; set; }
         public bool signert_kontrakt { get; set; }
 
-        public HistorieListItemForPersonal(int id, int id_gruppe, string gruppenavn, int id_verv, string verv, int pingvinPoeng, string semester, bool signert_kontrakt)
+        public HistorieListItemForPersonal(int id, int id_gruppe, string gruppenavn, int? id_verv, string verv, int pingvinPoeng, string semester, bool signert_kontrakt)
         {
             this.id = id;
             this.id_gruppe = id_gruppe;

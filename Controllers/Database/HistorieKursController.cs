@@ -26,12 +26,18 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = model.ToEntity();
 
-            // Add entity and check for failure
-            _dbSet.Add(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
+            if (_dbSet.Where(x => x.id_personal == entity.id_personal
+                && x.id_kurs == entity.id_kurs
+                && x.gjennomfort_dato == entity.gjennomfort_dato).Count() == 0)
+            {
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = _context.SaveChanges();
+                if (result == 0) return BadRequest(UnknownError);
 
-            return Ok(entity.id);
+                return Ok(entity.id);
+            }
+            return BadRequest("Entity already exists");
         }
 
         [HttpPost]
@@ -41,13 +47,18 @@ namespace KvarteretBackend.Controllers.Database
             List<int> ids = new List<int>();
             foreach (HistorieKursAddModel item in model)
             {
-                var entity = item.ToEntity();
-                // Add entity and check for failure
-                _dbSet.Add(entity);
-                var result = _context.SaveChanges();
-                if (result == 0)
+                if (_dbSet.Where(x => x.id_personal == item.id_personal
+                    && x.id_kurs == item.id_kurs
+                    && x.gjennomfort_dato == item.gjennomfort_dato).Count() == 0)
                 {
-                    ids.Add(entity.id);
+                    var entity = item.ToEntity();
+                    // Add entity and check for failure
+                    _dbSet.Add(entity);
+                    var result = _context.SaveChanges();
+                    if (result == 0)
+                    {
+                        ids.Add(entity.id);
+                    }
                 }
             }
             return Ok(ids);

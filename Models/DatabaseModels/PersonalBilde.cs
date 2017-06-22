@@ -23,4 +23,16 @@ namespace KvarteretBackend.Models.Database
             this.opprettet = DateTime.Now;
         }
     }
+
+    public class Bilde
+    {
+        public string base64 { get; set; }
+        public string filetype { get; set; }
+
+        public Bilde(string base64, string filetype)
+        {
+            this.base64 = base64;
+            this.filetype = filetype;
+        }
+    }
 }

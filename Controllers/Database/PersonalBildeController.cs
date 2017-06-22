@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 using ImageSharp.Formats;
 using ImageSharp.Processing;
+using Microsoft.AspNetCore.Http;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -77,6 +78,45 @@ namespace KvarteretBackend.Controllers.Database
             return BadRequest(UnknownError);
         }
 
+        [HttpGet("{imageName}")]
+        public IActionResult ImageExists(string imageName)
+        {
+            return Ok(System.IO.File.Exists(IMAGE_DIRECTORY + "/" + imageName));
+        }
+
+        [HttpGet("{personalId:int}")]
+        public IActionResult DownloadBilde(int personalId)
+        {
+            Personal_Bilde bilde = _dbSet.Find(personalId);
+            if (bilde != null)
+            {
+                string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+                if (System.IO.File.Exists(imagePath))
+                {
+                    Configuration.Default.AddImageFormat(new JpegFormat());
+                    Configuration.Default.AddImageFormat(new PngFormat());
+                    Image<ImageSharp.Rgba32> image = Image.Load(imagePath);
+                    using (MemoryStream m = new MemoryStream())
+                    {
+                        image.Save(m, image.CurrentImageFormat);
+                        string typeOut = "image/jpeg";
+                        if (bilde.filetype == "png")
+                        {
+                            typeOut = "image/png";
+                        }
+                        string personalName = _context.Personal.Find(bilde.id_personal).GetFullName();
+                        FileContentResult result = new FileContentResult(m.ToArray(), typeOut)
+                        {
+                            FileDownloadName = personalName + " - Profilbilde"
+                        };
+                        return result;
+                    }
+                }
+            }
+            return NotFound();
+
+        }
+
         [HttpGet("{personalId:int}/{thumb:bool}")]
         public IActionResult GetBilde(int personalId, bool thumb)
         {
@@ -84,15 +124,14 @@ namespace KvarteretBackend.Controllers.Database
             if (bilde != null)
             {
                 string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
-                string thumbPath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "THUMB." + bilde.filetype;
                 if (System.IO.File.Exists(imagePath))
                 {
+                    Configuration.Default.AddImageFormat(new JpegFormat());
+                    Configuration.Default.AddImageFormat(new PngFormat());
                     Image<ImageSharp.Rgba32> image = null;
                     if (thumb)
                     {
                         const int size = 50;
-                        Configuration.Default.AddImageFormat(new JpegFormat());
-                        Configuration.Default.AddImageFormat(new PngFormat());
                         image = Image.Load(imagePath)
                             .Resize(new ResizeOptions
                             {
@@ -102,27 +141,25 @@ namespace KvarteretBackend.Controllers.Database
                     }
                     else
                     {
-                        image = Image.Load(imagePath);
+                        const int size = 200;
+                        image = Image.Load(imagePath)
+                            .Resize(new ResizeOptions
+                            {
+                                Size = new Size(size, size * 100),
+                                Mode = ResizeMode.Max
+                            });
                     }
                     using (MemoryStream m = new MemoryStream())
                     {
                         image.Save(m, image.CurrentImageFormat);
                         byte[] imageBytes = m.ToArray();
-
                         // Convert byte[] to Base64 String
                         string base64String = Convert.ToBase64String(imageBytes);
-                        if (bilde.filetype == "png")
-                        {
-                            return Accepted(base64String);
-                        }
-                        else
-                        {
-                            return Ok(base64String);
-                        }
+                        return Ok(new Bilde(base64String, bilde.filetype));
                     }
                 }
             }
-            return BadRequest(UnknownError);
+            return NotFound();
 
         }
 
