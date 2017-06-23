@@ -36,7 +36,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize(Roles = AuthConstants.Admin)]
         public async Task<IActionResult> AddRole([FromBody] AddRoleModel model)
         {
             IdentityResult result = await _roleManager.CreateAsync(new Role { Name = model.Name});
@@ -47,7 +47,7 @@ namespace KvarteretBackend.Controllers.Identity
             }
             else
             {
-            return BadRequest();
+                return BadRequest();
             }
         }
 
@@ -61,7 +61,7 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 return NotFound(EntityDoesNotExist);
             }
-            var role = await _roleManager.FindByNameAsync(model.RoleName);
+            var role = await _roleManager.FindByNameAsync(model.AccountStatusToRoleName());
             if (role == null)
             {
                 return NotFound(EntityDoesNotExist);
@@ -87,7 +87,7 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 return NotFound(EntityDoesNotExist);
             }
-            var role = await _roleManager.FindByNameAsync(model.RoleName);
+            var role = await _roleManager.FindByNameAsync(model.AccountStatusToRoleName());
             if (role == null)
             {
                 return NotFound(EntityDoesNotExist);
@@ -112,7 +112,7 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 return NotFound(EntityDoesNotExist);
             }
-            string role = model.RoleName;
+            string role = model.AccountStatusToRoleName();
             var roles = await _userManager.GetRolesAsync(user);
             if (roles.Contains(role))
             {

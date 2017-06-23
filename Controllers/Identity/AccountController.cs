@@ -61,11 +61,14 @@ namespace KvarteretBackend.Controllers.Identity
                     {
                         var userClaims = await _userService.GetClaims(user);
 
+                        var role = await _userService.GetRoleName(user);
+
                         var claims = new[]
                         {
                             new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
                             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                            new Claim(JwtRegisteredClaimNames.Email, user.Email)
+                            new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                            new Claim("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", role)
                         }.Union(userClaims);
 
                         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key));

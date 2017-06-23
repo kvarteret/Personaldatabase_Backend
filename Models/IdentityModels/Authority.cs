@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using KvarteretBackend.Authorization;
+using KvarteretBackend.Models.IdentityModels;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace KvarteretBackend.Models.Identity
@@ -18,18 +20,44 @@ namespace KvarteretBackend.Models.Identity
     public class AddUserToRoleModel
     {
         [Required]
-        public string RoleName { get; set; }
+        public AccountStatus Status { get; set; }
         
         [Required]
         public int UserId { get; set; }
+
+        public string AccountStatusToRoleName()
+        {
+            switch (Status)
+            {
+                case AccountStatus.ADMIN:
+                    return AuthConstants.Admin;
+                case AccountStatus.GRUPPEADMIN:
+                    return AuthConstants.Gruppeadmin;
+                default:
+                    return null;
+            }
+        }
     }
 
     public class ChangeUserRoleModel
     {
         [Required]
-        public string RoleName { get; set; }
+        public AccountStatus Status { get; set; }
 
         [Required]
         public int UserId { get; set; }
+
+        public string AccountStatusToRoleName()
+        {
+            switch (Status)
+            {
+                case AccountStatus.ADMIN:
+                    return AuthConstants.Admin;
+                case AccountStatus.GRUPPEADMIN:
+                    return AuthConstants.Gruppeadmin;
+                default:
+                    return null;
+            }
+        }
     }
 }

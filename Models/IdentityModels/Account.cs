@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using KvarteretBackend.Authorization;
+using KvarteretBackend.Models.IdentityModels;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -37,21 +39,14 @@ namespace KvarteretBackend.Models.Identity
             this.Email = email;
             this.Status = RoleNameToAccountStatus(role);
         }
-
-        public enum AccountStatus
-        {
-            ADMIN,
-            GRUPPEADMIN,
-            TILSKUER
-        }
-
+        
         private AccountStatus RoleNameToAccountStatus(string role)
         {
             switch (role)
             {
-                case "Admin":
+                case AuthConstants.Admin:
                     return AccountStatus.ADMIN;
-                case "Gruppeadmin":
+                case AuthConstants.Gruppeadmin:
                     return AccountStatus.GRUPPEADMIN;
                 default:
                     return AccountStatus.TILSKUER;
