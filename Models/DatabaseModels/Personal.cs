@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Models.Generic;
+using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -93,7 +94,7 @@ namespace KvarteretBackend.Models.Database
 
         public int pingvinPoengSum { get; set; }
 
-        public int sisteSemester { get; set; }
+        public string sisteSemester { get; set; }
 
         public DateTime? fodselsdato { get; set; }
 
@@ -105,7 +106,7 @@ namespace KvarteretBackend.Models.Database
             this.fornavn = fornavn;
             this.etternavn = etternavn;
             this.pingvinPoengSum = pingvinPoengSum;
-            this.sisteSemester = sisteSemester;
+            this.sisteSemester = SemesterUtils.GetSemesterString(sisteSemester);
             this.fodselsdato = fodselsdato;
             this.telefon = telefon;
         }

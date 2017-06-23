@@ -22,6 +22,10 @@ namespace KvarteretBackend.Utils
 
         public static string GetSemesterString(int semester)
         {
+            if (semester == 0)
+            {
+                return null;
+            }
             string year = (semester / 10).ToString();
             int rest = semester % 10;
             string season = "";

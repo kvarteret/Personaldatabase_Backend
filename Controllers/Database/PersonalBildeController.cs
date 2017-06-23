@@ -131,7 +131,7 @@ namespace KvarteretBackend.Controllers.Database
                     Image<ImageSharp.Rgba32> image = null;
                     if (thumb)
                     {
-                        const int size = 50;
+                        const int size = 30;
                         image = Image.Load(imagePath)
                             .Resize(new ResizeOptions
                             {
