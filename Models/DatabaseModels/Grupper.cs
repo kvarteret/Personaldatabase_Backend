@@ -49,7 +49,8 @@ namespace KvarteretBackend.Models.Database
             entity.beskrivelse = beskrivelse;
             entity.aktiv = aktiv;
             entity.aktiv_til_og_med = aktiv_til_og_med;
-            entity.id_overgruppe = id_overgruppe;            
+            entity.id_overgruppe = id_overgruppe;
+            entity.opprettet = DateTime.Now;
             return entity;
         }
     }
