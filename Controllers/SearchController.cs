@@ -100,7 +100,10 @@ namespace KvarteretBackend.Controllers
                 }
             }
 
-            return _context.Personal.Where(y => ids.Contains(y.id)).Select(x => new PersonalListItemModel(x.id, x.fornavn, x.etternavn, pingvinpoeng[x.id], sisteSemester[x.id], x.fodselsdato, x.telefon)).ToList();
+            return _context.Personal.Where(y => ids.Contains(y.id))
+                .Select(x => new PersonalListItemModel(x.id, x.fornavn, x.etternavn, pingvinpoeng[x.id], sisteSemester[x.id], x.fodselsdato, x.telefon))
+                .OrderByDescending(x => x.id)
+                .ToList();
         }
 
         private HashSet<int> getInkluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)

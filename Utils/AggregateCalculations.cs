@@ -17,10 +17,20 @@ namespace KvarteretBackend.Utils
                 result.Add(id, 0);
             }
             List<Historie> allHistorie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            Dictionary<int, int> vervsummer = new Dictionary<int, int>();
+            List<Verv> alleVerv = _context.Verv.ToList();
+            foreach (Verv verv in alleVerv)
+            {
+                vervsummer.Add(verv.id, verv.pingvinpoeng);
+            }
             foreach (var historie in allHistorie)
             {
-                result[historie.id_personal] = result[historie.id_personal]
-                + _context.Verv.Find(historie.id_verv.Value).pingvinpoeng;
+                int junct = 0;
+                if (historie.id_verv.HasValue)
+                {
+                    junct = vervsummer[historie.id_verv.Value];
+                }
+                result[historie.id_personal] = result[historie.id_personal] + junct;
             }
             return result;
         }

@@ -66,7 +66,8 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet]
         public List<PersonalListItemModel> GetAll()
         {
-            return _dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon)).OrderBy(x => x.opprettet).ToList();
+            return _dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon))
+                .OrderBy(x => x.opprettet).OrderByDescending(x => x.id).ToList();
         }
 
         [HttpGet("{id:int}")]
