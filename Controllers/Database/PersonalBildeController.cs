@@ -136,7 +136,7 @@ namespace KvarteretBackend.Controllers.Database
                             .Resize(new ResizeOptions
                             {
                                 Size = new Size(size, size),
-                                Mode = ResizeMode.Max
+                                Mode = ResizeMode.Crop
                             });
                     }
                     else
