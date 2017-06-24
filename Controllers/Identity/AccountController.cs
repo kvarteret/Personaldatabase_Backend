@@ -25,10 +25,12 @@ using Newtonsoft.Json;
 namespace KvarteretBackend.Controllers.Identity
 {
     [Route("api/[controller]/[action]")]
-    public class AccountController : IdentityController
+    public class AccountController : KvarteretController
     {
         private readonly DbSet<User> _dbSet;
         private readonly IUserService _userService;
+        private readonly SignInManager<User> _signInManager;
+        private readonly IEmailSender _emailSender;
         private readonly Tokens _tokens;
 
         public AccountController(
@@ -37,12 +39,14 @@ namespace KvarteretBackend.Controllers.Identity
             IOptions<Tokens> options,
             UserManager<User> userManager,
             SignInManager<User> signInManager,
+            IAuthorizationService authService,
             IEmailSender emailSender,
-            ISmsSender smsSender,
-            ILoggerFactory loggerFactory) : base(userManager, signInManager, emailSender, smsSender, loggerFactory)
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
             this._dbSet = context.Users;
             this._userService = userService;
+            this._signInManager = signInManager;
+            this._emailSender = emailSender;
             this._tokens = options.Value;
         }
 
@@ -178,6 +182,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
+        [Authorize]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordModel model)
         {
             var user = await _userManager.FindByNameAsync(model.Username);

@@ -1,7 +1,12 @@
+using System.Threading.Tasks;
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
+using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace KvarteretBackend.Controllers
 {
@@ -12,9 +17,37 @@ namespace KvarteretBackend.Controllers
         protected const string ErrorsInJSONInput = "400: Errors in JSON input.";
         protected const string UnknownError = "400: Unknown Error.";
 
-        public KvarteretController() { }
+        protected readonly UserManager<User> _userManager;
+        protected readonly IAuthorizationService _authService;
+        protected readonly ILogger _logger;
+
+        public KvarteretController(
+            UserManager<User> userManager,
+            IAuthorizationService authService,
+            ILoggerFactory loggerFactory) : base()
+        {
+            this._userManager = userManager;
+            this._authService = authService;
+            this._logger = loggerFactory.CreateLogger<KvarteretController>();
+        }
 
         #region Helpers
+
+        public async Task<bool> GroupAdminIsAuhtorized(int groupId) {
+            var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            
+            var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);
+
+            return isAuthorized;
+        }
+        
+        protected void AddErrors(IdentityResult result)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+        }
 
         protected IActionResult Conflict() {
             return StatusCode(409);

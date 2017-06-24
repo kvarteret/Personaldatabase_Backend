@@ -1,11 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
 namespace KvarteretBackend.Controllers.Database
@@ -15,13 +20,18 @@ namespace KvarteretBackend.Controllers.Database
     {
         private DbSet<Historie_Kurs> _dbSet;
 
-        public HistorieKursController(KvarteretDbContext context) : base(context)
+        public HistorieKursController(
+            KvarteretDbContext context, 
+            UserManager<User> userManager,
+            IAuthorizationService authService,
+            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
             this._dbSet = _context.Historie_Kurs;
         }
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Add([FromBody] HistorieKursAddModel model)
         {
             var entity = model.ToEntity();
@@ -36,6 +46,7 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Update([FromBody] HistorieKursUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
@@ -55,18 +66,21 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public Historie_Kurs Get(int id)
         {
             return _dbSet.Find(id);
         }
 
         [HttpGet("{personalId}")]
+        [Authorize]
         public List<Historie_Kurs> GetAll(int personalId)
         {
             return _dbSet.Where(p => (p.id_personal == personalId)).ToList();
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Remove(int id)
         {
             var entity = Get(id);
@@ -83,6 +97,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{personalId}")]
+        [Authorize]
         public List<HistorieKursListItemForPersonal> GetAllForPersonal(int personalId)
         {
             List<Historie_Kurs> result = _dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
@@ -90,6 +105,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{kursId}")]
+        [Authorize]
         public List<HistorieKursListItemForKurs> GetAllForKurs(int kursId)
         {
             List<Historie_Kurs> result = _dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();

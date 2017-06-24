@@ -1,11 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
 namespace KvarteretBackend.Controllers.Database
@@ -15,13 +20,18 @@ namespace KvarteretBackend.Controllers.Database
     {
         private DbSet<Kurs> _dbSet;
 
-        public KursController(KvarteretDbContext context) : base(context)
+        public KursController(
+            KvarteretDbContext context, 
+            UserManager<User> userManager,
+            IAuthorizationService authService,
+            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
             this._dbSet = _context.Kurs;
         }
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Add([FromBody] KursAddModel model)
         {
             var entity = model.ToEntity();
@@ -36,6 +46,7 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Update([FromBody] KursUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
@@ -55,18 +66,21 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public Kurs Get(int id)
         {
             return _dbSet.Find(id);
         }
 
         [HttpGet]
+        [Authorize]
         public List<Kurs> GetAll()
         {
             return _dbSet.ToList();
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Remove(int id)
         {
             var entity = Get(id);
@@ -83,6 +97,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public List<Grupper> GetAssociatedGrupper(int id)
         {
             List<Grupper_Kurs_Kobling> koblinger = _context.Grupper_Kurs_Kobling.Where(x => x.id_kurs == id).ToList();

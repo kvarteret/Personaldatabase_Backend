@@ -8,6 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Authorization;
 
 namespace KvarteretBackend.Controllers
 {
@@ -16,18 +20,24 @@ namespace KvarteretBackend.Controllers
     {
         private readonly KvarteretDbContext _context;
         
-        public SearchController(KvarteretDbContext context) : base()
+        public SearchController(
+            KvarteretDbContext context,
+            UserManager<User> userManager,
+            IAuthorizationService authService,
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
             this._context = context;
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public int GetCurrentSemester()
         {
             return SemesterUtils.GetCurrentSemester();
         }
 
         [HttpPost]
+        [Authorize]
         public List<PersonalListItemModel> GetSearchResults([FromBody] AdvancedSearch entity)
         {
             HashSet<int> ids = new HashSet<int>(_context.Personal

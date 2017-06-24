@@ -1,4 +1,9 @@
+using KvarteretBackend.Controllers.Identity;
 using KvarteretBackend.Data;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -6,7 +11,11 @@ namespace KvarteretBackend.Controllers.Database
     {
         protected KvarteretDbContext _context;
 
-        public DatabaseController(KvarteretDbContext context)
+        public DatabaseController(
+            KvarteretDbContext context,
+            UserManager<User> userManager,
+            IAuthorizationService authService,
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
             this._context = context;
         }

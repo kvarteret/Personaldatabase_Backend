@@ -8,20 +8,17 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace KvarteretBackend.Controllers.Identity
 {
     [Route("api/[controller]/[action]")]
-    public class DebugController : Controller
+    public class DebugController : KvarteretController
     {
-        public IAuthorizationService _authService;
-        public UserManager<User> _userManager;
-
-        public DebugController(IAuthorizationService authService, UserManager<User> userManager) 
-        {
-            this._authService = authService;
-            this._userManager = userManager;
-        }
+        public DebugController(
+            UserManager<User> userManager,
+            IAuthorizationService authService,
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory) { }
 
         [HttpGet]
         public string Ping()
@@ -47,18 +44,14 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> PingGroupAsGruppeadmin(int groupId)
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            Console.WriteLine("user: " + user.Id);
-            
-            var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);
-            Console.WriteLine("isAuth: " + isAuthorized);
-
-            if(!isAuthorized)
+            if (await GroupAdminIsAuhtorized(groupId))
             {
-                return StatusCode(403);
+                return Ok(DateTime.Now.ToString());
             }
-
-            return Ok(DateTime.Now.ToString());
+            else
+            {
+                return Ok(DateTime.Now.ToString());
+            }
         }
         
         [HttpGet]

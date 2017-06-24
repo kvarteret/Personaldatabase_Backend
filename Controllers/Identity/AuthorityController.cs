@@ -16,7 +16,7 @@ using Newtonsoft.Json;
 namespace KvarteretBackend.Controllers.Identity
 {
     [Route("api/[controller]/[action]")]
-    public class RoleController : IdentityController
+    public class RoleController : KvarteretController
     {
         private readonly KvarteretDbContext _kvarteretContext;
         private readonly RoleManager<Role> _roleManager;
@@ -25,10 +25,8 @@ namespace KvarteretBackend.Controllers.Identity
             KvarteretDbContext kvarteretContext,
             RoleManager<Role> roleManager,
             UserManager<User> userManager,
-            SignInManager<User> signInManager,
-            IEmailSender emailSender,
-            ISmsSender smsSender,
-            ILoggerFactory loggerFactory) : base(userManager, signInManager, emailSender, smsSender, loggerFactory)
+            IAuthorizationService authService,
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
             this._kvarteretContext = kvarteretContext;
             this._roleManager = roleManager;
