@@ -53,7 +53,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
-        [Authorize]
+        [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> AddUserToRole([FromBody] AddUserToRoleModel model)
         {
             var user = await _userManager.FindByIdAsync(model.UserId.ToString());
@@ -79,7 +79,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
-        [Authorize]
+        [Authorize(Roles = AuthConstants.Admin)]
         public async Task<IActionResult> RemoveUserFromRole([FromBody] AddUserToRoleModel model)
         {
             var user = await _userManager.FindByIdAsync(model.UserId.ToString());
@@ -105,6 +105,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Roles = AuthConstants.Admin)]
         public async Task<IActionResult> ChangeUserStatus([FromBody] ChangeUserRoleModel model)
         {
             var user = await _userManager.FindByIdAsync(model.UserId.ToString());
@@ -116,7 +117,7 @@ namespace KvarteretBackend.Controllers.Identity
             var roles = await _userManager.GetRolesAsync(user);
             if (roles.Contains(role))
             {
-                return BadRequest("User already has this role");
+                return BadRequest("User already has this role.");
             }
 
             bool success = true;

@@ -48,15 +48,9 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> PingGroupAsGruppeadmin(int groupId)
         {
-            Console.WriteLine("IS THIS FUCKING USER NULL ?????: " + (User.Identity.Name == null));
-            Console.WriteLine("AUTHENTICATED: " + (User.Identity.IsAuthenticated));
-            Console.WriteLine("CLAIMS: " + User.Claims.ToArray());
-
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            System.Diagnostics.Debug.WriteLine("user: " + user.Id);
 
             var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);
-            System.Diagnostics.Debug.WriteLine("isAuth: " + isAuthorized);
 
             if (!isAuthorized)
             {

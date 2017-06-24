@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Authorization;
 
 namespace KvarteretBackend.Controllers
 {
@@ -22,12 +23,14 @@ namespace KvarteretBackend.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public int GetCurrentSemester()
         {
             return SemesterUtils.GetCurrentSemester();
         }
 
         [HttpPost]
+        [Authorize]
         public List<PersonalListItemModel> GetSearchResults([FromBody] AdvancedSearch entity)
         {
             HashSet<int> ids = new HashSet<int>(_context.Personal

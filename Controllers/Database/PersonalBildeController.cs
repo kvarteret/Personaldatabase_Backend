@@ -113,7 +113,7 @@ namespace KvarteretBackend.Controllers.Database
                     }
                 }
             }
-            return NotFound();
+            return NoContent();
 
         }
 
@@ -159,7 +159,7 @@ namespace KvarteretBackend.Controllers.Database
                     }
                 }
             }
-            return NotFound();
+            return NoContent();
 
         }
 

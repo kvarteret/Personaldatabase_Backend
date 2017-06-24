@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 using KvarteretBackend.Utils;
+using Microsoft.AspNetCore.Authorization;
+using KvarteretBackend.Authorization;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -25,6 +27,7 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Roles = AuthConstants.Admin)]
         public IActionResult Add([FromBody] PersonalAddModel model)
         {
             var entity = model.ToEntity();
@@ -39,6 +42,7 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Roles = AuthConstants.Admin)]
         public IActionResult Update([FromBody] PersonalUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
@@ -58,12 +62,14 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public Personal Get(int id)
         {
             return _dbSet.Find(id);
         }
 
         [HttpGet]
+        [Authorize]
         public List<PersonalListItemModel> GetAll()
         {
             return _dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon))
@@ -71,6 +77,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Roles = AuthConstants.Admin)]
         public IActionResult Remove(int id)
         {
             var entity = Get(id);
@@ -87,6 +94,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public int GetPingvinSum(int id)
         {
             var historie = _context.Historie.Where(entity => (entity.id_personal == id)).ToList();
@@ -96,6 +104,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public List<HistorieListItemForPersonal> GetAllGrupper(int id)
         {
             var historie = _context.Historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
@@ -140,6 +149,7 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Roles = AuthConstants.Admin)]
         public IActionResult AddKort([FromBody] PersonalKortAddModel model)
         {
             var entity = model.ToEntity();
@@ -153,18 +163,21 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public Personal_Kort GetKort(int id)
         {
             return _context.Personal_Kort.Find(id);
         }
 
         [HttpGet("{personalId:int}")]
+        [Authorize]
         public List<Personal_Kort> GetAllKort(int personalId)
         {
             return _context.Personal_Kort.Where(entity => entity.id_personal == personalId).ToList();
         }
 
         [HttpGet("{kortId:int}")]
+        [Authorize(Roles = AuthConstants.Admin)]
         public IActionResult RemoveKort(int kortId)
         {
             var entity = GetKort(kortId);
