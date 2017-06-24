@@ -150,7 +150,7 @@ namespace KvarteretBackend
                 options.AddPolicy(AuthConstants.Gruppeadmin, policy => policy.RequireRole(AuthConstants.Gruppeadmin, AuthConstants.Admin));
             });
             
-            services.AddSingleton<IAuthorizationHandler, HasGroupAuthorityHandler>();
+            services.AddScoped<IAuthorizationHandler, HasGroupAuthorityHandler>();
 
             services.Configure<FormOptions>(options =>
             {

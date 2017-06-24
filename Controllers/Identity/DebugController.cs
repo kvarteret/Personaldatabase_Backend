@@ -61,8 +61,8 @@ namespace KvarteretBackend.Controllers.Identity
             return DateTime.Now.ToString();
         }
 
-        [Authorize]
         [HttpGet]
+        [Authorize]
         public object Claims()
         {
             return User.Claims.Select(c =>

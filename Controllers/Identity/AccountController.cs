@@ -257,7 +257,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
-        // [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Update([FromBody] AccountUpdateModel model)
         {
             var entity = await _userManager.FindByIdAsync(model.Id.ToString());
@@ -285,7 +285,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet("{id:int}")]
-       // [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize]
         public async Task<AccountOutputModel> Get(int id)
         {
             var entity = _dbSet.Find(id);
@@ -293,7 +293,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet]
-        //[Authorize (Policy = AuthConstants.Admin)]
+        [Authorize]
         public async Task<List<AccountOutputModel>> GetAll()
         {
             var entities = _dbSet;
@@ -306,7 +306,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet("{id:int}")]
-       // [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Remove(int id)
         {
             var entity = _dbSet.Find(id);
