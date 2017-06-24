@@ -21,6 +21,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
+using KvarteretBackend.Models.Database;
 
 namespace KvarteretBackend.Controllers.Identity
 {
@@ -64,11 +65,14 @@ namespace KvarteretBackend.Controllers.Identity
                     {
                         var userClaims = await _userService.GetClaims(user);
 
+                        var role = await _userService.GetRoleName(user);
+
                         var claims = new[]
                         {
                             new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
                             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                            new Claim(JwtRegisteredClaimNames.Email, user.Email)
+                            new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                            new Claim("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", role)
                         }.Union(userClaims);
 
                         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key));
@@ -253,7 +257,7 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Policy = AuthConstants.Admin)]
+        // [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Update([FromBody] AccountUpdateModel model)
         {
             var entity = await _userManager.FindByIdAsync(model.Id.ToString());
@@ -281,7 +285,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet("{id:int}")]
-        [Authorize]
+       // [Authorize(Policy = AuthConstants.Admin)]
         public async Task<AccountOutputModel> Get(int id)
         {
             var entity = _dbSet.Find(id);
@@ -289,7 +293,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet]
-        [Authorize]
+        //[Authorize (Policy = AuthConstants.Admin)]
         public async Task<List<AccountOutputModel>> GetAll()
         {
             var entities = _dbSet;
@@ -302,7 +306,7 @@ namespace KvarteretBackend.Controllers.Identity
         }
 
         [HttpGet("{id:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
+       // [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Remove(int id)
         {
             var entity = _dbSet.Find(id);
@@ -326,5 +330,6 @@ namespace KvarteretBackend.Controllers.Identity
 
             return BadRequest(errorString.TrimEnd());
         }
+
     }
 }

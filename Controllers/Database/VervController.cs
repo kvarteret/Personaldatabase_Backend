@@ -34,8 +34,11 @@ namespace KvarteretBackend.Controllers.Database
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Add([FromBody] VervAddModel model)
+        public async Task<IActionResult> Add([FromBody] VervAddModel model)
         {
+            // Check if user (gruppeadmin) is authorised
+            if (!await GroupAdminIsAuthorized(model.id_gruppe)) return Forbidden();
+
             var entity = model.ToEntity();
 
             // Add entity and check for failure
@@ -49,9 +52,12 @@ namespace KvarteretBackend.Controllers.Database
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Update([FromBody] VervUpdateModel model)
+        public async Task<IActionResult> Update([FromBody] VervUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+
+            // Check if user (gruppeadmin) is authorised
+            if (!await GroupAdminIsAuthorized(entity.id_gruppe)) return Forbidden();
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
@@ -85,14 +91,37 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<Verv> GetAllForGruppe(int gruppeId)
         {
-            return _dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
+            var verv = _dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
+            if (verv.Any())
+            {
+                Dictionary<int, int> lastUsed = new Dictionary<int, int>();
+                foreach (var item in verv)
+                {
+                    lastUsed.Add(item.id, GetLastUsedSemester(item.id));
+                }
+                return verv.OrderByDescending(v => lastUsed[v.id]).ToList();
+            }
+            return new List<Verv>();
+        }
+
+        private int GetLastUsedSemester(int id)
+        {
+           var semesters = _context.Historie.Where(x => x.id_verv == id).ToList();
+           if (semesters.Any())
+            {
+                return semesters.OrderByDescending(x => x.semester).Select(x => x.semester).First();
+            }
+            return 0;
         }
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
             var entity = Get(id);
+
+            // Check if user (gruppeadmin) is authorised
+            if (!await GroupAdminIsAuthorized(entity.id_gruppe)) return Forbidden();
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);

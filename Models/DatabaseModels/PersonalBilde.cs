@@ -14,5 +14,25 @@ namespace KvarteretBackend.Models.Database
         {
             this.opprettet = DateTime.Now;
         }
+
+        public Personal_Bilde(int id_personal, string sha1, string filetype)
+        {
+            this.id_personal = id_personal;
+            this.sha1 = sha1;
+            this.filetype = filetype;
+            this.opprettet = DateTime.Now;
+        }
+    }
+
+    public class Bilde
+    {
+        public string base64 { get; set; }
+        public string filetype { get; set; }
+
+        public Bilde(string base64, string filetype)
+        {
+            this.base64 = base64;
+            this.filetype = filetype;
+        }
     }
 }

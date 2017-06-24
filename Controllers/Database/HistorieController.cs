@@ -8,11 +8,13 @@ using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -22,7 +24,7 @@ namespace KvarteretBackend.Controllers.Database
         private DbSet<Historie> _dbSet;
 
         public HistorieController(
-            KvarteretDbContext context, 
+            KvarteretDbContext context,
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
@@ -33,24 +35,59 @@ namespace KvarteretBackend.Controllers.Database
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Add([FromBody] HistorieAddModel model)
+        public async Task<IActionResult> Add([FromBody] HistorieAddModel model)
         {
+            // Check if user (gruppeadmin) is authorised
+            if (!await GroupAdminIsAuthorized(model.id_gruppe)) return Forbidden();
+
             var entity = model.ToEntity();
+            
+            if (IsValid(entity))
+            {
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = _context.SaveChanges();
+                if (result == 0) return BadRequest(UnknownError);
 
-            // Add entity and check for failure
-            _dbSet.Add(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
+                return Ok(entity.id);
+            }
 
-            return Ok(entity.id);
+            return BadRequest();
         }
 
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Update([FromBody] HistorieUpdateModel model)
+        public async Task<IActionResult> AddAll([FromBody] List<HistorieAddModel> model)
+        {
+            List<int> ids = new List<int>();
+            foreach (HistorieAddModel item in model)
+            {
+                // Check if user (gruppeadmin) is authorised
+                if (!await GroupAdminIsAuthorized(item.id_gruppe)) continue;
+
+                var entity = item.ToEntity();
+                
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = _context.SaveChanges();
+                if (result == 0)
+                {
+                    ids.Add(entity.id);
+                }
+            }
+            return Ok(ids);
+        }
+
+        [HttpPost]
+        [ValidateModel]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        public async Task<IActionResult> Update([FromBody] HistorieUpdateModel model)
         {
             var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+
+            // Check if user (gruppeadmin) is authorised
+            if (!await GroupAdminIsAuthorized(entity.id_gruppe)) return Forbidden();
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
@@ -58,12 +95,16 @@ namespace KvarteretBackend.Controllers.Database
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
 
-            // Update entity and check for failure
-            _dbSet.Update(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
+            if (IsValid(entity))
+            {
+                // Update entity and check for failure
+                _dbSet.Update(entity);
+                var result = _context.SaveChanges();
+                if (result == 0) return BadRequest(UnknownError);
 
-            return Ok();
+                return Ok();
+            }
+            return BadRequest();
         }
 
         [HttpGet("{id:int}")]
@@ -89,33 +130,41 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
-            string gruppenavn = _context.Grupper.Find(historie.id_gruppe).navn;
-            Verv verv = _context.Verv.Find(historie.id_verv);
-            return new HistorieListItemForPersonal(gruppenavn, verv.verv, verv.pingvinpoeng, historie.semester, historie.signert_kontrakt);
+            Grupper gruppe = _context.Grupper.Find(historie.id_gruppe);
+            if (historie.id_verv != null)
+            {
+                Verv verv = _context.Verv.Find(historie.id_verv);
+                return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
+                    verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            }
+            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, null, null,
+                    0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
         public List<HistorieListItemForGruppe> GetAllForGruppe(int gruppeId)
         {
-            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ToList();
-            List<Verv> verv = _context.Verv.Where(x => x.id_gruppe == gruppeId).ToList();
-            return result.Select(x => GetForGruppeModel(x, verv)).ToList();
+            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ThenBy(x => x.id_verv).ToList();
+            return result.Select(x => GetForGruppeModel(x)).ToList();
         }
 
-        private HistorieListItemForGruppe GetForGruppeModel(Historie historie, List<Verv> verv)
+        private HistorieListItemForGruppe GetForGruppeModel(Historie historie)
         {
             Personal personal = _context.Personal.Find(historie.id_personal);
-            string vervnavn = verv.Where(x => x.id == historie.id_verv).First().verv;
+            Verv verv = _context.Verv.Find(historie.id_verv.Value);
             List<Personal_Kort> internkort = _context.Personal_Kort.Where(entity => entity.id_personal == personal.id).ToList();
-            return new HistorieListItemForGruppe(personal.GetFullName(), vervnavn, personal.telefon, internkort, historie.semester, historie.signert_kontrakt);
+            return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), verv.id, verv.verv, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
             var entity = Get(id);
+
+            // Check if user (gruppeadmin) is authorised
+            if (!await GroupAdminIsAuthorized(entity.id_gruppe)) return Forbidden();
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
@@ -124,9 +173,20 @@ namespace KvarteretBackend.Controllers.Database
             _dbSet.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
-            
+
             return Ok();
         }
 
+        private bool IsValid(Historie historie)
+        {
+            if (SemesterUtils.IsValidSemester(historie.semester))
+            {
+                if (_dbSet.Where(x => x.id_personal == historie.id_personal && x.id_gruppe == historie.id_gruppe && x.semester == historie.semester).Count() == 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

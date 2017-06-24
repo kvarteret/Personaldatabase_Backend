@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
@@ -19,7 +20,6 @@ namespace KvarteretBackend.Controllers.Identity
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory) { }
-
         [HttpGet]
         public string Ping()
         {
@@ -44,21 +44,33 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> PingGroupAsGruppeadmin(int groupId)
         {
-            if (await GroupAdminIsAuhtorized(groupId))
+            if (await GroupAdminIsAuthorized(groupId))
             {
                 return Ok(DateTime.Now.ToString());
             }
             else
             {
-                return Ok(DateTime.Now.ToString());
+                return Forbidden();
             }
         }
-        
+
         [HttpGet]
         [Authorize(Policy = AuthConstants.Admin)]
         public string PingAsAdmin()
         {
             return DateTime.Now.ToString();
+        }
+
+        [Authorize]
+        [HttpGet]
+        public object Claims()
+        {
+            return User.Claims.Select(c =>
+            new
+            {
+                Type = c.Type,
+                Value = c.Value
+            });
         }
     }
 }

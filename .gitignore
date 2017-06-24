@@ -7,6 +7,9 @@
 *.userosscache
 *.sln.docstates
 
+#Images
+img/
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

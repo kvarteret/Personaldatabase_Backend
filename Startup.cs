@@ -30,6 +30,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Microsoft.AspNetCore.Http.Features;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace KvarteretBackend
 {
@@ -143,13 +145,17 @@ namespace KvarteretBackend
             services.AddTransient<ISmsSender, MessageSender>();
             services.AddTransient<IUserService, UserService>();
 
+            services.AddAuthorization(options => {
+                options.AddPolicy(AuthConstants.Admin, policy => policy.RequireRole(AuthConstants.Admin));
+                options.AddPolicy(AuthConstants.Gruppeadmin, policy => policy.RequireRole(AuthConstants.Gruppeadmin, AuthConstants.Admin));
+            });
             
             services.AddSingleton<IAuthorizationHandler, HasGroupAuthorityHandler>();
 
-            services.AddAuthorization(options =>
+            services.Configure<FormOptions>(options =>
             {
-                options.AddPolicy(AuthConstants.Admin, policy => policy.RequireRole(AuthConstants.Admin));
-                options.AddPolicy(AuthConstants.Gruppeadmin, policy => policy.RequireRole(AuthConstants.Admin, AuthConstants.Gruppeadmin));
+                options.MultipartBodyLengthLimit = 60000000;
+                options.BufferBodyLengthLimit = 600000000;
             });
         }
 
@@ -169,11 +175,10 @@ namespace KvarteretBackend
                 AutomaticChallenge = true,
                 TokenValidationParameters = new TokenValidationParameters()
                 {
+                    NameClaimType = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
                     ValidIssuer = Configuration["Tokens:Issuer"],
                     ValidAudience = Configuration["Tokens:Audience"],
-                    ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Tokens:Key"])),
-                    ValidateLifetime = true
                 }
             });
 

@@ -33,7 +33,7 @@ namespace KvarteretBackend.Controllers
 
         #region Helpers
 
-        public async Task<bool> GroupAdminIsAuhtorized(int groupId) {
+        public async Task<bool> GroupAdminIsAuthorized(int groupId) {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
             
             var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);

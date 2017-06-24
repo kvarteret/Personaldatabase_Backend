@@ -36,12 +36,18 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = model.ToEntity();
 
-            // Add entity and check for failure
-            _dbSet.Add(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
+            if (_dbSet.Where(x => x.id_personal == entity.id_personal
+                && x.id_kurs == entity.id_kurs
+                && x.gjennomfort_dato == entity.gjennomfort_dato).Count() == 0)
+            {
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = _context.SaveChanges();
+                if (result == 0) return BadRequest(UnknownError);
 
-            return Ok(entity.id);
+                return Ok(entity.id);
+            }
+            return BadRequest("Entity already exists");
         }
 
         [HttpPost]
@@ -114,12 +120,12 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieKursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
         {
-            return new HistorieKursListItemForKurs(_context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
+            return new HistorieKursListItemForKurs(historie.id, _context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
         }
 
         private HistorieKursListItemForPersonal GetListItemForPersonModel(Historie_Kurs historie)
         {
-            return new HistorieKursListItemForPersonal(_context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
+            return new HistorieKursListItemForPersonal(historie.id, _context.Kurs.Find(historie.id_kurs).navn, historie.gjennomfort_dato);
         }
     }
 }
