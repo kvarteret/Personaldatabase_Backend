@@ -1,24 +1,25 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using ImageSharp;
+using ImageSharp.Formats;
+using ImageSharp.Processing;
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Newtonsoft.Json;
-using ImageSharp.Formats;
-using ImageSharp.Processing;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using KvarteretBackend.Models.Identity;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
-using KvarteretBackend.Authorization;
+using Newtonsoft.Json;
+using SixLabors.Primitives;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -29,7 +30,7 @@ namespace KvarteretBackend.Controllers.Database
         private const string IMAGE_DIRECTORY = "img";
 
         public PersonalBildeController(
-            KvarteretDbContext context, 
+            KvarteretDbContext context,
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
@@ -48,7 +49,7 @@ namespace KvarteretBackend.Controllers.Database
             if (bilde != null)
             {
                 entityExistsAlready = true;
-                filename =  bilde.sha1;
+                filename = bilde.sha1;
                 if (System.IO.File.Exists(IMAGE_DIRECTORY + "/" + filename + "." + bilde.filetype))
                 {
                     System.IO.File.Delete(filename);
@@ -78,7 +79,8 @@ namespace KvarteretBackend.Controllers.Database
                         System.IO.File.Delete(IMAGE_DIRECTORY + "/" + filename + filetype);
                         return BadRequest(UnknownError);
                     }
-                } else
+                }
+                else
                 {
                     bilde.filetype = filetype.Substring(1);
                     _context.SaveChanges();

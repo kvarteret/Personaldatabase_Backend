@@ -117,10 +117,11 @@ namespace KvarteretBackend.Controllers.Database
             return _context.Verv.Where(x => x.id_gruppe == gruppeId).ToList();
         }
 
+        [HttpGet("{userId:int}")]
+        [Authorize]
         public List<Grupper_Admin_Kobling> GetAssociatedGrupper(int userId)
         {
-                return _context.Grupper_Admin_Kobling.Where(x => x.id_user == userId).ToList();
-
+            return _context.Grupper_Admin_Kobling.Where(x => x.id_user == userId).ToList();
         }
 
         [HttpGet("{gruppeId:int}/{userId:int}")]
