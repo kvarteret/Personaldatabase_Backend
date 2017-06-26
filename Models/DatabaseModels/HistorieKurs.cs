@@ -55,12 +55,14 @@ namespace KvarteretBackend.Models.Database
 
     public class HistorieKursListItemForPersonal : KvarteretModel
     {
+        public int kursId { get; set; }
         public string kursnavn { get; set; }
         public string semester { get; set; }
 
-        public HistorieKursListItemForPersonal(int id, string kursnavn, int semester)
+        public HistorieKursListItemForPersonal(int id, int kursId, string kursnavn, int semester)
         {
             this.id = id;
+            this.kursId = kursId;
             this.kursnavn = kursnavn;
             this.semester = SemesterUtils.GetSemesterString(semester);
         }
