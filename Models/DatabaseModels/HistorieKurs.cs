@@ -56,13 +56,13 @@ namespace KvarteretBackend.Models.Database
     public class HistorieKursListItemForPersonal : KvarteretModel
     {
         public string kursnavn { get; set; }
-        public int semester { get; set; }
+        public string semester { get; set; }
 
         public HistorieKursListItemForPersonal(int id, string kursnavn, int semester)
         {
             this.id = id;
             this.kursnavn = kursnavn;
-            this.semester = semester;
+            this.semester = SemesterUtils.GetSemesterString(semester);
         }
     }
 
