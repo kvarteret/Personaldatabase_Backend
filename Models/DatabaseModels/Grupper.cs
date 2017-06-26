@@ -54,4 +54,15 @@ namespace KvarteretBackend.Models.Database
             return entity;
         }
     }
+
+    public class GrupperListItemForAssociatedGroups : KvarteretModel
+    {
+        public string navn { get; set; }
+
+        public GrupperListItemForAssociatedGroups(int id, string navn)
+        {
+            this.id = id;
+            this.navn = navn;
+        }
+    }
 }

@@ -119,9 +119,16 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{userId:int}")]
         [Authorize]
-        public List<Grupper_Admin_Kobling> GetAssociatedGrupper(int userId)
+        public List<GrupperListItemForAssociatedGroups> GetAssociatedGrupper(int userId)
         {
-            return _context.Grupper_Admin_Kobling.Where(x => x.id_user == userId).ToList();
+            var connections = _context.Grupper_Admin_Kobling.Where(x => x.id_user == userId).ToList();
+            var groups = new List<GrupperListItemForAssociatedGroups>();
+            foreach (var connection in connections)
+            {
+                var group = Get(connection.id_gruppe);
+                groups.Add(new GrupperListItemForAssociatedGroups(group.id, group.navn));
+            }
+            return groups;
         }
 
         [HttpGet("{gruppeId:int}/{userId:int}")]

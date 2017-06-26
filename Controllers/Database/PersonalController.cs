@@ -137,7 +137,6 @@ namespace KvarteretBackend.Controllers.Database
             }
             return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, null, null,
                 0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
-
         }
 
         private bool HasGroupInList(int groupId, List<Historie> historie)
