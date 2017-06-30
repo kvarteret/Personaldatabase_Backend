@@ -32,7 +32,15 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
+            this.CreateDirectory();
             this._dbSet = _context.Personal_Fil;
+        }
+
+        private void CreateDirectory() {
+            if (!Directory.Exists(FILE_DIRECTORY))
+            {
+                Directory.CreateDirectory(FILE_DIRECTORY);
+            }
         }
 
         [HttpPost("{personalId:int}")]

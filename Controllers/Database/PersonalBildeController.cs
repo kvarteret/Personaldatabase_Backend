@@ -35,7 +35,15 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
+            this.CreateDirectory();
             this._dbSet = _context.Personal_Bilde;
+        }
+
+        private void CreateDirectory() {
+            if (!Directory.Exists(IMAGE_DIRECTORY))
+            {
+                Directory.CreateDirectory(IMAGE_DIRECTORY);
+            }
         }
 
         [HttpPost("{personalId:int}")]
@@ -43,19 +51,19 @@ namespace KvarteretBackend.Controllers.Database
         public async Task<IActionResult> Upload(int personalId)
         {
             string filename = "INVALID_PATH";
-            bool entityExistsAlready = false;
+            bool entityExists = false;
 
             Personal_Bilde bilde = _dbSet.Find(personalId);
             if (bilde != null)
             {
-                entityExistsAlready = true;
+                entityExists = true;
                 filename = bilde.sha1;
                 if (System.IO.File.Exists(IMAGE_DIRECTORY + "/" + filename + "." + bilde.filetype))
                 {
                     System.IO.File.Delete(filename);
                 }
             }
-            if (!entityExistsAlready)
+            if (!entityExists)
             {
                 var chars = "abcdef0123456789";
                 var stringChars = new char[40];
@@ -70,7 +78,7 @@ namespace KvarteretBackend.Controllers.Database
             string filetype = await UploadImage(filename);
             if (filetype != null)
             {
-                if (!entityExistsAlready)
+                if (!entityExists)
                 {
                     _dbSet.Add(new Personal_Bilde(personalId, filename, filetype.Substring(1)));
                     var result = _context.SaveChanges();
