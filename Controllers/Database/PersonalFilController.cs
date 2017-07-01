@@ -36,7 +36,8 @@ namespace KvarteretBackend.Controllers.Database
             this._dbSet = _context.Personal_Fil;
         }
 
-        private void CreateDirectory() {
+        private void CreateDirectory()
+        {
             if (!Directory.Exists(FILE_DIRECTORY))
             {
                 Directory.CreateDirectory(FILE_DIRECTORY);
@@ -63,7 +64,7 @@ namespace KvarteretBackend.Controllers.Database
             }
             else
             {
-                return BadRequest("Personal har ikke historikk i gitt gruppe");
+                return BadRequest("Personal har ikke historikk i gitt gruppe.");
             }
         }
 
@@ -73,19 +74,27 @@ namespace KvarteretBackend.Controllers.Database
         {
             var file = HttpContext.Request.Form.Files[0];
             PersonalFil fil = _dbSet.Find(id);
-            
+
             if (fil != null)
             {
-                if (fil.gruppekobling.HasValue)
+                if (User.IsInRole(AuthConstants.Admin))
                 {
                     await PerformReplacement(fil, file);
                 }
-                else
+                if (fil.gruppekobling.HasValue)
                 {
-                    return Forbidden();
+                    var id_gruppe = fil.gruppekobling ?? default(int);
+                    if (await GroupAdminIsAuthorized(id_gruppe))
+                    {
+                        await PerformReplacement(fil, file);
+                    }
+                    else
+                    {
+                        return Forbidden();
+                    }
                 }
             }
-            return BadRequest("Trying to replace nonexistent file");
+            return NotFound(EntityDoesNotExist);
         }
 
         [HttpGet("{personalId:int}")]
@@ -97,34 +106,59 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult GetFile(int id)
+        public async Task<IActionResult> GetFile(int id)
         {
             PersonalFil fil = _dbSet.Find(id);
 
             if (fil != null)
             {
-                if (fil.gruppekobling.HasValue)
+                if (User.IsInRole(AuthConstants.Admin))
                 {
                     return RetrieveFile(fil);
                 }
-                return RetrieveFile(fil);
+                if (fil.gruppekobling.HasValue)
+                {
+                    var id_gruppe = fil.gruppekobling ?? default(int);
+                    if (await GroupAdminIsAuthorized(id_gruppe))
+                    {
+                        return RetrieveFile(fil);
+                    }
+                    else
+                    {
+                        return Forbidden();
+                    }
+                }
+                else
+                {
+                    return Forbidden();
+                }
             }
             return NoContent();
         }
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
             PersonalFil fil = _dbSet.Find(id);
 
             // Check if entity exists
             if (fil == null) return NotFound(EntityDoesNotExist);
-            if (fil.gruppekobling.HasValue)
+
+            if (User.IsInRole(AuthConstants.Admin))
             {
                 return DeleteFile(fil);
             }
-            return Forbidden();
+            if (fil.gruppekobling.HasValue)
+            {
+                var id_gruppe = fil.gruppekobling ?? default(int);
+                if (await GroupAdminIsAuthorized(id_gruppe))
+                {
+                    return DeleteFile(fil);
+                }
+                return Forbidden();
+            }
+            return BadRequest(UnknownError);
         }
 
         private async Task<IActionResult> PerformUpload(int personalId, int? gruppeId)
@@ -144,7 +178,7 @@ namespace KvarteretBackend.Controllers.Database
                         System.IO.File.Delete(directory + "/" + file.FileName + System.IO.Path.GetExtension(file.FileName));
                         return BadRequest(UnknownError);
                     }
-                    return Ok();
+                    return Ok(fil.id);
                 }
             }
             else

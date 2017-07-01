@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.Authentication;
+using KvarteretBackend.Authorization;
 
 namespace KvarteretBackend.Services
 {
@@ -58,7 +59,8 @@ namespace KvarteretBackend.Services
         public async Task<string> GetRoleName(User user)
         {
             var roles = await _userManager.GetRolesAsync(user);
-            return roles.FirstOrDefault();
+            var role = roles.FirstOrDefault();
+            return role != null ? role : AuthConstants.Tilskuer;
         }
 
         public AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)

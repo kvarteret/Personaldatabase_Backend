@@ -66,6 +66,7 @@ namespace KvarteretBackend.Controllers.Identity
                         var userClaims = await _userService.GetClaims(user);
 
                         var role = await _userService.GetRoleName(user);
+                        Console.WriteLine("ASDAAAAAAAAAAAAAAAADSAD: " +  (role == null));
 
                         var claims = new[]
                         {
