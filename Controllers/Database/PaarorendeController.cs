@@ -20,7 +20,7 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class PaarorendeController : DatabaseController
     {
-        private DbSet<Paarorende> _dbSet;
+        private readonly DbSet<Paarorende> _dbSet;
 
         public PaarorendeController(
             KvarteretDbContext context, 

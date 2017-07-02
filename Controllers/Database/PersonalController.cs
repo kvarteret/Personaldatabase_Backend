@@ -21,7 +21,7 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class PersonalController : DatabaseController
     {
-        private DbSet<Personal> _dbSet;
+        private readonly DbSet<Personal> _dbSet;
 
         public PersonalController(
             KvarteretDbContext context, 

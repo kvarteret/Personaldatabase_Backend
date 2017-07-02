@@ -20,7 +20,7 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class VervController : DatabaseController
     {
-        private DbSet<Verv> _dbSet;
+        private readonly DbSet<Verv> _dbSet;
 
         public VervController(
             KvarteretDbContext context, 

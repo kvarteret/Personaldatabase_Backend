@@ -20,6 +20,7 @@ namespace KvarteretBackend.Controllers.Identity
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory) { }
+            
         [HttpGet]
         public string Ping()
         {

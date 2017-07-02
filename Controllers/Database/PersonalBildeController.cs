@@ -19,14 +19,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using SixLabors.Primitives;
 
 namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
     public class PersonalBildeController : DatabaseController
     {
-        private DbSet<Personal_Bilde> _dbSet;
+        private readonly DbSet<Personal_Bilde> _dbSet;
         private const string IMAGE_DIRECTORY = "img";
 
         public PersonalBildeController(

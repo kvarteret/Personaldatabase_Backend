@@ -76,7 +76,7 @@ namespace KvarteretBackend.Models.Database
     {
         public int id_personal { get; set; }
         public string personnavn { get; set; }
-        public int id_verv { get; set; }
+        public int? id_verv { get; set; }
         public string verv { get; set; }
         public string telefon { get; set; }
         public List<Personal_Kort> internkort { get; set; }
@@ -84,7 +84,7 @@ namespace KvarteretBackend.Models.Database
         public bool signert_kontrakt { get; set; }
 
         public HistorieListItemForGruppe(int id, int id_personal, string personnavn,
-            int id_verv, string verv, string telefon, List<Personal_Kort> internkort,
+            int? id_verv, string verv, string telefon, List<Personal_Kort> internkort,
             string semester, bool signert_kontrakt)
         {
             this.id = id;

@@ -23,7 +23,7 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class PersonalFilController : DatabaseController
     {
-        private DbSet<PersonalFil> _dbSet;
+        private readonly DbSet<PersonalFil> _dbSet;
         private const string FILE_DIRECTORY = "files";
 
         public PersonalFilController(

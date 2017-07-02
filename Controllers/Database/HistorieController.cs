@@ -21,7 +21,7 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class HistorieController : DatabaseController
     {
-        private DbSet<Historie> _dbSet;
+        private readonly DbSet<Historie> _dbSet;
 
         public HistorieController(
             KvarteretDbContext context,
@@ -41,7 +41,7 @@ namespace KvarteretBackend.Controllers.Database
             if (!await GroupAdminIsAuthorized(model.id_gruppe)) return Forbidden();
 
             var entity = model.ToEntity();
-            
+
             if (IsValid(entity))
             {
                 // Add entity and check for failure
@@ -67,7 +67,7 @@ namespace KvarteretBackend.Controllers.Database
                 if (!await GroupAdminIsAuthorized(item.id_gruppe)) continue;
 
                 var entity = item.ToEntity();
-                
+
                 // Add entity and check for failure
                 _dbSet.Add(entity);
                 var result = _context.SaveChanges();
@@ -138,7 +138,7 @@ namespace KvarteretBackend.Controllers.Database
                     verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
             }
             return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, null, null,
-                    0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+                0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         [HttpGet("{gruppeId:int}")]
@@ -152,9 +152,16 @@ namespace KvarteretBackend.Controllers.Database
         private HistorieListItemForGruppe GetForGruppeModel(Historie historie)
         {
             Personal personal = _context.Personal.Find(historie.id_personal);
-            Verv verv = _context.Verv.Find(historie.id_verv.Value);
+            int? vervId = null;
+            string vervName = null;
+            if (historie.id_verv != null)
+            {
+                Verv verv = _context.Verv.Find(historie.id_verv.Value);
+                vervId = verv.id;
+                vervName = verv.verv;
+            }
             List<Personal_Kort> internkort = _context.Personal_Kort.Where(entity => entity.id_personal == personal.id).ToList();
-            return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), verv.id, verv.verv, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), vervId, vervName, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
         [HttpGet("{id:int}")]

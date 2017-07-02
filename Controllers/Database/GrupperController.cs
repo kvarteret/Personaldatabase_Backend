@@ -21,7 +21,7 @@ namespace KvarteretBackend.Controllers.Database
     [Route("api/[controller]/[action]")]
     public class GrupperController : DatabaseController
     {
-        private DbSet<Grupper> _dbSet;
+        private readonly DbSet<Grupper> _dbSet;
 
         public GrupperController(
             KvarteretDbContext context,

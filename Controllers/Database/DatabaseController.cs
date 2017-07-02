@@ -9,7 +9,7 @@ namespace KvarteretBackend.Controllers.Database
 {
     public class DatabaseController : KvarteretController
     {
-        protected KvarteretDbContext _context;
+        protected readonly KvarteretDbContext _context;
 
         public DatabaseController(
             KvarteretDbContext context,
