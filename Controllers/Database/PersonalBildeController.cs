@@ -46,7 +46,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost("{personalId:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Upload(int personalId)
         {
             string filename = "INVALID_PATH";
