@@ -61,36 +61,33 @@ namespace KvarteretBackend.Controllers.Identity
                 var user = await _userService.GetUserByUsername(model.Username);
                 if (user != null)
                 {
-                    if (_userService.VerifyHashedPassword(user, model.Password) == PasswordVerificationResult.Success)
+                    var tokenHandler = new JwtSecurityTokenHandler();
+
+                    var accessToken = await _userService.CreateAccessToken(user);
+
+                    if (model.RefreshToken == null)
                     {
-                        var userClaims = await _userService.GetClaims(user);
-
-                        var role = await _userService.GetRoleName(user);
-                        Console.WriteLine("ASDAAAAAAAAAAAAAAAADSAD: " +  (role == null));
-
-                        var claims = new[]
+                        if (_userService.VerifyHashedPassword(user, model.Password) == PasswordVerificationResult.Success)
                         {
-                            new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
-                            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                            new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                            new Claim("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", role)
-                        }.Union(userClaims);
+                            var refreshToken = await _userService.CreateRefreshToken(user);
+                            return Ok(new
+                            {
+                                access_token = tokenHandler.WriteToken(accessToken),
+                                refresh_token = tokenHandler.WriteToken(refreshToken),
+                                expiration = accessToken.ValidTo
+                            });
+                        }
+                    }
+                    else
+                    {
+                        var validToken = _userService.ValidateRefreshToken(model.RefreshToken);
 
-                        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key));
-                        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-                        var token = new JwtSecurityToken(
-                            issuer: _tokens.Issuer,
-                            audience: _tokens.Audience,
-                            claims: claims,
-                            expires: DateTime.Now.AddMinutes(15),
-                            signingCredentials: creds
-                            );
+                        if (!validToken) return Unauthorized();
 
                         return Ok(new
                         {
-                            token = new JwtSecurityTokenHandler().WriteToken(token),
-                            expiration = token.ValidTo
+                            access_token = tokenHandler.WriteToken(accessToken),
+                            expiration = accessToken.ValidTo
                         });
                     }
                 }
@@ -100,7 +97,7 @@ namespace KvarteretBackend.Controllers.Identity
                 _logger.LogError(ex.Message);
             }
 
-            return BadRequest("Failed to login.");
+            return BadRequest("Failed to create token.");
         }
 
         [HttpPost]

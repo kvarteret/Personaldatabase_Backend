@@ -11,6 +11,7 @@ using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -26,19 +27,23 @@ namespace KvarteretBackend.Controllers.Database
     public class PersonalBildeController : DatabaseController
     {
         private readonly DbSet<Personal_Bilde> _dbSet;
+        private readonly IEmailSender _emailSender;
         private const string IMAGE_DIRECTORY = "img";
 
         public PersonalBildeController(
+            IEmailSender emailSender,
             KvarteretDbContext context,
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
             this.CreateDirectory();
+            this._emailSender = emailSender;
             this._dbSet = _context.Personal_Bilde;
         }
 
-        private void CreateDirectory() {
+        private void CreateDirectory()
+        {
             if (!Directory.Exists(IMAGE_DIRECTORY))
             {
                 Directory.CreateDirectory(IMAGE_DIRECTORY);
@@ -141,44 +146,52 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public IActionResult GetBilde(int personalId, bool thumb)
         {
-            Personal_Bilde bilde = _dbSet.Find(personalId);
-            if (bilde != null)
+            try
             {
-                string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
-                if (System.IO.File.Exists(imagePath))
+                Personal_Bilde bilde = _dbSet.Find(personalId);
+                if (bilde != null)
                 {
-                    Configuration.Default.AddImageFormat(new JpegFormat());
-                    Configuration.Default.AddImageFormat(new PngFormat());
-                    Image<ImageSharp.Rgba32> image = null;
-                    if (thumb)
+                    string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+                    if (System.IO.File.Exists(imagePath))
                     {
-                        const int size = 30;
-                        image = Image.Load(imagePath)
-                            .Resize(new ResizeOptions
-                            {
-                                Size = new Size(size, size),
-                                Mode = ResizeMode.Crop
-                            });
-                    }
-                    else
-                    {
-                        const int size = 200;
-                        image = Image.Load(imagePath)
-                            .Resize(new ResizeOptions
-                            {
-                                Size = new Size(size, size * 100),
-                                Mode = ResizeMode.Max
-                            });
-                    }
-                    using (MemoryStream m = new MemoryStream())
-                    {
-                        image.Save(m, image.CurrentImageFormat);
-                        byte[] imageBytes = m.ToArray();
-                        // Convert byte[] to Base64 String
-                        string base64String = Convert.ToBase64String(imageBytes);
-                        return Ok(new Bilde(base64String, bilde.filetype));
+                        Configuration.Default.AddImageFormat(new JpegFormat());
+                        Configuration.Default.AddImageFormat(new PngFormat());
+                        Image<ImageSharp.Rgba32> image = null;
+                        if (thumb)
+                        {
+                            const int size = 30;
+                            image = Image.Load(imagePath)
+                                .Resize(new ResizeOptions
+                                {
+                                    Size = new Size(size, size),
+                                    Mode = ResizeMode.Crop
+                                });
+                        }
+                        else
+                        {
+                            const int size = 200;
+                            image = Image.Load(imagePath)
+                                .Resize(new ResizeOptions
+                                {
+                                    Size = new Size(size, size * 100),
+                                    Mode = ResizeMode.Max
+                                });
+                        }
+                        using (MemoryStream m = new MemoryStream())
+                        {
+                            image.Save(m, image.CurrentImageFormat);
+                            byte[] imageBytes = m.ToArray();
+                            // Convert byte[] to Base64 String
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            return Ok(new Bilde(base64String, bilde.filetype));
+                        }
                     }
                 }
+            }
+            catch (Exception e)
+            {
+                _logger.LogWarning(100, e.Message);
+                return NoContent();
             }
             return NoContent();
         }

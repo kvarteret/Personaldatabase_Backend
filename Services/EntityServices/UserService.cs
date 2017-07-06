@@ -1,15 +1,20 @@
-﻿using KvarteretBackend.Models.Identity;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Text;
+using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Http.Authentication;
+using System.Text;
+using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
+using KvarteretBackend.Models;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Http.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+
 
 namespace KvarteretBackend.Services
 {
@@ -18,12 +23,14 @@ namespace KvarteretBackend.Services
         private UserManager<User> _userManager;
         private SignInManager<User> _signInManager;
         private IPasswordHasher<User> _passwordHasher;
+        private Tokens _tokens;
 
-        public UserService(UserManager<User> userManager, SignInManager<User> signInManager, IPasswordHasher<User> hasher)
+        public UserService(UserManager<User> userManager, SignInManager<User> signInManager, IPasswordHasher<User> hasher, IOptions<Tokens> options)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _passwordHasher = hasher;
+            _tokens = options.Value;
         }
 
         public async Task<User> GetUserByUsername(string username)
@@ -66,6 +73,80 @@ namespace KvarteretBackend.Services
         public AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)
         {
             return _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+        }
+
+        public async Task<JwtSecurityToken> CreateAccessToken(User user)
+        {
+            var userClaims = await GetClaims(user);
+
+            var role = await GetRoleName(user);
+
+            var accessClaims = new[] {
+                new Claim (JwtRegisteredClaimNames.Sub, user.UserName),
+                    new Claim (JwtRegisteredClaimNames.Jti, Guid.NewGuid ().ToString ()),
+                    new Claim (JwtRegisteredClaimNames.Email, user.Email),
+                    new Claim ("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", role)
+            }.Union(userClaims);
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var accessToken = new JwtSecurityToken(
+                issuer: _tokens.Issuer,
+                audience: _tokens.Audience,
+                claims: accessClaims,
+                expires: DateTime.Now.AddMinutes(_tokens.AccessExpiration),
+                signingCredentials: creds
+            );
+
+            return accessToken;
+        }
+
+        public async Task<JwtSecurityToken> CreateRefreshToken(User user)
+        {
+            var userClaims = await GetClaims(user);
+
+            var accessClaims = new[] {
+                new Claim (JwtRegisteredClaimNames.Sub, user.UserName),
+                    new Claim (JwtRegisteredClaimNames.Jti, Guid.NewGuid ().ToString ())
+            }.Union(userClaims);
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var refreshToken = new JwtSecurityToken(
+                issuer: _tokens.Issuer,
+                audience: _tokens.Audience,
+                claims: accessClaims,
+                expires: DateTime.Now.AddMinutes(_tokens.RefreshExpiration),
+                signingCredentials: creds
+            );
+
+            return refreshToken;
+        }
+
+        public bool ValidateRefreshToken(string refreshToken)
+        {
+            SecurityToken validatedToken;
+            var validationParams = new TokenValidationParameters()
+            {
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key)),
+                NameClaimType = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
+                ValidIssuer = _tokens.Issuer,
+                ValidAudience = _tokens.Audience,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            };
+            try
+            {
+                new JwtSecurityTokenHandler().ValidateToken(refreshToken, validationParams, out validatedToken);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+                return false;
+            }
         }
     }
 }

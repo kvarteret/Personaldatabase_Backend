@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using KvarteretBackend.Models.Identity;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace KvarteretBackend.Services
 {
@@ -20,5 +21,8 @@ namespace KvarteretBackend.Services
         Task<IList<Claim>> GetClaims(User user);
         Task<string> GetRoleName(User user);
         AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl);
+        Task<JwtSecurityToken> CreateAccessToken(User user);
+        Task<JwtSecurityToken> CreateRefreshToken(User user);
+        bool ValidateRefreshToken(string refreshToken);
     }
 }
