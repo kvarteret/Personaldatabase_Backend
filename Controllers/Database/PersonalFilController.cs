@@ -189,7 +189,7 @@ namespace KvarteretBackend.Controllers.Database
             if (await UploadFile(file, directory))
             {
                 fil.filename = file.FileName;
-                fil.filetype = System.IO.Path.GetExtension(file.FileName).Substring(1);
+                fil.filetype = Path.GetExtension(file.FileName).Substring(1);
                 _dbSet.Update(fil);
                 var result = _context.SaveChanges();
                 if (result == 0)
@@ -207,7 +207,7 @@ namespace KvarteretBackend.Controllers.Database
             bool result = false;
             if (file != null && file.Length > 0)
             {
-                string ext = System.IO.Path.GetExtension(file.FileName);
+                string ext = Path.GetExtension(file.FileName);
                 string filePath = directory + "/" + file.FileName + ext;
 
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -226,11 +226,22 @@ namespace KvarteretBackend.Controllers.Database
 
         private IActionResult RetrieveFile(PersonalFil fil)
         {
-            string directory = FILE_DIRECTORY + "/" + fil.id_personal;
-            string filePath = directory + "/" + fil.filename;
+            string directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
+            string filePath = Path.Combine(directory,fil.filename);
 
-            if (!filePath.EndsWith(fil.filetype)) {
-                filePath += fil.filetype;
+            if (!filePath.EndsWith("." + fil.filetype)) {
+                filePath += "." + fil.filetype;
+            }
+
+            filePath = Path.Combine(Directory.GetCurrentDirectory(), filePath);
+
+            try
+            {
+                System.IO.File.OpenRead(filePath);
+            }
+            catch (Exception e)
+            {
+                return BadRequest(e);
             }
             
             if (System.IO.File.Exists(filePath))
@@ -253,7 +264,7 @@ namespace KvarteretBackend.Controllers.Database
                 };
                 return result;
             }
-            return NoContent();
+            return BadRequest(filePath + " exists: " + (System.IO.File.Exists(filePath)));
         }
 
         private IActionResult DeleteFile(PersonalFil fil)
