@@ -228,6 +228,10 @@ namespace KvarteretBackend.Controllers.Database
         {
             string directory = FILE_DIRECTORY + "/" + fil.id_personal;
             string filePath = directory + "/" + fil.filename;
+
+            if (!filePath.EndsWith(fil.filetype)) {
+                filePath += fil.filetype;
+            }
             
             if (System.IO.File.Exists(filePath))
             {
