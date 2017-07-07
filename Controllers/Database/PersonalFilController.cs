@@ -17,6 +17,7 @@ using KvarteretBackend.Controllers.Identity;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Authorization;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Hosting;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -24,15 +25,18 @@ namespace KvarteretBackend.Controllers.Database
     public class PersonalFilController : DatabaseController
     {
         private readonly DbSet<PersonalFil> _dbSet;
-        private const string FILE_DIRECTORY = "files";
+        private IHostingEnvironment _hostingEnvironment;
+        private string FILE_DIRECTORY = "files";
 
         public PersonalFilController(
+            IHostingEnvironment environment,
             KvarteretDbContext context,
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
             this.CreateDirectory();
+            this._hostingEnvironment = environment;
             this._dbSet = _context.Personal_Fil;
         }
 
@@ -45,7 +49,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost("{personalId:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Upload(int personalId)
         {
             return await PerformUpload(personalId, null);
@@ -77,23 +81,18 @@ namespace KvarteretBackend.Controllers.Database
 
             if (fil != null)
             {
-                if (User.IsInRole(AuthConstants.Admin))
-                {
-                    await PerformReplacement(fil, file);
-                }
                 if (fil.gruppekobling.HasValue)
                 {
                     var id_gruppe = fil.gruppekobling ?? default(int);
-                    if (await GroupAdminIsAuthorized(id_gruppe))
-                    {
-                        await PerformReplacement(fil, file);
-                    }
-                    else
+                    if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
                     {
                         return Forbidden();
                     }
                 }
+
+                return await PerformReplacement(fil, file);
             }
+
             return NotFound(EntityDoesNotExist);
         }
 
@@ -115,18 +114,14 @@ namespace KvarteretBackend.Controllers.Database
                 if (fil.gruppekobling.HasValue)
                 {
                     var id_gruppe = fil.gruppekobling ?? default(int);
-                    if (User.IsInRole(AuthConstants.Admin) || await GroupAdminIsAuthorized(id_gruppe))
-                    {
-                        return RetrieveFile(fil);
-                    }
-                    else
-                    {
+                    if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
+
                         return Forbidden();
-                    }
-                } else {
-                    return RetrieveFile(fil);
                 }
+
+                return RetrieveFile(fil);
             }
+
             return NoContent();
         }
 
@@ -137,29 +132,31 @@ namespace KvarteretBackend.Controllers.Database
             PersonalFil fil = _dbSet.Find(id);
 
             // Check if entity exists
-            if (fil == null) return NotFound(EntityDoesNotExist);
-
-            if (User.IsInRole(AuthConstants.Admin))
+            if (fil != null)
             {
+                if (fil.gruppekobling.HasValue)
+                {
+                    var id_gruppe = fil.gruppekobling ?? default(int);
+                    if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
+                    {
+                        return Forbidden();
+                    }
+                }
+
                 return DeleteFile(fil);
             }
-            if (fil.gruppekobling.HasValue)
-            {
-                var id_gruppe = fil.gruppekobling ?? default(int);
-                if (await GroupAdminIsAuthorized(id_gruppe))
-                {
-                    return DeleteFile(fil);
-                }
-                return Forbidden();
-            }
-            return BadRequest(UnknownError);
+
+            return NotFound(EntityDoesNotExist);
         }
 
         private async Task<IActionResult> PerformUpload(int personalId, int? gruppeId)
         {
             var file = HttpContext.Request.Form.Files[0];
-            string directory = FILE_DIRECTORY + "/" + personalId;
+
+            // Find/create the directory for the person
+            string directory = Path.Combine(FILE_DIRECTORY, personalId.ToString());
             Directory.CreateDirectory(directory);
+            
             PersonalFil fil = new PersonalFil(personalId, gruppeId, file.FileName, System.IO.Path.GetExtension(file.FileName).Substring(1));
             if (_dbSet.Where(x => x.id_personal == personalId && x.filename == fil.filename).Count() == 0)
             {
@@ -169,7 +166,7 @@ namespace KvarteretBackend.Controllers.Database
                     var result = _context.SaveChanges();
                     if (result == 0)
                     {
-                        System.IO.File.Delete(directory + "/" + file.FileName + System.IO.Path.GetExtension(file.FileName));
+                        System.IO.File.Delete(Path.Combine(directory, file.FileName));
                         return BadRequest(UnknownError);
                     }
                     return Ok(fil.id);
@@ -177,15 +174,15 @@ namespace KvarteretBackend.Controllers.Database
             }
             else
             {
-                return BadRequest("Filnavn finnes allerede for Person. Forsøk å laste opp en fil med et annet navn.");
+                return BadRequest("Filnavn finnes allerede for person. Forsøk å laste opp en fil med et annet navn.");
             }
             return BadRequest("Upload failed");
         }
 
         private async Task<IActionResult> PerformReplacement(PersonalFil fil, IFormFile file)
         {
-            string directory = FILE_DIRECTORY + "/" + fil.id_personal;
-            System.IO.File.Delete(directory + "/" + fil.filename + "." + fil.filetype);
+            string directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
+            System.IO.File.Delete(Path.Combine(directory, fil.filename + "." + fil.filetype));
             if (await UploadFile(file, directory))
             {
                 fil.filename = file.FileName;
@@ -194,7 +191,7 @@ namespace KvarteretBackend.Controllers.Database
                 var result = _context.SaveChanges();
                 if (result == 0)
                 {
-                    System.IO.File.Delete(directory + "/" + file.FileName + System.IO.Path.GetExtension(file.FileName));
+                    System.IO.File.Delete(Path.Combine(directory, file.FileName + System.IO.Path.GetExtension(file.FileName)));
                     return BadRequest(UnknownError);
                 }
                 return Ok();
@@ -208,7 +205,7 @@ namespace KvarteretBackend.Controllers.Database
             if (file != null && file.Length > 0)
             {
                 string ext = Path.GetExtension(file.FileName);
-                string filePath = directory + "/" + file.FileName + ext;
+                string filePath = Path.Combine(directory, file.FileName);
 
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
@@ -227,51 +224,49 @@ namespace KvarteretBackend.Controllers.Database
         private IActionResult RetrieveFile(PersonalFil fil)
         {
             string directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
-            string filePath = Path.Combine(directory,fil.filename);
+            string filePath = Path.Combine(directory, fil.filename);
 
-            if (!filePath.EndsWith("." + fil.filetype)) {
+            if (!Path.GetExtension(filePath).Equals("." + fil.filetype))
+            {
                 filePath += "." + fil.filetype;
             }
 
-            filePath = Path.Combine(Directory.GetCurrentDirectory(), filePath);
-
-            try
-            {
-                System.IO.File.OpenRead(filePath);
-            }
-            catch (Exception e)
-            {
-                return BadRequest(e);
-            }
-            
             if (System.IO.File.Exists(filePath))
             {
-                string typeOut = "image/jpeg";
-                if (fil.filetype == "png")
+                try
                 {
-                    typeOut = "image/png";
-                }
-                if (fil.filetype == "pdf")
-                {
-                    typeOut = "application/pdf";
-                }
+                    string typeOut = "image/jpeg";
+                    if (fil.filetype == "png")
+                    {
+                        typeOut = "image/png";
+                    }
+                    if (fil.filetype == "pdf")
+                    {
+                        typeOut = "application/pdf";
+                    }
 
-                string personalName = _context.Personal.Find(fil.id_personal).GetFullName();
+                    string personalName = _context.Personal.Find(fil.id_personal).GetFullName();
 
-                FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(filePath), typeOut)
+                    FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(filePath), typeOut)
+                    {
+                        FileDownloadName = personalName + " - " + fil.filename
+                    };
+                    return result;
+                }
+                catch (Exception e)
                 {
-                    FileDownloadName = personalName + " - " + fil.filename
-                };
-                return result;
+                    return BadRequest(e);
+                }
             }
-            return BadRequest(filePath + " exists: " + (System.IO.File.Exists(filePath)));
+
+            return Ok();
         }
 
         private IActionResult DeleteFile(PersonalFil fil)
         {
             // Remove entity and check for failure
-            string directory = FILE_DIRECTORY + "/" + fil.id_personal;
-            string filePath = directory + "/" + fil.filename + "." + fil.filetype;
+            string directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
+            string filePath = Path.Combine(directory, fil.filename + "." + fil.filetype);
             System.IO.File.Delete(filePath);
             _dbSet.Remove(fil);
             var result = _context.SaveChanges();

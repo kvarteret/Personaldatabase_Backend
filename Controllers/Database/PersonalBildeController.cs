@@ -152,6 +152,7 @@ namespace KvarteretBackend.Controllers.Database
                 if (bilde != null)
                 {
                     string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+
                     if (System.IO.File.Exists(imagePath))
                     {
                         Configuration.Default.AddImageFormat(new JpegFormat());
@@ -193,6 +194,7 @@ namespace KvarteretBackend.Controllers.Database
                 _logger.LogWarning(100, e.Message);
                 return NoContent();
             }
+            
             return NoContent();
         }
 
