@@ -145,9 +145,13 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<HistorieListItemForGruppe> GetAllForGruppe(int gruppeId)
         {
-            IQueryable<Verv> verv = _context.Verv;
-            List<Historie> result = _dbSet.Where(entity => entity.id_gruppe == gruppeId).OrderByDescending(x => x.semester).ThenByDescending(x => verv.Where(y => y.id == x.id_verv).First().pingvinpoeng).ThenByDescending(x => x.id_verv).ToList();
-            return result.Select(x => GetForGruppeModel(x)).ToList();
+            var resultList = _dbSet.Where(entity => entity.id_gruppe == gruppeId)
+            .OrderByDescending(x => x.semester)
+            .ThenByDescending(x => _context.Verv.Where(y => y.id == x.id_verv).FirstOrDefault().pingvinpoeng)
+            .ThenByDescending(x => x.id_verv)
+            .ToList();
+            
+            return resultList.Select(x => GetForGruppeModel(x)).ToList();
         }
 
         private HistorieListItemForGruppe GetForGruppeModel(Historie historie)
