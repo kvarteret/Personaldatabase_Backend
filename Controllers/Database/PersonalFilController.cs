@@ -112,14 +112,10 @@ namespace KvarteretBackend.Controllers.Database
 
             if (fil != null)
             {
-                if (User.IsInRole(AuthConstants.Admin))
-                {
-                    return RetrieveFile(fil);
-                }
                 if (fil.gruppekobling.HasValue)
                 {
                     var id_gruppe = fil.gruppekobling ?? default(int);
-                    if (await GroupAdminIsAuthorized(id_gruppe))
+                    if (User.IsInRole(AuthConstants.Admin) || await GroupAdminIsAuthorized(id_gruppe))
                     {
                         return RetrieveFile(fil);
                     }
@@ -127,10 +123,8 @@ namespace KvarteretBackend.Controllers.Database
                     {
                         return Forbidden();
                     }
-                }
-                else
-                {
-                    return Forbidden();
+                } else {
+                    return RetrieveFile(fil);
                 }
             }
             return NoContent();
@@ -233,7 +227,8 @@ namespace KvarteretBackend.Controllers.Database
         private IActionResult RetrieveFile(PersonalFil fil)
         {
             string directory = FILE_DIRECTORY + "/" + fil.id_personal;
-            string filePath = directory + "/" + fil.filename + "." + fil.filetype;
+            string filePath = directory + "/" + fil.filename;
+            
             if (System.IO.File.Exists(filePath))
             {
                 string typeOut = "image/jpeg";
