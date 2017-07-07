@@ -99,7 +99,7 @@ namespace KvarteretBackend.Controllers.Database
                 {
                     lastUsed.Add(item.id, GetLastUsedSemester(item.id));
                 }
-                return verv.OrderByDescending(v => lastUsed[v.id]).ToList();
+                return verv.OrderByDescending(v => lastUsed[v.id]).ThenByDescending(x => x.pingvinpoeng).ToList();
             }
             return new List<Verv>();
         }
