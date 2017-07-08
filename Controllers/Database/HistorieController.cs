@@ -71,7 +71,7 @@ namespace KvarteretBackend.Controllers.Database
                 // Add entity and check for failure
                 _dbSet.Add(entity);
                 var result = _context.SaveChanges();
-                if (result == 0)
+                if (result != 0)
                 {
                     ids.Add(entity.id);
                 }
