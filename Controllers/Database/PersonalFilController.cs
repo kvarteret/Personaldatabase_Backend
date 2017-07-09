@@ -158,7 +158,7 @@ namespace KvarteretBackend.Controllers.Database
             Directory.CreateDirectory(directory);
             
             PersonalFil fil = new PersonalFil(personalId, gruppeId, file.FileName, System.IO.Path.GetExtension(file.FileName).Substring(1));
-            if (_dbSet.Where(x => x.id_personal == personalId && x.filename == fil.filename).Count() == 0)
+            if (!_dbSet.Where(x => x.id_personal == personalId && x.filename == fil.filename).Any())
             {
                 if (await UploadFile(file, directory))
                 {
@@ -176,6 +176,7 @@ namespace KvarteretBackend.Controllers.Database
             {
                 return BadRequest("Filnavn finnes allerede for person. Forsøk å laste opp en fil med et annet navn.");
             }
+            
             return BadRequest("Upload failed");
         }
 

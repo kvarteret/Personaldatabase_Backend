@@ -95,16 +95,14 @@ namespace KvarteretBackend.Controllers.Database
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
 
-            if (IsValid(entity))
-            {
+            Console.WriteLine("ENTITY: " + JsonConvert.SerializeObject(entity));
+
                 // Update entity and check for failure
                 _dbSet.Update(entity);
                 var result = _context.SaveChanges();
                 if (result == 0) return BadRequest(UnknownError);
 
                 return Ok();
-            }
-            return BadRequest();
         }
 
         [HttpGet("{id:int}")]
@@ -191,9 +189,10 @@ namespace KvarteretBackend.Controllers.Database
 
         private bool IsValid(Historie historie)
         {
+            Console.WriteLine("Semester valid: " + SemesterUtils.IsValidSemester(historie.semester));
             if (SemesterUtils.IsValidSemester(historie.semester))
             {
-                if (_dbSet.Where(x => x.id_personal == historie.id_personal && x.id_gruppe == historie.id_gruppe && x.semester == historie.semester).Count() == 0)
+                if (!_dbSet.Where(x => x.id_personal == historie.id_personal && x.id_gruppe == historie.id_gruppe && x.semester == historie.semester).Any())
                 {
                     return true;
                 }

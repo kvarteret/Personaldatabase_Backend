@@ -36,9 +36,9 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = model.ToEntity();
 
-            if (_dbSet.Where(x => x.id_personal == entity.id_personal
+            if (!_dbSet.Where(x => x.id_personal == entity.id_personal
                 && x.id_kurs == entity.id_kurs
-                && x.gjennomfort_dato == entity.gjennomfort_dato).Count() == 0)
+                && x.gjennomfort_dato == entity.gjennomfort_dato).Any())
             {
                 // Add entity and check for failure
                 _dbSet.Add(entity);
