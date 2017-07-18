@@ -21,7 +21,7 @@ namespace KvarteretBackend.Controllers.Database
         private readonly DbSet<Historie_Kurs> _dbSet;
 
         public HistorieKursController(
-            KvarteretDbContext context, 
+            KvarteretDbContext context,
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
@@ -36,6 +36,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = model.ToEntity();
 
+            // Check if entity exists
             if (!_dbSet.Where(x => x.id_personal == entity.id_personal
                 && x.id_kurs == entity.id_kurs
                 && x.gjennomfort_dato == entity.gjennomfort_dato).Any())
@@ -47,7 +48,10 @@ namespace KvarteretBackend.Controllers.Database
 
                 return Ok(entity.id);
             }
-            return BadRequest("Entity already exists");
+            else
+            {
+                return Conflict(EntityAlreadyExists);
+            }
         }
 
         [HttpPost]
@@ -60,12 +64,18 @@ namespace KvarteretBackend.Controllers.Database
             {
                 var entity = item.ToEntity();
 
-                // Add entity and check for failure
-                _dbSet.Add(entity);
-                var result = _context.SaveChanges();
-                if (result == 0)
+                // Check if entity exists
+                if (!_dbSet.Where(x => x.id_personal == entity.id_personal
+                    && x.id_kurs == entity.id_kurs
+                    && x.gjennomfort_dato == entity.gjennomfort_dato).Any())
                 {
-                    ids.Add(entity.id);
+                    // Add entity and check for failure
+                    _dbSet.Add(entity);
+                    var result = _context.SaveChanges();
+                    if (result == 0)
+                    {
+                        ids.Add(entity.id);
+                    }
                 }
             }
 

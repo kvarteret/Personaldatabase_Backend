@@ -40,14 +40,12 @@ namespace KvarteretBackend.Models.Database
         [Required]
         public string kjonn { get; set; }
 
-        [Required]
         public string fodselsdato { get; set; }
 
         public string gateadresse { get; set; }
         
         public string postnummerid { get; set; }
 
-        [Required]
         public string telefon { get; set; }
     }
 

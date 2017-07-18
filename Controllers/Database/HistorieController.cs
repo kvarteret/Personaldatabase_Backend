@@ -68,12 +68,15 @@ namespace KvarteretBackend.Controllers.Database
 
                 var entity = item.ToEntity();
 
-                // Add entity and check for failure
-                _dbSet.Add(entity);
-                var result = _context.SaveChanges();
-                if (result != 0)
+                if (IsValid(entity))
                 {
-                    ids.Add(entity.id);
+                    // Add entity and check for failure
+                    _dbSet.Add(entity);
+                    var result = _context.SaveChanges();
+                    if (result != 0)
+                    {
+                        ids.Add(entity.id);
+                    }
                 }
             }
             return Ok(ids);
@@ -95,14 +98,12 @@ namespace KvarteretBackend.Controllers.Database
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
 
-            Console.WriteLine("ENTITY: " + JsonConvert.SerializeObject(entity));
+            // Update entity and check for failure
+            _dbSet.Update(entity);
+            var result = _context.SaveChanges();
+            if (result == 0) return BadRequest(UnknownError);
 
-                // Update entity and check for failure
-                _dbSet.Update(entity);
-                var result = _context.SaveChanges();
-                if (result == 0) return BadRequest(UnknownError);
-
-                return Ok();
+            return Ok();
         }
 
         [HttpGet("{id:int}")]
@@ -148,7 +149,7 @@ namespace KvarteretBackend.Controllers.Database
             .ThenByDescending(x => _context.Verv.Where(y => y.id == x.id_verv).FirstOrDefault().pingvinpoeng)
             .ThenByDescending(x => x.id_verv)
             .ToList();
-            
+
             return resultList.Select(x => GetForGruppeModel(x)).ToList();
         }
 
