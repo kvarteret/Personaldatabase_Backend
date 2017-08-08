@@ -152,7 +152,8 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieKursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
         {
-            return new HistorieKursListItemForKurs(historie.id, _context.Personal.Find(historie.id_personal).GetFullName(), historie.gjennomfort_dato);
+            var person = _context.Personal.Find(historie.id_personal);
+            return new HistorieKursListItemForKurs(historie.id, person.id, person.GetFullName(), historie.gjennomfort_dato);
         }
 
         private HistorieKursListItemForPersonal GetListItemForPersonModel(Historie_Kurs historie)
