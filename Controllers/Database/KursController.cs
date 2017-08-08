@@ -65,7 +65,7 @@ namespace KvarteretBackend.Controllers.Database
             if (nameHasChanged)
             {
                 // Check if the name is unique
-                var exist = _dbSet.AsNoTracking().Where(e => (e.navn == entity.navn)).Any();
+                var exist = _dbSet.AsNoTracking().Where(e => (e.navn == model.navn)).Any();
 
                 if (exist) return Conflict("The name " + entity.navn + " is taken.");
             }
