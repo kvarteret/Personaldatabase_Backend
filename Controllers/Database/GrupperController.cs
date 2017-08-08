@@ -65,10 +65,16 @@ namespace KvarteretBackend.Controllers.Database
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            // Check if the name is unique
-            var exist = _dbSet.AsNoTracking().Where(e => (e.navn == entity.navn)).Any();
-            
-            if (exist) return Conflict("The name " + entity.navn + " is taken.");
+            // Check if name has changed
+            var nameHasChanged = entity.navn != model.navn;
+
+            if (nameHasChanged)
+            {
+                // Check if the name is unique
+                var exist = _dbSet.AsNoTracking().Where(e => (e.navn == entity.navn)).Any();
+                
+                if (exist) return Conflict("The name " + entity.navn + " is taken.");
+            }
 
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
