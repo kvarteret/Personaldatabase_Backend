@@ -32,10 +32,10 @@ namespace KvarteretBackend.Utils
             switch (rest)
             {
                 case 1:
-                    season = "Vår";
+                    season = "VÃ¥r";
                     break;
                 case 2:
-                    season = "Høst";
+                    season = "HÃ¸st";
                     break;
                 default:
                     break;
