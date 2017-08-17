@@ -106,7 +106,13 @@ namespace KvarteretBackend.Controllers.Database
         {
             var historie = _context.Historie.Where(entity => (entity.id_personal == id)).ToList();
             int sum = 0;
-            foreach (var record in historie) sum += _context.Verv.Find(record.id_verv.Value).pingvinpoeng;
+            foreach (var record in historie)
+            {
+                if (record.signert_kontrakt)
+                {
+                    sum += _context.Verv.Find(record.id_verv.Value).pingvinpoeng;
+                }
+            }
             return sum;
         }
 
