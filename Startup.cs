@@ -122,7 +122,7 @@ namespace KvarteretBackend
                     .AllowCredentials());
             });
 
-            services.Configure<AppKeys>(Configuration.GetSection("AppKeys"));
+            services.Configure<Email>(Configuration.GetSection("Email"));
             services.Configure<Tokens>(Configuration.GetSection("Tokens"));
 
             var skipSSL = Configuration.GetValue<bool>("LocalTest:skipSSL");
