@@ -40,15 +40,15 @@ namespace KvarteretBackend.Controllers
         [Authorize]
         public List<PersonalListItemModel> GetSearchResults([FromBody] AdvancedSearch entity)
         {
-            HashSet<int> ids = new HashSet<int>(_context.Personal
+            HashSet<int> ids = new HashSet<int>(_context.personal
             .Select(x => x.id));
             if (entity.fodselFor.HasValue) {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
+                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.personal
                 .Where(x => x.fodselsdato.HasValue && x.fodselsdato.Value < entity.fodselFor.Value)
                 .Select(x => x.id))));
             }
             if (entity.fodselEtter.HasValue) {
-                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.Personal
+                ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.personal
                 .Where(x => x.fodselsdato.HasValue && x.fodselsdato.Value > entity.fodselEtter.Value)
                 .Select(x => x.id))));
             }
@@ -110,7 +110,7 @@ namespace KvarteretBackend.Controllers
                 }
             }
 
-            return _context.Personal.Where(y => ids.Contains(y.id))
+            return _context.personal.Where(y => ids.Contains(y.id))
                 .Select(x => new PersonalListItemModel(x.id, x.fornavn, x.etternavn, pingvinpoeng[x.id], sisteSemester[x.id], x.fodselsdato, x.telefon))
                 .OrderByDescending(x => x.id)
                 .ToList();
@@ -122,11 +122,11 @@ namespace KvarteretBackend.Controllers
             List<Historie> historie = new List<Historie>();
             if (onlyCurrent)
             {
-                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
+                historie = _context.historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
             }
             else
             {
-                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+                historie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
             }
             foreach (int gruppe in list.ids)
             {
@@ -160,11 +160,11 @@ namespace KvarteretBackend.Controllers
             List<Historie> historie = new List<Historie>();
             if (onlyCurrent)
             {
-                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
+                historie = _context.historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
             }
             else
             {
-                historie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+                historie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
             }
             foreach (int gruppe in list.ids)
             {
@@ -195,7 +195,7 @@ namespace KvarteretBackend.Controllers
         private HashSet<int> getInkluderKursIds(FilterList list, HashSet<int> ids)
         {
             List<HashSet<int>> juncts = new List<HashSet<int>>();
-            List<Historie_Kurs> historie = _context.Historie_Kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            List<Historie_Kurs> historie = _context.historie_kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
             foreach (int kurs in list.ids)
             {
                 HashSet<int> filtered = new HashSet<int>();
@@ -225,7 +225,7 @@ namespace KvarteretBackend.Controllers
         private HashSet<int> getEkskluderKursIds(FilterList list, HashSet<int> ids)
         {
             List<HashSet<int>> juncts = new List<HashSet<int>>();
-            List<Historie_Kurs> historie = _context.Historie_Kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            List<Historie_Kurs> historie = _context.historie_kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
             foreach (int kurs in list.ids)
             {
                 HashSet<int> remove = new HashSet<int>();

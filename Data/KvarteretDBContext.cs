@@ -6,18 +6,18 @@ namespace KvarteretBackend.Data
 {
     public class KvarteretDbContext : DbContext
     {
-        public DbSet<Grupper> Grupper { get; set; }
-        public DbSet<Grupper_Admin_Kobling> Grupper_Admin_Kobling { get; set; }
-        public DbSet<Grupper_Kurs_Kobling> Grupper_Kurs_Kobling { get; set; }
-        public DbSet<Historie> Historie { get; set; }
-        public DbSet<Historie_Kurs> Historie_Kurs { get; set; }
-        public DbSet<Kurs> Kurs { get; set; }
-        public DbSet<Paarorende> Paarorende { get; set; }
-        public DbSet<Personal> Personal { get; set; }
-        public DbSet<Personal_Bilde> Personal_Bilde { get; set; }
-        public DbSet<PersonalFil> Personal_Fil { get; set; }
-        public DbSet<Personal_Kort> Personal_Kort { get; set; }
-        public DbSet<Verv> Verv { get; set; }
+        public DbSet<Grupper> grupper { get; set; }
+        public DbSet<Grupper_Admin_Kobling> grupper_admin_kobling { get; set; }
+        public DbSet<Grupper_Kurs_Kobling> grupper_kurs_kobling { get; set; }
+        public DbSet<Historie> historie { get; set; }
+        public DbSet<Historie_Kurs> historie_kurs { get; set; }
+        public DbSet<Kurs> kurs { get; set; }
+        public DbSet<Paarorende> paarorende { get; set; }
+        public DbSet<Personal> personal { get; set; }
+        public DbSet<Personal_Bilde> personal_bilde { get; set; }
+        public DbSet<PersonalFil> personal_fil { get; set; }
+        public DbSet<Personal_Kort> personal_kort { get; set; }
+        public DbSet<Verv> verv { get; set; }
 
         public KvarteretDbContext(DbContextOptions<KvarteretDbContext> options) : base(options) { }
 

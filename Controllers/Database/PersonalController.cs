@@ -29,7 +29,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.Personal;
+            this._dbSet = _context.personal;
         }
 
         [HttpPost]
@@ -104,13 +104,13 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public int GetPingvinSum(int id)
         {
-            var historie = _context.Historie.Where(entity => (entity.id_personal == id)).ToList();
+            var historie = _context.historie.Where(entity => (entity.id_personal == id)).ToList();
             int sum = 0;
             foreach (var record in historie)
             {
                 if (record.signert_kontrakt)
                 {
-                    sum += _context.Verv.Find(record.id_verv.Value).pingvinpoeng;
+                    sum += _context.verv.Find(record.id_verv.Value).pingvinpoeng;
                 }
             }
             return sum;
@@ -120,7 +120,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<HistorieListItemForPersonal> GetAllGrupper(int id)
         {
-            var historie = _context.Historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
+            var historie = _context.historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
             List<Historie> result = new List<Historie>();
             foreach (var record in historie)
             {
@@ -134,10 +134,10 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
-            Grupper gruppe = _context.Grupper.Find(historie.id_gruppe);
+            Grupper gruppe = _context.grupper.Find(historie.id_gruppe);
             if (historie.id_verv != null)
             {
-                Verv verv = _context.Verv.Find(historie.id_verv);
+                Verv verv = _context.verv.Find(historie.id_verv);
                 return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
                 verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
             }
@@ -167,7 +167,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = model.ToEntity();
 
             // Add entity and check for failure
-            _context.Personal_Kort.Add(entity);
+            _context.personal_kort.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
@@ -178,14 +178,14 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public Personal_Kort GetKort(int id)
         {
-            return _context.Personal_Kort.Find(id);
+            return _context.personal_kort.Find(id);
         }
 
         [HttpGet("{personalId:int}")]
         [Authorize]
         public List<Personal_Kort> GetAllKort(int personalId)
         {
-            return _context.Personal_Kort.Where(entity => entity.id_personal == personalId).ToList();
+            return _context.personal_kort.Where(entity => entity.id_personal == personalId).ToList();
         }
 
         [HttpGet("{kortId:int}")]
@@ -198,7 +198,7 @@ namespace KvarteretBackend.Controllers.Database
             if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Remove entity and check for failure
-            _context.Personal_Kort.Remove(entity);
+            _context.personal_kort.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 

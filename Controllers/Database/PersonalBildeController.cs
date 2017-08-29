@@ -39,7 +39,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             this.CreateDirectory();
             this._emailSender = emailSender;
-            this._dbSet = _context.Personal_Bilde;
+            this._dbSet = _context.personal_bilde;
         }
 
         private void CreateDirectory()
@@ -130,7 +130,7 @@ namespace KvarteretBackend.Controllers.Database
                         {
                             typeOut = "image/png";
                         }
-                        string personalName = _context.Personal.Find(bilde.id_personal).GetFullName();
+                        string personalName = _context.personal.Find(bilde.id_personal).GetFullName();
                         FileContentResult result = new FileContentResult(m.ToArray(), typeOut)
                         {
                             FileDownloadName = personalName + " - Profilbilde"

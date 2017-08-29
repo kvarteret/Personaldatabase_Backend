@@ -37,7 +37,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             this.CreateDirectory();
             this._hostingEnvironment = environment;
-            this._dbSet = _context.Personal_Fil;
+            this._dbSet = _context.personal_fil;
         }
 
         private void CreateDirectory()
@@ -62,7 +62,7 @@ namespace KvarteretBackend.Controllers.Database
             // Check if user (gruppeadmin) is authorised
             if (!await GroupAdminIsAuthorized(gruppeId)) return Forbidden();
 
-            if (_context.Historie.Where(x => x.id_personal == personalId && x.id_gruppe == gruppeId).Count() > 0)
+            if (_context.historie.Where(x => x.id_personal == personalId && x.id_gruppe == gruppeId).Count() > 0)
             {
                 return await PerformUpload(personalId, gruppeId);
             }
@@ -246,7 +246,7 @@ namespace KvarteretBackend.Controllers.Database
                         typeOut = "application/pdf";
                     }
 
-                    string personalName = _context.Personal.Find(fil.id_personal).GetFullName();
+                    string personalName = _context.personal.Find(fil.id_personal).GetFullName();
 
                     FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(filePath), typeOut)
                     {

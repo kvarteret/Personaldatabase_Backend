@@ -28,7 +28,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         { 
-            this._dbSet = _context.Verv;
+            this._dbSet = _context.verv;
         }
 
         [HttpPost]
@@ -106,7 +106,7 @@ namespace KvarteretBackend.Controllers.Database
 
         private int GetLastUsedSemester(int id)
         {
-           var semesters = _context.Historie.Where(x => x.id_verv == id).ToList();
+           var semesters = _context.historie.Where(x => x.id_verv == id).ToList();
            if (semesters.Any())
             {
                 return semesters.OrderByDescending(x => x.semester).Select(x => x.semester).First();

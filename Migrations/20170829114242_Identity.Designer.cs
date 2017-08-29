@@ -8,8 +8,8 @@ using KvarteretBackend.Data;
 namespace KvarteretBackend.Migrations
 {
     [DbContext(typeof(IdentityDbContext))]
-    [Migration("20170613234732_identity")]
-    partial class identity
+    [Migration("20170829114242_Identity")]
+    partial class Identity
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {

@@ -29,7 +29,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.Grupper;
+            this._dbSet = _context.grupper;
         }
 
         [HttpPost]
@@ -123,21 +123,21 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<Grupper_Admin_Kobling> GetAssociatedGruppeadmins(int gruppeId)
         {
-            return _context.Grupper_Admin_Kobling.Where(x => x.id_gruppe == gruppeId).ToList();
+            return _context.grupper_admin_kobling.Where(x => x.id_gruppe == gruppeId).ToList();
         }
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
         public List<Verv> GetAssociatedVerv(int gruppeId)
         {
-            return _context.Verv.Where(x => x.id_gruppe == gruppeId).ToList();
+            return _context.verv.Where(x => x.id_gruppe == gruppeId).ToList();
         }
 
         [HttpGet("{userId:int}")]
         [Authorize]
         public List<GrupperListItemForAssociatedGroups> GetAssociatedGrupper(int userId)
         {
-            var connections = _context.Grupper_Admin_Kobling.Where(x => x.id_user == userId).ToList();
+            var connections = _context.grupper_admin_kobling.Where(x => x.id_user == userId).ToList();
             var groups = new List<GrupperListItemForAssociatedGroups>();
             foreach (var connection in connections)
             {
@@ -157,7 +157,7 @@ namespace KvarteretBackend.Controllers.Database
             var userExist = await _userManager.FindByIdAsync(userId.ToString()) != null;
             if (!userExist) return NotFound(EntityDoesNotExist + " No such user.");
 
-            var exist = _context.Grupper_Admin_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_user == userId)).Any();
+            var exist = _context.grupper_admin_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_user == userId)).Any();
 
             // Check if connection exist
             if (exist) return Conflict(EntityAlreadyExists);
@@ -165,7 +165,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = new Grupper_Admin_Kobling(userId, gruppeId);
 
             // Add connection and check for failure
-            _context.Grupper_Admin_Kobling.Add(entity);
+            _context.grupper_admin_kobling.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
@@ -176,7 +176,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult RemoveGroupAdmin(int gruppeId, int userId)
         {
-            var exist = _context.Grupper_Admin_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_user == userId)).Any();
+            var exist = _context.grupper_admin_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_user == userId)).Any();
 
             // Check if connection exist
             if (!exist) return NotFound(EntityDoesNotExist);
@@ -184,7 +184,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = new Grupper_Admin_Kobling(userId, gruppeId);
 
             // Remove connection and check for failure
-            _context.Grupper_Admin_Kobling.Remove(entity);
+            _context.grupper_admin_kobling.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
@@ -195,13 +195,13 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult RemoveGroupsFromAdmin(int userId)
         {
-            var exist = _context.Grupper_Admin_Kobling.AsNoTracking().Where(e => (e.id_user == userId)).Any();
+            var exist = _context.grupper_admin_kobling.AsNoTracking().Where(e => (e.id_user == userId)).Any();
 
             // Check if connection exist
             if (!exist) return NotFound(EntityDoesNotExist);
 
             // Remove connection and check for failure
-            _context.Grupper_Admin_Kobling.ToList().RemoveAll(e => (e.id_user == userId));
+            _context.grupper_admin_kobling.ToList().RemoveAll(e => (e.id_user == userId));
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
@@ -213,15 +213,15 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<Kurs> GetAssociatedKurs(int gruppeId)
         {
-            List<Grupper_Kurs_Kobling> koblinger = _context.Grupper_Kurs_Kobling.Where(x => x.id_gruppe == gruppeId).ToList();
-            return koblinger.Select(x => _context.Kurs.Find(x.id_kurs)).ToList();
+            List<Grupper_Kurs_Kobling> koblinger = _context.grupper_kurs_kobling.Where(x => x.id_gruppe == gruppeId).ToList();
+            return koblinger.Select(x => _context.kurs.Find(x.id_kurs)).ToList();
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult AddGroupKurs(int gruppeId, int kursId)
         {
-            var exist = _context.Grupper_Kurs_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
+            var exist = _context.grupper_kurs_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
 
             // Check if connection exist
             if (exist) return Conflict(EntityAlreadyExists);
@@ -229,7 +229,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
 
             // Add connection and check for failure
-            _context.Grupper_Kurs_Kobling.Add(entity);
+            _context.grupper_kurs_kobling.Add(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 
@@ -240,7 +240,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult RemoveGroupKurs(int gruppeId, int kursId)
         {
-            var exist = _context.Grupper_Kurs_Kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
+            var exist = _context.grupper_kurs_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
 
             // Check if connection exist
             if (!exist) return NotFound(EntityDoesNotExist);
@@ -248,7 +248,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = new Grupper_Kurs_Kobling(kursId, gruppeId);
 
             // Remove connection and check for failure
-            _context.Grupper_Kurs_Kobling.Remove(entity);
+            _context.grupper_kurs_kobling.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
 

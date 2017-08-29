@@ -16,9 +16,9 @@ namespace KvarteretBackend.Utils
             {
                 result.Add(id, 0);
             }
-            List<Historie> allHistorie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            List<Historie> allHistorie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
             Dictionary<int, int> vervsummer = new Dictionary<int, int>();
-            List<Verv> alleVerv = _context.Verv.ToList();
+            List<Verv> alleVerv = _context.verv.ToList();
             foreach (Verv verv in alleVerv)
             {
                 vervsummer.Add(verv.id, verv.pingvinpoeng);
@@ -42,7 +42,7 @@ namespace KvarteretBackend.Utils
             {
                 result.Add(id, 0);
             }
-            List<Historie> allHistorie = _context.Historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            List<Historie> allHistorie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
             foreach (var historie in allHistorie)
             {
                 if (historie.semester > result[historie.id_personal])

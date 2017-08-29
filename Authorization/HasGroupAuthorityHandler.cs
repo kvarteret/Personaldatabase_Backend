@@ -34,7 +34,7 @@ namespace KvarteretBackend.Authorization
 
             if (context.User.IsInRole(AuthConstants.Gruppeadmin))
             {
-                var isAdminOfGroup = _context.Grupper_Admin_Kobling.Find(requirement.userId, requirement.gruppeId) != null;
+                var isAdminOfGroup = _context.grupper_admin_kobling.Find(requirement.userId, requirement.gruppeId) != null;
                 if (isAdminOfGroup)
                 {
                     context.Succeed(requirement);

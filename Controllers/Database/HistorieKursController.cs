@@ -26,7 +26,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.Historie_Kurs;
+            this._dbSet = _context.historie_kurs;
         }
 
         [HttpPost]
@@ -152,13 +152,13 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieKursListItemForKurs GetListItemForKursModel(Historie_Kurs historie)
         {
-            var person = _context.Personal.Find(historie.id_personal);
+            var person = _context.personal.Find(historie.id_personal);
             return new HistorieKursListItemForKurs(historie.id, person.id, person.GetFullName(), historie.gjennomfort_dato);
         }
 
         private HistorieKursListItemForPersonal GetListItemForPersonModel(Historie_Kurs historie)
         {
-            var kurs = _context.Kurs.Find(historie.id_kurs);
+            var kurs = _context.kurs.Find(historie.id_kurs);
             return new HistorieKursListItemForPersonal(historie.id, kurs.id, kurs.navn, historie.gjennomfort_dato);
         }
     }

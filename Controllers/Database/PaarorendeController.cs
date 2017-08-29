@@ -28,7 +28,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.Paarorende;
+            this._dbSet = _context.paarorende;
         }
 
         [HttpPost]

@@ -26,7 +26,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.Kurs;
+            this._dbSet = _context.kurs;
         }
 
         [HttpPost]
@@ -116,8 +116,8 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<Grupper> GetAssociatedGrupper(int id)
         {
-            List<Grupper_Kurs_Kobling> koblinger = _context.Grupper_Kurs_Kobling.Where(x => x.id_kurs == id).ToList();
-            return koblinger.Select(x => _context.Grupper.Find(x.id_gruppe)).ToList();
+            List<Grupper_Kurs_Kobling> koblinger = _context.grupper_kurs_kobling.Where(x => x.id_kurs == id).ToList();
+            return koblinger.Select(x => _context.grupper.Find(x.id_gruppe)).ToList();
         }
     }
 }
