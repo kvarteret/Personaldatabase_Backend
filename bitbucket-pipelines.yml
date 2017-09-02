@@ -9,8 +9,7 @@ pipelines:
         script:
           - dotnet restore
           - dotnet publish -c release -r ubuntu.16.04-x64
-          - scp -r bin/Release/netcoreapp1.1/ubuntu.16.04-x64/publish/* persdbdeploy@web-kvarteret.ss.uib.no:/var/www/api.kvarteret.no/
-          - ssh persdbdeploy@web-kvarteret.ss.uib.no /usr/sbin/service api.kvarteret.no-dotnet restart
+          - scp -r bin/Release/netcoreapp1.1/ubuntu.16.04-x64/publish/* persdbdeploy@web-login.fribyte.uib.no:/var/kvarteret_www/api.kvarteret.no/
 definitions:
   caches:
     nuget: ~/.nuget/packages
