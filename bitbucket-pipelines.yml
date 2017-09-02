@@ -1,0 +1,14 @@
+image: microsoft/dotnet:latest
+options:
+  docker: true
+pipelines:
+  default:
+    - step:
+        caches:
+          - nuget
+        script:
+          - dotnet restore
+          - dotnet publish -c release -r ubuntu.16.04-x64
+definitions:
+  caches:
+    nuget: ~/.nuget/packages
