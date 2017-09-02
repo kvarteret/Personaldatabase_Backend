@@ -42,7 +42,9 @@ namespace KvarteretBackend.Services
                 client.AuthenticationMechanisms.Remove("XOAUTH2");
 
                 // Note: only needed if the SMTP server requires authentication
-                client.Authenticate(_keys.EmailAddress, _keys.EmailPassword);
+                if (_keys.RequiresAuth) {
+                    client.Authenticate(_keys.EmailAddress, _keys.EmailPassword);
+                }
 
                 client.Send(mail);
                 client.Disconnect(true);
