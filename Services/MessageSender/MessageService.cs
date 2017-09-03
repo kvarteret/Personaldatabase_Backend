@@ -21,7 +21,7 @@ namespace KvarteretBackend.Services
         public Task SendEmailAsync(string email, string subject, string message)
         {
             var mail = new MimeMessage();
-            mail.From.Add(new MailboxAddress(_keys.EmailSender, _keys.EmailSender));
+            mail.From.Add(new MailboxAddress(_keys.EmailAddress, _keys.EmailAddress));
             mail.To.Add(new MailboxAddress(email, email));
             mail.Subject = subject;
 
@@ -43,7 +43,7 @@ namespace KvarteretBackend.Services
 
                 // Note: only needed if the SMTP server requires authentication
                 if (_keys.RequiresAuth) {
-                    client.Authenticate(_keys.EmailSender, _keys.EmailPassword);
+                    client.Authenticate(_keys.EmailAddress, _keys.EmailPassword);
                 }
 
                 client.Send(mail);
