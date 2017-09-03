@@ -56,45 +56,51 @@ namespace KvarteretBackend.Controllers.Identity
         [AllowAnonymous]
         public async Task<IActionResult> CreateToken([FromBody] LoginModel model)
         {
-            try
+            User user;
+            if (model.Username == null)
             {
-                var user = await _userService.GetUserByUsername(model.Username);
-                if (user != null)
+                if (model.Email == null)
                 {
-                    var tokenHandler = new JwtSecurityTokenHandler();
+                    return BadRequest("Either email or username has to be provided.");
+                }
+                user = await _userManager.FindByEmailAsync(model.Email);
+                model.Username = user.UserName;
+            }
+            else
+            {
+                user = await _userService.GetUserByUsername(model.Username);
+            }
+            if (user != null)
+            {
+                var tokenHandler = new JwtSecurityTokenHandler();
 
-                    var accessToken = await _userService.CreateAccessToken(user);
+                var accessToken = await _userService.CreateAccessToken(user);
 
-                    if (model.RefreshToken == null)
+                if (model.RefreshToken == null)
+                {
+                    if (_userService.VerifyHashedPassword(user, model.Password) == PasswordVerificationResult.Success)
                     {
-                        if (_userService.VerifyHashedPassword(user, model.Password) == PasswordVerificationResult.Success)
-                        {
-                            var refreshToken = await _userService.CreateRefreshToken(user);
-                            return Ok(new
-                            {
-                                access_token = tokenHandler.WriteToken(accessToken),
-                                refresh_token = tokenHandler.WriteToken(refreshToken),
-                                expiration = accessToken.ValidTo
-                            });
-                        }
-                    }
-                    else
-                    {
-                        var validToken = _userService.ValidateRefreshToken(model.RefreshToken);
-
-                        if (!validToken) return Unauthorized();
-
+                        var refreshToken = await _userService.CreateRefreshToken(user);
                         return Ok(new
                         {
                             access_token = tokenHandler.WriteToken(accessToken),
+                            refresh_token = tokenHandler.WriteToken(refreshToken),
                             expiration = accessToken.ValidTo
                         });
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex.Message);
+                else
+                {
+                    var validToken = _userService.ValidateRefreshToken(model.RefreshToken);
+
+                    if (!validToken) return Unauthorized();
+
+                    return Ok(new
+                    {
+                        access_token = tokenHandler.WriteToken(accessToken),
+                        expiration = accessToken.ValidTo
+                    });
+                }
             }
 
             return BadRequest("Failed to create token.");
@@ -141,6 +147,15 @@ namespace KvarteretBackend.Controllers.Identity
         [ValidateModel]
         public async Task<IActionResult> Login([FromBody] LoginModel model)
         {
+            if (model.Username == null)
+            {
+                if (model.Email == null)
+                {
+                    return BadRequest("Either email or username has to be provided.");
+                }
+                var user = await _userManager.FindByEmailAsync(model.Email);
+                model.Username = user.UserName;
+            }
             var result = await _signInManager.PasswordSignInAsync(model.Username, model.Password, model.RememberMe, lockoutOnFailure: true);
             if (result.Succeeded)
             {
