@@ -30,7 +30,10 @@ namespace KvarteretBackend.Utils
                 {
                     junct = vervsummer[historie.id_verv.Value];
                 }
-                result[historie.id_personal] = result[historie.id_personal] + junct;
+                if (historie.signert_kontrakt)
+                {
+                    result[historie.id_personal] = result[historie.id_personal] + junct;
+                }
             }
             return result;
         }
