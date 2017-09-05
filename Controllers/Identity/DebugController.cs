@@ -73,5 +73,11 @@ namespace KvarteretBackend.Controllers.Identity
                 Value = c.Value
             });
         }
+
+        [HttpGet]
+        public object Crash()
+        {
+            throw new Exception("This is an unhandled exception.");
+        }
     }
 }

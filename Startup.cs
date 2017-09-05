@@ -145,11 +145,12 @@ namespace KvarteretBackend
             services.AddTransient<ISmsSender, MessageSender>();
             services.AddTransient<IUserService, UserService>();
 
-            services.AddAuthorization(options => {
+            services.AddAuthorization(options =>
+            {
                 options.AddPolicy(AuthConstants.Admin, policy => policy.RequireRole(AuthConstants.Admin));
                 options.AddPolicy(AuthConstants.Gruppeadmin, policy => policy.RequireRole(AuthConstants.Gruppeadmin, AuthConstants.Admin));
             });
-            
+
             services.AddScoped<IAuthorizationHandler, HasGroupAuthorityHandler>();
 
             services.Configure<FormOptions>(options =>
@@ -160,10 +161,16 @@ namespace KvarteretBackend
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory, IdentityDbContext context, UserManager<User> userManager, RoleManager<Role> roleManager)
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory, IdentityDbContext dbContext, UserManager<User> userManager, RoleManager<Role> roleManager)
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
+
+            if (Boolean.Parse(Configuration["ReturnExceptions"])) {
+                app.UseDeveloperExceptionPage();
+            } else {
+                app.UseExceptionHandler();
+            }
 
             app.UseIdentity();
 
@@ -187,7 +194,7 @@ namespace KvarteretBackend
             app.UseMvc();
 
             // Populate database with required data
-            DbInitializer.Initialize(context, userManager, roleManager);
+            DbInitializer.Initialize(dbContext, userManager, roleManager);
         }
     }
 }
