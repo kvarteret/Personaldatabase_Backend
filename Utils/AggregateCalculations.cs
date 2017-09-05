@@ -25,12 +25,10 @@ namespace KvarteretBackend.Utils
             }
             foreach (var historie in allHistorie)
             {
-                int junct = 0;
-                if (historie.id_verv.HasValue)
+                if (historie.signert_kontrakt && historie.id_verv.HasValue)
                 {
-                    junct = vervsummer[historie.id_verv.Value];
+                    result[historie.id_personal] = result[historie.id_personal] + vervsummer[historie.id_verv.Value];
                 }
-                result[historie.id_personal] = result[historie.id_personal] + junct;
             }
             return result;
         }
