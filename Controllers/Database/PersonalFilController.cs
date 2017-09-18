@@ -149,6 +149,12 @@ namespace KvarteretBackend.Controllers.Database
             return NotFound(EntityDoesNotExist);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> RemoveUnused()
+        {
+            return DeleteUnusedFiles();
+        }
+
         private async Task<IActionResult> PerformUpload(int personalId, int? gruppeId)
         {
             var file = HttpContext.Request.Form.Files[0];
@@ -275,5 +281,43 @@ namespace KvarteretBackend.Controllers.Database
 
             return Ok();
         }
+
+        private IActionResult DeleteUnusedFiles()
+        {
+            var directories = Directory.GetDirectories(FILE_DIRECTORY).ToList();
+            foreach (var directory in directories) {
+                var userId = Int32.Parse(directory.Split('\\').Last());
+                //return Ok(userId);
+                var files = Directory.GetFiles(directory);
+                foreach (var filepath in files)
+                {
+                    var filename = filepath.Split('\\').Last();
+                    var filetype = filename.Split('.').Last();
+                    if (!DB_Contains(userId, filename, filetype))
+                    {
+                        System.IO.File.Delete(filepath);
+                    }
+                    
+                }
+            }
+
+            return Ok();
+        }
+
+        private bool DB_Contains(int userId, string filename, string filetype)
+        {
+            var result = false;
+            foreach (var fil in _dbSet)
+            {
+                if (fil.id_personal == userId && fil.filename == filename && fil.filetype == filetype)
+                {
+                    Console.Write(fil.id_personal + userId + fil.filename + filename + fil.filetype + filetype);
+                    result = true;
+                    break;
+                }
+            }
+            return result;
+        }
+
     }
 }
