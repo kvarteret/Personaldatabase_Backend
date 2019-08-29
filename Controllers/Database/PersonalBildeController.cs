@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using ImageSharp;
-using ImageSharp.Formats;
-using ImageSharp.Processing;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
@@ -20,6 +17,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -119,9 +119,10 @@ namespace KvarteretBackend.Controllers.Database
                 string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
                 if (System.IO.File.Exists(imagePath))
                 {
-                    Configuration.Default.AddImageFormat(new JpegFormat());
+                    // TODO: FIX THIS
+                    /*Configuration.Default.AddImageFormat(new JpegFormat());
                     Configuration.Default.AddImageFormat(new PngFormat());
-                    Image<ImageSharp.Rgba32> image = Image.Load(imagePath);
+                    Image<SixLabors.ImageSharp.Rgba32> image = Image.Load(imagePath);
                     using (MemoryStream m = new MemoryStream())
                     {
                         image.Save(m, image.CurrentImageFormat);
@@ -136,7 +137,7 @@ namespace KvarteretBackend.Controllers.Database
                             FileDownloadName = personalName + " - Profilbilde"
                         };
                         return result;
-                    }
+                    }*/
                 }
             }
             return NoContent();
@@ -155,6 +156,8 @@ namespace KvarteretBackend.Controllers.Database
 
                     if (System.IO.File.Exists(imagePath))
                     {
+                        // TODO: Fix
+                        /*
                         Configuration.Default.AddImageFormat(new JpegFormat());
                         Configuration.Default.AddImageFormat(new PngFormat());
                         Image<ImageSharp.Rgba32> image = null;
@@ -185,7 +188,7 @@ namespace KvarteretBackend.Controllers.Database
                             // Convert byte[] to Base64 String
                             string base64String = Convert.ToBase64String(imageBytes);
                             return Ok(new Bilde(base64String, bilde.filetype));
-                        }
+                        }*/
                     }
                 }
             }
