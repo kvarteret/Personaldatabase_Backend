@@ -9,6 +9,7 @@ We will be using the git-flow idea to the structure of our repository. This mean
 - Master branch will be containing release history of the project. 
 - Develop branch will serve as an integration branch where we will be able to merge individual branches into 
 - Other branches are branches that will be created for each developer
+
 To push something into develop, a branch will be created and you will have to create a pull request to develop. This request shall be either accepted or rejected by the team leader.  
 
 
