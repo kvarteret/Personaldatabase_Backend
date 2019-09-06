@@ -1,4 +1,12 @@
 # Personaldatabase_Backend
+
+## Requirements & Startup
+* .net Core 1.1 sdk
+* Visual Studio eller lignende e kjekt å ha
+* Åpn opp KvarteretBackend.sln og klikk debug elns midt oppe på skjermen i Visual Studio
+* Backend vil nå bygge og kjøres
+* Start opp front-end og begynn eventyret
+
 ### Repository Structure
 Issues and project updates will be directed to the trello board.
 Other project structure related things will be written in here - TODO: DOCUMENTATION
