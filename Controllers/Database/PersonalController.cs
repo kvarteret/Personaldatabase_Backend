@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using KvarteretBackend.Utils;
+using KvarteretBackend.Services;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -22,14 +23,17 @@ namespace KvarteretBackend.Controllers.Database
     public class PersonalController : DatabaseController
     {
         private readonly DbSet<Personal> _dbSet;
+        private readonly IEmailSender _emailSender;
 
         public PersonalController(
-            KvarteretDbContext context, 
+            IEmailSender emailSender,
+            KvarteretDbContext context,
             UserManager<User> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
             this._dbSet = _context.personal;
+            this._emailSender = emailSender;
         }
 
         [HttpPost]
@@ -45,6 +49,54 @@ namespace KvarteretBackend.Controllers.Database
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok(entity.id);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddRegistrering([FromBody] string[] eposter)
+        {
+            // Verifisere epost?
+            var nyeRegistreringer = eposter.Select(e => new Registrering
+            {
+                epost = e,
+                token = Guid.NewGuid().ToString()
+            }).ToList();
+            _context.registrering.AddRange(nyeRegistreringer);
+            await _context.SaveChangesAsync();
+
+            foreach (Registrering r in nyeRegistreringer)
+                await SendRegistreringMailAsync(r);
+
+            return Ok("Brukere er lagt til");
+        }
+
+        private async Task SendRegistreringMailAsync(Registrering r)
+        {
+            string url = "https://personal.kvarteret.no/nyFrivillig/" + r.token;
+            string subject = "Link til Registrering av Frivillig";
+            string body = $"Hei er er din registreringslink: {url}\n Gleder oss til å være med deg!";
+            await _emailSender.SendEmailAsync(r.epost, subject, body);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> nyFrivillig([FromQuery(Name = "token")] string token, [FromBody] NyttPersonal personal)
+        {
+            // TODO: Add transaction for safety stuff
+            var validToken = (from r in _context.registrering
+                             where r.token == token
+                             select r).ToList();
+            if (validToken.Count == 0)
+            {
+                return BadRequest("Token is not valid");
+            }
+            _context.nytt_personal.Add(personal);
+            var rows = await _context.SaveChangesAsync();
+            if(rows == 0)
+            {
+                return BadRequest("Token is not valid");
+            }
+
+            _context.registrering.Remove(validToken[0]);
+            return Ok(token);
         }
 
         [HttpPost]
