@@ -150,7 +150,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet]
-        public async Task<IActionResult> RemoveUnused()
+        public IActionResult RemoveUnused()
         {
             return DeleteUnusedFiles();
         }
