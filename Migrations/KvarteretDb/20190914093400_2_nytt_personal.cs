@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace KvarteretBackend.Migrations.KvarteretDb
 {
-    public partial class inital : Migration
+    public partial class _2_nytt_personal : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -123,6 +123,7 @@ namespace KvarteretBackend.Migrations.KvarteretDb
                 {
                     id = table.Column<int>(nullable: false)
                         .Annotation("MySql:ValueGeneratedOnAdd", true),
+                    Discriminator = table.Column<string>(nullable: false),
                     arb_status = table.Column<int>(nullable: true),
                     brukerkonto = table.Column<int>(nullable: true),
                     epost = table.Column<string>(nullable: true),
@@ -188,6 +189,21 @@ namespace KvarteretBackend.Migrations.KvarteretDb
                 });
 
             migrationBuilder.CreateTable(
+                name: "registrering",
+                columns: table => new
+                {
+                    id = table.Column<int>(nullable: false)
+                        .Annotation("MySql:ValueGeneratedOnAdd", true),
+                    epost = table.Column<string>(nullable: true),
+                    opprettet = table.Column<DateTime>(nullable: false),
+                    token = table.Column<string>(nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_registrering", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "verv",
                 columns: table => new
                 {
@@ -238,6 +254,9 @@ namespace KvarteretBackend.Migrations.KvarteretDb
 
             migrationBuilder.DropTable(
                 name: "personal_fil");
+
+            migrationBuilder.DropTable(
+                name: "registrering");
 
             migrationBuilder.DropTable(
                 name: "verv");

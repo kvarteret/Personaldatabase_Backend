@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Models.Database
 {
-    public class NyttPersonal : Personal
+    public class NyttPersonal : PersonalAbstract
     {
     }
 }

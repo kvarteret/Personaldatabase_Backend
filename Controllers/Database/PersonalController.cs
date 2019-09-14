@@ -71,32 +71,74 @@ namespace KvarteretBackend.Controllers.Database
 
         private async Task SendRegistreringMailAsync(Registrering r)
         {
-            string url = "https://personal.kvarteret.no/nyFrivillig/" + r.token;
+            string url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
             string subject = "Link til Registrering av Frivillig";
-            string body = $"Hei er er din registreringslink: {url}\n Gleder oss til å være med deg!";
+            string body = $"Hei er er din registreringslink: {url} \n Gleder oss til å være med deg!";
             await _emailSender.SendEmailAsync(r.epost, subject, body);
         }
 
         [HttpPost]
-        public async Task<IActionResult> nyFrivillig([FromQuery(Name = "token")] string token, [FromBody] NyttPersonal personal)
+        public async Task<IActionResult> NyFrivillig([FromQuery(Name = "token")] string token, [FromBody] NyttPersonal personal)
         {
             // TODO: Add transaction for safety stuff
             var validToken = (from r in _context.registrering
                              where r.token == token
+                             where r.epost == personal.epost
                              select r).ToList();
             if (validToken.Count == 0)
             {
                 return BadRequest("Token is not valid");
             }
             _context.nytt_personal.Add(personal);
-            var rows = await _context.SaveChangesAsync();
-            if(rows == 0)
-            {
-                return BadRequest("Token is not valid");
-            }
+            int rows = await _context.SaveChangesAsync();
 
             _context.registrering.Remove(validToken[0]);
             return Ok(token);
+        }
+
+        [HttpGet]
+     //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        public async Task<List<NyttPersonal>> GetAllNyFrivillig()
+        {
+            return await _context.nytt_personal.ToListAsync();
+        }
+
+        [HttpDelete("{id:int}")]
+        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        public async Task<IActionResult> SlettNyFrivillig(int id)
+        {
+            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+                   where f.id == id
+                   select f).FirstOrDefaultAsync();
+            if (nyttPersonal == null)
+                return BadRequest("Ny frivillig med id " + id + " ble ikke funnet.");
+
+            _context.nytt_personal.Remove(nyttPersonal);
+
+            int rows = await _context.SaveChangesAsync();
+            if (rows == 0)
+                return BadRequest();
+            return Ok();
+        }
+
+        [HttpPost("{id:int")]
+        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        public async Task<IActionResult> GodkjennNyFrivillig(int id)
+        {
+            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+                                              where f.id == id
+                                              select f).FirstOrDefaultAsync();
+            if (nyttPersonal == null)
+                return BadRequest("Ny frivillig med id " + id + " ble ikke funnet.");
+            // TODO: Map nyFrivillig til Personal
+            // Eller bare legge til et godkjent felt i personal?
+            // Så slipper vi mye ekstra front end og slipper mye på backend
+            _context.personal.Add(new Personal());
+            int rows = await _context.SaveChangesAsync();
+            if (rows == 0)
+                return BadRequest();
+            return Ok();
+
         }
 
         [HttpPost]

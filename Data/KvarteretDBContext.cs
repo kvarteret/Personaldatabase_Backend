@@ -26,7 +26,6 @@ namespace KvarteretBackend.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
-
             builder.Entity<Grupper_Admin_Kobling>().HasKey(k => new
             {
                 k.id_user,

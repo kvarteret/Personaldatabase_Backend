@@ -6,7 +6,8 @@ using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Models.Database
 {
-    public class Personal : KvarteretModel
+    // PersonalAbstract is used to avoid discriminator field
+    public abstract class PersonalAbstract : KvarteretModel
     {
         public string fornavn { get; set; }
         public string etternavn { get; set; }
@@ -19,12 +20,15 @@ namespace KvarteretBackend.Models.Database
         public int? postnummerid { get; set; }
         public string telefon { get; set; }
 
-        public Personal() : base() { }
+        public PersonalAbstract() : base() { }
 
         public string GetFullName()
         {
             return fornavn + " " + etternavn;
         }
+    }
+    public class Personal : PersonalAbstract
+    {
     }
 
     public class PersonalAddModel : AddModel<Personal>

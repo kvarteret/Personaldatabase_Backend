@@ -142,6 +142,9 @@ namespace KvarteretBackend.Migrations.KvarteretDb
                     b.Property<int>("id")
                         .ValueGeneratedOnAdd();
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired();
+
                     b.Property<int?>("arb_status");
 
                     b.Property<int?>("brukerkonto");
@@ -167,6 +170,8 @@ namespace KvarteretBackend.Migrations.KvarteretDb
                     b.HasKey("id");
 
                     b.ToTable("personal");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Personal");
                 });
 
             modelBuilder.Entity("KvarteretBackend.Models.Database.Personal_Bilde", b =>
@@ -221,6 +226,22 @@ namespace KvarteretBackend.Migrations.KvarteretDb
                     b.ToTable("personal_fil");
                 });
 
+            modelBuilder.Entity("KvarteretBackend.Models.Database.Registrering", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("epost");
+
+                    b.Property<DateTime>("opprettet");
+
+                    b.Property<string>("token");
+
+                    b.HasKey("id");
+
+                    b.ToTable("registrering");
+                });
+
             modelBuilder.Entity("KvarteretBackend.Models.Database.Verv", b =>
                 {
                     b.Property<int>("id")
@@ -237,6 +258,16 @@ namespace KvarteretBackend.Migrations.KvarteretDb
                     b.HasKey("id");
 
                     b.ToTable("verv");
+                });
+
+            modelBuilder.Entity("KvarteretBackend.Models.Database.NyttPersonal", b =>
+                {
+                    b.HasBaseType("KvarteretBackend.Models.Database.Personal");
+
+
+                    b.ToTable("NyttPersonal");
+
+                    b.HasDiscriminator().HasValue("NyttPersonal");
                 });
         }
     }
