@@ -72,11 +72,14 @@ namespace KvarteretBackend.Models.Database
 
         public override Personal UpdateEntityFromModel(Personal entity)
         {
+            var rawDate = DateTime.Parse(fodselsdato);
+            var localDate = new DateTime(rawDate.Ticks, DateTimeKind.Local);
+
             entity.fornavn = fornavn;
             entity.etternavn = etternavn;
             entity.epost = epost;
             entity.kjonn = kjonn;
-            entity.fodselsdato = DateTime.Parse(fodselsdato);
+            entity.fodselsdato = localDate;
             entity.gateadresse = gateadresse;
             entity.postnummerid = Int32.Parse(postnummerid);
             entity.telefon = telefon;
