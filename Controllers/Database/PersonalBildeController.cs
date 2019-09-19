@@ -20,6 +20,7 @@ using Newtonsoft.Json;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Processing;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -149,46 +150,53 @@ namespace KvarteretBackend.Controllers.Database
         {
             try
             {
+                // Find image in personal_bilde table
                 Personal_Bilde bilde = _dbSet.Find(personalId);
                 if (bilde != null)
                 {
                     string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
 
+                    // Check if imagepath is a valid file
                     if (System.IO.File.Exists(imagePath))
                     {
-                        // TODO: Fix
-                        /*
-                        Configuration.Default.AddImageFormat(new JpegFormat());
-                        Configuration.Default.AddImageFormat(new PngFormat());
-                        Image<ImageSharp.Rgba32> image = null;
+                        // Load the image using ImageSharp
+                        Image<SixLabors.ImageSharp.PixelFormats.Rgba32> image = Image.Load(imagePath);
+
+                        // Resize to proper size
                         if (thumb)
                         {
                             const int size = 30;
-                            image = Image.Load(imagePath)
-                                .Resize(new ResizeOptions
-                                {
-                                    Size = new Size(size, size),
-                                    Mode = ResizeMode.Crop
-                                });
+                            image.Mutate(i => i.Resize(size, size));
                         }
                         else
                         {
                             const int size = 200;
-                            image = Image.Load(imagePath)
-                                .Resize(new ResizeOptions
-                                {
-                                    Size = new Size(size, size * 100),
-                                    Mode = ResizeMode.Max
-                                });
+                            image.Mutate(i => i.Resize(size, size));
                         }
+
+                        // Save to a stream and return base64 to client
+                        // Don't think this is the best method
+                        // Streaming the image data would be better?
                         using (MemoryStream m = new MemoryStream())
                         {
-                            image.Save(m, image.CurrentImageFormat);
-                            byte[] imageBytes = m.ToArray();
-                            // Convert byte[] to Base64 String
-                            string base64String = Convert.ToBase64String(imageBytes);
-                            return Ok(new Bilde(base64String, bilde.filetype));
-                        }*/
+                            SixLabors.ImageSharp.Formats.IImageFormat imageFormat;
+                            if (bilde.filetype.Equals("jpg")) {
+                                imageFormat = JpegFormat.Instance;
+                            }
+                            else if (bilde.filetype.Equals("png"))
+                            {
+                                imageFormat = PngFormat.Instance;
+                            }
+                            else
+                            {
+                                // Just PNG and JPG is supported for some reason
+                                throw new InvalidDataException();
+                            }
+
+                            // Rewrite front-end to just take the base64String and put it to the image, instead of making a new Bilde?
+                            return Ok(new Bilde(image.ToBase64String(imageFormat), bilde.filetype));
+                        }
+
                     }
                 }
             }
