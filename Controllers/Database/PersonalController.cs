@@ -121,7 +121,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpPost("{id:int")]
+        [HttpPost("{id:int}")]
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GodkjennNyFrivillig(int id)
         {
