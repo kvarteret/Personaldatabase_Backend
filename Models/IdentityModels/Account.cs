@@ -48,6 +48,8 @@ namespace KvarteretBackend.Models.Identity
                     return AccountStatus.ADMIN;
                 case AuthConstants.Gruppeadmin:
                     return AccountStatus.GRUPPEADMIN;
+                case AuthConstants.Frivillig:
+                    return AccountStatus.FRIVILLIG;
                 default:
                     return AccountStatus.TILSKUER;
             }

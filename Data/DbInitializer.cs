@@ -13,6 +13,12 @@ namespace ContosoUniversity.Data
         {
             context.Database.EnsureCreated();
 
+            if (!context.Roles.ToList().Any(r => r.Name == AuthConstants.Frivillig))
+            {
+                var frilligRole = new Role { Name = AuthConstants.Frivillig };
+                await roleManager.CreateAsync(frilligRole);
+                Console.WriteLine("Seeded role: " + frilligRole.Name);
+            }
             // Look for a user entity
             if (context.Users.Any())
             {
@@ -23,8 +29,9 @@ namespace ContosoUniversity.Data
 
             var roles = new Role[]
             {
-            new Role{ Name = AuthConstants.Admin },
-            new Role{ Name = AuthConstants.Gruppeadmin },
+                new Role{ Name = AuthConstants.Admin },
+                new Role{ Name = AuthConstants.Gruppeadmin },
+                new Role { Name = AuthConstants.Frivillig },
             };
             foreach (Role r in roles)
             {

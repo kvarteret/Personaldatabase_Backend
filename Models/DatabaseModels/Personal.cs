@@ -29,6 +29,7 @@ namespace KvarteretBackend.Models.Database
     }
     public class Personal : PersonalAbstract
     {
+        public virtual Verv verv { get; set; }
     }
 
     public class PersonalAddModel : AddModel<Personal>

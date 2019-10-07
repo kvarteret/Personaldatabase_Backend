@@ -73,7 +73,7 @@ namespace KvarteretBackend.Controllers.Database
         {
             string url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
             string subject = "Link til Registrering av Frivillig";
-            string body = $"Hei er er din registreringslink: {url} \n Gleder oss til å være med deg!";
+            string body = $"Hei her er din registreringslink: {url} \n Gleder oss til å være med deg!";
             await _emailSender.SendEmailAsync(r.epost, subject, body);
         }
 
@@ -121,7 +121,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpPost("{id:int")]
+        [HttpPost("{id:int}")]
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GodkjennNyFrivillig(int id)
         {
@@ -130,10 +130,20 @@ namespace KvarteretBackend.Controllers.Database
                                               select f).FirstOrDefaultAsync();
             if (nyttPersonal == null)
                 return BadRequest("Ny frivillig med id " + id + " ble ikke funnet.");
-            // TODO: Map nyFrivillig til Personal
-            // Eller bare legge til et godkjent felt i personal?
-            // Så slipper vi mye ekstra front end og slipper mye på backend
-            _context.personal.Add(new Personal());
+
+            _context.personal.Add(new Personal() {
+                epost = nyttPersonal.epost,
+                fornavn = nyttPersonal.fornavn,
+                etternavn = nyttPersonal.etternavn,
+                telefon = nyttPersonal.telefon,
+                kjonn = nyttPersonal.kjonn,
+                gateadresse = nyttPersonal.gateadresse,
+                postnummerid = nyttPersonal.postnummerid,
+                fodselsdato = nyttPersonal.fodselsdato
+            });
+
+            _context.nytt_personal.Remove(nyttPersonal);
+
             int rows = await _context.SaveChangesAsync();
             if (rows == 0)
                 return BadRequest();
