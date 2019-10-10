@@ -29,9 +29,19 @@ namespace KvarteretBackend.Data
             base.OnModelCreating(builder);
 
             // Configure Asp Net Identity Tables
+            builder.Entity<Historie>().ToTable("historie");
             builder.Entity<ApplicationUser>().Property(p => p.Id).UseSqlServerIdentityColumn();
             builder.Entity<ApplicationUser>().Property(u => u.UserName).HasMaxLength(256);
             builder.Entity<ApplicationUser>().Property(u => u.Email).HasMaxLength(256);
+            builder.Entity<Personal>()
+                .HasMany<Historie>(h => h.historie)
+                .WithOne()
+                .HasForeignKey(h => h.id_personal);
+
+            builder.Entity<Historie>()
+                .HasOne<Grupper>(h => h.gruppe)
+                .WithMany()
+                .HasForeignKey(h => h.id_gruppe);
 
             builder.Entity<Grupper_Admin_Kobling>().HasKey(k => new
             {

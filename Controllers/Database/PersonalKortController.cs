@@ -65,7 +65,7 @@ namespace KvarteretBackend.Controllers.Database
                 etternavn = personal.etternavn,
                 epost = personal.epost,
                 fodselsdato = personal.fodselsdato,
-                gruppenavn = personal.historie.gruppe.navn,
+                gruppenavn = personal.historie.OrderByDescending(h => h.semester).FirstOrDefault()?.gruppe.navn,
                 semestere = semestere,
                 id = personal.id
             };

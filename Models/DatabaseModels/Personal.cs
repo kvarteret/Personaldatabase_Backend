@@ -1,7 +1,10 @@
 using KvarteretBackend.Models.Generic;
 using KvarteretBackend.Utils;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -28,7 +31,7 @@ namespace KvarteretBackend.Models.Database
     }
     public class Personal : PersonalAbstract
     {
-        public virtual Historie historie { get; set; }
+        public virtual IEnumerable<Historie> historie { get; set; }
     }
 
     public class PersonalAddModel : AddModel<Personal>

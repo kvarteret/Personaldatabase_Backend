@@ -48,16 +48,6 @@ namespace KvarteretBackend.Controllers
             }
         }
 
-        protected IActionResult Conflict()
-        {
-            return StatusCode(409);
-        }
-
-        protected IActionResult Conflict(object value)
-        {
-            return StatusCode(409, value);
-        }
-
         protected IActionResult Forbidden()
         {
             return StatusCode(403);
