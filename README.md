@@ -1,9 +1,9 @@
 # Personaldatabase_Backend
 
 ## Requirements & Startup
-* .net Core 1.1 sdk
+* .net Core 2.2 sdk
 * Visual Studio eller lignende e kjekt å ha
-* Åpn opp KvarteretBackend.sln og klikk debug elns midt oppe på skjermen i Visual Studio
+* Åpn opp KvarteretBackend.sln og klikk IIS Express elns midt oppe på skjermen i Visual Studio
 * Backend vil nå bygge og kjøres
 * Start opp front-end og begynn eventyret
 
