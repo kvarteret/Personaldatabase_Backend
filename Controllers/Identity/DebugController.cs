@@ -1,15 +1,12 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
-using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Identity
 {
@@ -20,7 +17,7 @@ namespace KvarteretBackend.Controllers.Identity
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory) { }
-            
+
         [HttpGet]
         public string Ping()
         {

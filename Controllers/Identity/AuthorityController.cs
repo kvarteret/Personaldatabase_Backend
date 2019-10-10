@@ -1,17 +1,12 @@
-using System;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Identity
 {
@@ -37,7 +32,7 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> AddRole([FromBody] AddRoleModel model)
         {
-            IdentityResult result = await _roleManager.CreateAsync(new ApplicationRole { Name = model.Name});
+            IdentityResult result = await _roleManager.CreateAsync(new ApplicationRole { Name = model.Name });
 
             if (result.Succeeded)
             {

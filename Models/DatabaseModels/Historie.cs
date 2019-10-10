@@ -1,8 +1,6 @@
-using System;
+using KvarteretBackend.Models.Generic;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -19,7 +17,7 @@ namespace KvarteretBackend.Models.Database
         public Historie() : base() { }
     }
 
-    public class HistorieAddModel: AddModel<Historie> 
+    public class HistorieAddModel : AddModel<Historie>
     {
         [Required]
         public int id_personal { get; set; }

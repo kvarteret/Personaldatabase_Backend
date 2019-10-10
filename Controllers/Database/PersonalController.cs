@@ -1,21 +1,19 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Services;
+using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using KvarteretBackend.Utils;
-using KvarteretBackend.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -82,9 +80,9 @@ namespace KvarteretBackend.Controllers.Database
         {
             // TODO: Add transaction for safety stuff
             var validToken = (from r in _context.registrering
-                             where r.token == token
-                             where r.epost == personal.epost
-                             select r).ToList();
+                              where r.token == token
+                              where r.epost == personal.epost
+                              select r).ToList();
             if (validToken.Count == 0)
             {
                 return BadRequest("Token is not valid");
@@ -97,7 +95,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet]
-     //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<List<NyttPersonal>> GetAllNyFrivillig()
         {
             return await _context.nytt_personal.ToListAsync();
@@ -108,8 +106,8 @@ namespace KvarteretBackend.Controllers.Database
         public async Task<IActionResult> SlettNyFrivillig(int id)
         {
             NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
-                   where f.id == id
-                   select f).FirstOrDefaultAsync();
+                                               where f.id == id
+                                               select f).FirstOrDefaultAsync();
             if (nyttPersonal == null)
                 return BadRequest("Ny frivillig med id " + id + " ble ikke funnet.");
 
@@ -126,12 +124,13 @@ namespace KvarteretBackend.Controllers.Database
         public async Task<IActionResult> GodkjennNyFrivillig(int id)
         {
             NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
-                                              where f.id == id
-                                              select f).FirstOrDefaultAsync();
+                                               where f.id == id
+                                               select f).FirstOrDefaultAsync();
             if (nyttPersonal == null)
                 return BadRequest("Ny frivillig med id " + id + " ble ikke funnet.");
 
-            _context.personal.Add(new Personal() {
+            _context.personal.Add(new Personal()
+            {
                 epost = nyttPersonal.epost,
                 fornavn = nyttPersonal.fornavn,
                 etternavn = nyttPersonal.etternavn,

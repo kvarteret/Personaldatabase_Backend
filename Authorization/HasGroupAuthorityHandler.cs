@@ -1,11 +1,6 @@
-using System;
-using System.Threading.Tasks;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models.Database;
-using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.AspNetCore.Identity;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Authorization
 {

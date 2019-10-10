@@ -1,9 +1,9 @@
-using System;
-using System.Linq;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Identity;
+using System;
+using System.Linq;
 
 namespace ContosoUniversity.Data
 {

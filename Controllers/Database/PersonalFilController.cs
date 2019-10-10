@@ -1,23 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.IO;
-using System.Threading.Tasks;
+﻿using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
-using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Newtonsoft.Json;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using KvarteretBackend.Controllers.Identity;
-using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Authorization;
 using Microsoft.Extensions.Logging;
-using Microsoft.AspNetCore.Hosting;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -162,7 +158,7 @@ namespace KvarteretBackend.Controllers.Database
             // Find/create the directory for the person
             string directory = Path.Combine(FILE_DIRECTORY, personalId.ToString());
             Directory.CreateDirectory(directory);
-            
+
             PersonalFil fil = new PersonalFil(personalId, gruppeId, file.FileName, System.IO.Path.GetExtension(file.FileName).Substring(1));
             if (!_dbSet.Where(x => x.id_personal == personalId && x.filename == fil.filename).Any())
             {
@@ -182,7 +178,7 @@ namespace KvarteretBackend.Controllers.Database
             {
                 return BadRequest("Filnavn finnes allerede for person. Forsøk å laste opp en fil med et annet navn.");
             }
-            
+
             return BadRequest("Upload failed");
         }
 
@@ -285,7 +281,8 @@ namespace KvarteretBackend.Controllers.Database
         private IActionResult DeleteUnusedFiles()
         {
             var directories = Directory.GetDirectories(FILE_DIRECTORY).ToList();
-            foreach (var directory in directories) {
+            foreach (var directory in directories)
+            {
                 var userId = Int32.Parse(directory.Split('\\').Last());
                 //return Ok(userId);
                 var files = Directory.GetFiles(directory);
@@ -297,7 +294,7 @@ namespace KvarteretBackend.Controllers.Database
                     {
                         System.IO.File.Delete(filepath);
                     }
-                    
+
                 }
             }
 

@@ -8,5 +8,5 @@ namespace KvarteretBackend.Authorization
         public const string Frivillig = "Frivillig";
     }
 
-    
+
 }

@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
@@ -11,10 +7,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using KvarteretBackend.Controllers.Identity;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -72,7 +68,7 @@ namespace KvarteretBackend.Controllers.Database
             {
                 // Check if the name is unique
                 var exist = _dbSet.AsNoTracking().Where(e => (e.navn == model.navn)).Any();
-                
+
                 if (exist) return Conflict("The name " + entity.navn + " is taken.");
             }
 

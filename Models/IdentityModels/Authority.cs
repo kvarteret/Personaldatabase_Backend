@@ -1,7 +1,7 @@
-using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.IdentityModels;
 using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models.Identity
 {
@@ -9,7 +9,7 @@ namespace KvarteretBackend.Models.Identity
     {
         public ApplicationRole() { }
     }
-    
+
     public class AddRoleModel
     {
         [Required]
@@ -21,7 +21,7 @@ namespace KvarteretBackend.Models.Identity
     {
         [Required]
         public AccountStatus Status { get; set; }
-        
+
         [Required]
         public int UserId { get; set; }
 

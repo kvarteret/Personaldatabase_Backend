@@ -1,13 +1,10 @@
-﻿using Microsoft.AspNetCore.Http.Authentication;
+﻿using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Http.Authentication;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using System;
 using System.Collections.Generic;
-using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
-using KvarteretBackend.Models.Identity;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Services
 {

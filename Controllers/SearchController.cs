@@ -1,17 +1,14 @@
-using System.Collections.Generic;
-using System.Linq;
-using KvarteretBackend.Utils;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Database;
-using KvarteretBackend.Models.Search;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Newtonsoft.Json;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Logging;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Models.Search;
+using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace KvarteretBackend.Controllers
 {
@@ -19,7 +16,7 @@ namespace KvarteretBackend.Controllers
     public class SearchController : KvarteretController
     {
         private readonly KvarteretDbContext _context;
-        
+
         public SearchController(
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
@@ -42,21 +39,24 @@ namespace KvarteretBackend.Controllers
         {
             HashSet<int> ids = new HashSet<int>(_context.personal
             .Select(x => x.id));
-            if (entity.fodselFor.HasValue) {
+            if (entity.fodselFor.HasValue)
+            {
                 ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.personal
                 .Where(x => x.fodselsdato.HasValue && x.fodselsdato.Value < entity.fodselFor.Value)
                 .Select(x => x.id))));
             }
-            if (entity.fodselEtter.HasValue) {
+            if (entity.fodselEtter.HasValue)
+            {
                 ids = new HashSet<int>(ids.Intersect(new HashSet<int>(_context.personal
                 .Where(x => x.fodselsdato.HasValue && x.fodselsdato.Value > entity.fodselEtter.Value)
                 .Select(x => x.id))));
             }
-            
-            if (entity.inkluderGrupper != null && entity.inkluderGrupper.ids.Count > 0) {
+
+            if (entity.inkluderGrupper != null && entity.inkluderGrupper.ids.Count > 0)
+            {
                 ids = getInkluderGrupperIds(entity.inkluderGrupper, ids, false);
             }
-            if (entity.inkluderNaavaerendeGrupper != null && entity.inkluderNaavaerendeGrupper.ids.Count > 0) 
+            if (entity.inkluderNaavaerendeGrupper != null && entity.inkluderNaavaerendeGrupper.ids.Count > 0)
             {
                 ids = getInkluderGrupperIds(entity.inkluderNaavaerendeGrupper, ids, true);
             }
@@ -79,9 +79,11 @@ namespace KvarteretBackend.Controllers
 
             Dictionary<int, int> pingvinpoeng = AggregateCalculations.GetPingvinSummer(ids, _context);
             Dictionary<int, int> sisteSemester = AggregateCalculations.GetSisteSemester(ids, _context);
-            if (entity.pingvinPoengUnder.HasValue || entity.pingvinPoengOver.HasValue) {     
-                if (entity.pingvinPoengUnder.HasValue) {
-                List<int> idsToRemove = new List<int>();
+            if (entity.pingvinPoengUnder.HasValue || entity.pingvinPoengOver.HasValue)
+            {
+                if (entity.pingvinPoengUnder.HasValue)
+                {
+                    List<int> idsToRemove = new List<int>();
                     foreach (int id in ids)
                     {
                         if (pingvinpoeng[id] >= entity.pingvinPoengUnder)
@@ -94,8 +96,9 @@ namespace KvarteretBackend.Controllers
                         ids.Remove(id);
                     }
                 }
-                if (entity.pingvinPoengOver.HasValue) {
-                List<int> idsToRemove = new List<int>();
+                if (entity.pingvinPoengOver.HasValue)
+                {
+                    List<int> idsToRemove = new List<int>();
                     foreach (int id in ids)
                     {
                         if (pingvinpoeng[id] <= entity.pingvinPoengOver)
@@ -143,7 +146,8 @@ namespace KvarteretBackend.Controllers
             HashSet<int> result = juncts[0];
             for (int i = 1; i < juncts.Count; i++)
             {
-                if (list.conjunction) {
+                if (list.conjunction)
+                {
                     result.IntersectWith(juncts[i]);
                 }
                 else
@@ -181,7 +185,8 @@ namespace KvarteretBackend.Controllers
             HashSet<int> result = juncts[0];
             for (int i = 1; i < juncts.Count; i++)
             {
-                if (list.conjunction) {
+                if (list.conjunction)
+                {
                     result.UnionWith(juncts[i]);
                 }
                 else
@@ -211,7 +216,8 @@ namespace KvarteretBackend.Controllers
             HashSet<int> result = juncts[0];
             for (int i = 1; i < juncts.Count; i++)
             {
-                if (list.conjunction) {
+                if (list.conjunction)
+                {
                     result.IntersectWith(juncts[i]);
                 }
                 else
@@ -241,7 +247,8 @@ namespace KvarteretBackend.Controllers
             HashSet<int> result = juncts[0];
             for (int i = 1; i < juncts.Count; i++)
             {
-                if (list.conjunction) {
+                if (list.conjunction)
+                {
                     result.UnionWith(juncts[i]);
                 }
                 else

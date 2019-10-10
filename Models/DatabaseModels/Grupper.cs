@@ -1,7 +1,6 @@
+using KvarteretBackend.Models.Generic;
 using System;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using KvarteretBackend.Models.Generic;
 
 namespace KvarteretBackend.Models.Database
 {

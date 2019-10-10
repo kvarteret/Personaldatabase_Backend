@@ -1,8 +1,7 @@
-using System;
-using System.Collections;
-using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Models.Generic;
 using KvarteretBackend.Utils;
+using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -48,7 +47,7 @@ namespace KvarteretBackend.Models.Database
         public string fodselsdato { get; set; }
 
         public string gateadresse { get; set; }
-        
+
         public string postnummerid { get; set; }
 
         public string telefon { get; set; }
@@ -70,7 +69,7 @@ namespace KvarteretBackend.Models.Database
         public string fodselsdato { get; set; }
 
         public string gateadresse { get; set; }
-        
+
         public string postnummerid { get; set; }
 
         public string telefon { get; set; }

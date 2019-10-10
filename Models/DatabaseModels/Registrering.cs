@@ -1,10 +1,4 @@
-﻿using KvarteretBackend.Models.Database;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace KvarteretBackend.Models.Database
+﻿namespace KvarteretBackend.Models.Database
 {
     /*
      * Model for registrering av nye frivillige
@@ -18,5 +12,5 @@ namespace KvarteretBackend.Models.Database
     {
         public string token { get; set; }
         public string epost { get; set; }
-     }
+    }
 }

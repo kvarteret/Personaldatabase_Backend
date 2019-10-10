@@ -10,7 +10,7 @@ namespace KvarteretBackend.Utils
         public static int GetCurrentSemester()
         {
             int result = DateTime.Now.Year * 10 + 1;
-            if (DateTime.Now.Month > 5) result ++;
+            if (DateTime.Now.Month > 5) result++;
             if (DateTime.Now.Month > 11) result = result + 9;
             return result;
         }

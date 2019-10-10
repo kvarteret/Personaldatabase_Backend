@@ -1,4 +1,3 @@
-using KvarteretBackend.Models;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;

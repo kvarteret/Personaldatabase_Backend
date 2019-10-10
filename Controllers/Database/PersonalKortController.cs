@@ -1,20 +1,15 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
-using KvarteretBackend.Filters;
-using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.GenericModels;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -23,7 +18,7 @@ namespace KvarteretBackend.Controllers.Database
     {
 
         public PersonalKortController(
-            KvarteretDbContext context, 
+            KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
@@ -78,6 +73,6 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(personalKortInfo);
         }
 
-       
+
     }
 }

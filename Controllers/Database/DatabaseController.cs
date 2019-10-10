@@ -1,4 +1,3 @@
-using KvarteretBackend.Controllers.Identity;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;

@@ -1,19 +1,17 @@
-﻿using System;
+﻿using KvarteretBackend.Authorization;
+using KvarteretBackend.Models;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Http.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
-using KvarteretBackend.Authorization;
-using KvarteretBackend.Models;
-using KvarteretBackend.Models.Identity;
-using Microsoft.AspNetCore.Http.Authentication;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 
 
 namespace KvarteretBackend.Services

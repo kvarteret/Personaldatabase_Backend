@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.IdentityModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models.Identity
 {
@@ -17,7 +17,8 @@ namespace KvarteretBackend.Models.Identity
 
         public DateTime Created { get; set; }
 
-        public ApplicationUser() {
+        public ApplicationUser()
+        {
             this.LastLogin = DateTime.Now;
             this.Created = DateTime.Now;
         }
@@ -39,7 +40,7 @@ namespace KvarteretBackend.Models.Identity
             this.Email = email;
             this.Status = RoleNameToAccountStatus(role);
         }
-        
+
         private AccountStatus RoleNameToAccountStatus(string role)
         {
             switch (role)
