@@ -24,7 +24,7 @@ namespace KvarteretBackend.Controllers.Database
 
         public VervController(
             KvarteretDbContext context, 
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         { 

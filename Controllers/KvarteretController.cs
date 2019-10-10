@@ -17,12 +17,12 @@ namespace KvarteretBackend.Controllers
         protected const string ErrorsInJSONInput = "400: Errors in JSON input.";
         protected const string UnknownError = "400: Unknown Error.";
 
-        protected readonly UserManager<User> _userManager;
+        protected readonly UserManager<ApplicationUser> _userManager;
         protected readonly IAuthorizationService _authService;
         protected readonly ILogger _logger;
 
         public KvarteretController(
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base()
         {
@@ -38,7 +38,7 @@ namespace KvarteretBackend.Controllers
             
             var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);
 
-            return isAuthorized;
+            return isAuthorized.Succeeded;
         }
         
         protected void AddErrors(IdentityResult result)

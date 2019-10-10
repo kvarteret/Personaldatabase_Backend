@@ -32,33 +32,19 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Microsoft.AspNetCore.Http.Features;
 using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace KvarteretBackend
 {
     public class Startup
     {
-        public Startup(IHostingEnvironment env)
+        public Startup(IConfiguration configuration)
         {
-            var builder = new ConfigurationBuilder()
-                .SetBasePath(env.ContentRootPath)
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true);
-
-            if (env.IsDevelopment())
-            {
-                builder.AddUserSecrets<Startup>();
-                builder.AddApplicationInsightsSettings(developerMode: true);
-            }
-            else
-            {
-                Console.WriteLine("Command to enter Development Environment: set ASPNETCORE_ENVIRONMENT=Development");
-            }
-
-            builder.AddEnvironmentVariables();
-            Configuration = builder.Build();
+            Configuration = configuration;
         }
 
-        public IConfigurationRoot Configuration { get; }
+
+        public IConfiguration Configuration { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
@@ -69,16 +55,14 @@ namespace KvarteretBackend
                 options.UseMySql(Configuration.GetConnectionString("KvarteretConnection"));
             });
 
-            services.AddDbContext<IdentityDbContext>(options =>
-            {
-                options.UseMySql(Configuration.GetConnectionString("IdentityConnection"));
-            });
+            services.AddIdentity<ApplicationUser, ApplicationRole>()
+                .AddEntityFrameworkStores<KvarteretDbContext>()
+                .AddDefaultTokenProviders();
 
-            services.AddIdentity<User, Role>()
-            .AddEntityFrameworkStores<IdentityDbContext, int>()
-            .AddDefaultTokenProviders();
-            services.Configure<IdentityOptions>(options =>
+            services.AddAuthentication(options =>
             {
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                /*
                 // Sign-in settings
                 options.SignIn.RequireConfirmedEmail = false; //true; This could be implemented by creating methods for reverifying upon email update
 
@@ -110,6 +94,7 @@ namespace KvarteretBackend
                 };
                 options.Cookies.ApplicationCookie.AutomaticAuthenticate = true;
                 options.Cookies.ApplicationCookie.AutomaticChallenge = true;
+                */
             });
 
             // Add cors for localhost-testing
@@ -161,7 +146,7 @@ namespace KvarteretBackend
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory, IdentityDbContext dbContext, UserManager<User> userManager, RoleManager<Role> roleManager)
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory, KvarteretDbContext dbContext, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
@@ -172,8 +157,9 @@ namespace KvarteretBackend
                 app.UseExceptionHandler();
             }
 
-            app.UseIdentity();
+            app.UseAuthentication();
 
+            /*
             app.UseJwtBearerAuthentication(new JwtBearerOptions()
             {
                 AutomaticAuthenticate = true,
@@ -188,6 +174,7 @@ namespace KvarteretBackend
                     ClockSkew = TimeSpan.Zero
                 }
             });
+            */
 
             app.UseCors("CorsPolicy");
 

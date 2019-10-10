@@ -17,7 +17,7 @@ namespace KvarteretBackend.Controllers.Identity
     public class DebugController : KvarteretController
     {
         public DebugController(
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory) { }
             

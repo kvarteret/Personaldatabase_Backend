@@ -19,12 +19,12 @@ namespace KvarteretBackend.Controllers.Identity
     public class AuthorityController : KvarteretController
     {
         private readonly KvarteretDbContext _kvarteretContext;
-        private readonly RoleManager<Role> _roleManager;
+        private readonly RoleManager<ApplicationRole> _roleManager;
 
         public AuthorityController(
             KvarteretDbContext kvarteretContext,
-            RoleManager<Role> roleManager,
-            UserManager<User> userManager,
+            RoleManager<ApplicationRole> roleManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
@@ -37,7 +37,7 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> AddRole([FromBody] AddRoleModel model)
         {
-            IdentityResult result = await _roleManager.CreateAsync(new Role { Name = model.Name});
+            IdentityResult result = await _roleManager.CreateAsync(new ApplicationRole { Name = model.Name});
 
             if (result.Succeeded)
             {

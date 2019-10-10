@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.IdentityModels;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace KvarteretBackend.Models.Identity
 {
-    public class User : IdentityUser<int>
+    public class ApplicationUser : IdentityUser<int>
     {
         [StringLength(256)]
         public string Name { get; set; }
@@ -17,7 +17,7 @@ namespace KvarteretBackend.Models.Identity
 
         public DateTime Created { get; set; }
 
-        public User() {
+        public ApplicationUser() {
             this.LastLogin = DateTime.Now;
             this.Created = DateTime.Now;
         }
@@ -66,7 +66,7 @@ namespace KvarteretBackend.Models.Identity
         [EmailAddress]
         public string Email { get; set; }
 
-        public User UpdateEntityFromModel(User entity)
+        public ApplicationUser UpdateEntityFromModel(ApplicationUser entity)
         {
             if (Name != null) entity.Name = Name;
             if (Email != null) entity.Email = Email;

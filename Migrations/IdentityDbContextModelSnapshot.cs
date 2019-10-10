@@ -7,7 +7,7 @@ using KvarteretBackend.Data;
 
 namespace KvarteretBackend.Migrations
 {
-    [DbContext(typeof(IdentityDbContext))]
+    [DbContext(typeof(KvarteretDbContext))]
     partial class IdentityDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

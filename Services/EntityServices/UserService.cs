@@ -20,12 +20,12 @@ namespace KvarteretBackend.Services
 {
     public class UserService : IUserService
     {
-        private UserManager<User> _userManager;
-        private SignInManager<User> _signInManager;
-        private IPasswordHasher<User> _passwordHasher;
+        private UserManager<ApplicationUser> _userManager;
+        private SignInManager<ApplicationUser> _signInManager;
+        private IPasswordHasher<ApplicationUser> _passwordHasher;
         private Tokens _tokens;
 
-        public UserService(UserManager<User> userManager, SignInManager<User> signInManager, IPasswordHasher<User> hasher, IOptions<Tokens> options)
+        public UserService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IPasswordHasher<ApplicationUser> hasher, IOptions<Tokens> options)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -33,12 +33,12 @@ namespace KvarteretBackend.Services
             _tokens = options.Value;
         }
 
-        public async Task<User> GetUserByUsername(string username)
+        public async Task<ApplicationUser> GetUserByUsername(string username)
         {
             return await _userManager.FindByNameAsync(username);
         }
 
-        public async Task<IdentityResult> CreateUser(User user, string password)
+        public async Task<IdentityResult> CreateUser(ApplicationUser user, string password)
         {
             return await _userManager.CreateAsync(user, password);
         }
@@ -53,29 +53,30 @@ namespace KvarteretBackend.Services
             await _signInManager.SignOutAsync();
         }
 
-        public PasswordVerificationResult VerifyHashedPassword(User user, string password)
+        public PasswordVerificationResult VerifyHashedPassword(ApplicationUser user, string password)
         {
             return _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
         }
 
-        public async Task<IList<Claim>> GetClaims(User user)
+        public async Task<IList<Claim>> GetClaims(ApplicationUser user)
         {
             return await _userManager.GetClaimsAsync(user);
         }
 
-        public async Task<string> GetRoleName(User user)
+        public async Task<string> GetRoleName(ApplicationUser user)
         {
             var roles = await _userManager.GetRolesAsync(user);
             var role = roles.FirstOrDefault();
             return role != null ? role : AuthConstants.Tilskuer;
         }
 
-        public AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)
+        public Microsoft.AspNetCore.Authentication.AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)
         {
-            return _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            var authenticationProperties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            return authenticationProperties;
         }
 
-        public async Task<JwtSecurityToken> CreateAccessToken(User user)
+        public async Task<JwtSecurityToken> CreateAccessToken(ApplicationUser user)
         {
             var userClaims = await GetClaims(user);
 
@@ -102,7 +103,7 @@ namespace KvarteretBackend.Services
             return accessToken;
         }
 
-        public async Task<JwtSecurityToken> CreateRefreshToken(User user)
+        public async Task<JwtSecurityToken> CreateRefreshToken(ApplicationUser user)
         {
             var userClaims = await GetClaims(user);
 
@@ -147,6 +148,11 @@ namespace KvarteretBackend.Services
                 Console.WriteLine(e.Message);
                 return false;
             }
+        }
+
+        AuthenticationProperties IUserService.ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)
+        {
+            throw new NotImplementedException();
         }
     }
 }

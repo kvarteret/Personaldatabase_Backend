@@ -28,7 +28,7 @@ namespace KvarteretBackend.Controllers.Database
         public PersonalController(
             IEmailSender emailSender,
             KvarteretDbContext context,
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {

@@ -1,13 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.IdentityModels;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace KvarteretBackend.Models.Identity
 {
-    public class Role : IdentityRole<int>
+    public class ApplicationRole : IdentityRole<int>
     {
-        public Role() { }
+        public ApplicationRole() { }
     }
     
     public class AddRoleModel

@@ -9,6 +9,7 @@ namespace KvarteretBackend.Models.Database
         public string verv { get; set; }
         public int id_gruppe { get; set; }
         public int pingvinpoeng { get; set; }
+        public virtual Grupper gruppe { get; set; }
 
         public Verv() : base() { }
     }

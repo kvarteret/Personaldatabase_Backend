@@ -13,6 +13,8 @@ namespace KvarteretBackend.Models.Database
         public int? id_verv { get; set; }
         public int semester { get; set; }
         public bool signert_kontrakt { get; set; }
+        public virtual Verv verv { get; set; }
+        public virtual Grupper gruppe { get; set; }
 
         public Historie() : base() { }
     }

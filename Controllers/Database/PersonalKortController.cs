@@ -18,19 +18,20 @@ using Newtonsoft.Json;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
+    [Route("api/[controller]")]
     public class PersonalKortController : DatabaseController
     {
 
         public PersonalKortController(
             KvarteretDbContext context, 
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
         }
 
-        [HttpGet]
+        // api/personalkort
+        [HttpGet("")]
         [Authorize]
         public async Task<IActionResult> Get()
         {
@@ -40,10 +41,13 @@ namespace KvarteretBackend.Controllers.Database
             //User user = await _userManager.GetUserAsync(HttpContext.User);
             var personal = await _context.personal
                 .Where(p => p.epost == email)
+                .Include(p => p.historie)
+                    .ThenInclude(h => h.gruppe)
                 .FirstOrDefaultAsync();
 
             if (personal == null) return BadRequest("There is no personalKort for you user.");
 
+            /*
             var historie = await _context.historie
                 .Where(h => h.id_personal == personal.id)
                 .OrderByDescending(h => h.semester)
@@ -51,12 +55,9 @@ namespace KvarteretBackend.Controllers.Database
 
             var verv = await _context.verv
                 .Where(v => v.id == historie.id_verv)
+                .Include(v => v.gruppe)
                 .FirstOrDefaultAsync();
-
-            var gruppenavn = await _context.grupper
-                .Where(g => g.id == verv.id_gruppe)
-                .Select(g => g.navn)
-                .FirstOrDefaultAsync();
+            */
 
             var semestere = await _context.historie
                 .Select(h => h.semester)
@@ -69,7 +70,7 @@ namespace KvarteretBackend.Controllers.Database
                 etternavn = personal.etternavn,
                 epost = personal.epost,
                 fodselsdato = personal.fodselsdato,
-                gruppenavn = gruppenavn,
+                gruppenavn = personal.historie.gruppe.navn,
                 semestere = semestere,
                 id = personal.id
             };
