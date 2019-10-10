@@ -40,8 +40,6 @@ namespace KvarteretBackend.Controllers.Database
                     .ThenInclude(h => h.gruppe)
                 .Include(p => p.historie)
                     .ThenInclude(h => h.verv)
-                .Include(p => p.historie)
-                    .ThenInclude(h => h.semester)
                 .FirstOrDefaultAsync();
 
             if (personal == null) return BadRequest("There is no personalKort for you user.");
