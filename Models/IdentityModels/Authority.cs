@@ -1,15 +1,15 @@
-using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.IdentityModels;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models.Identity
 {
-    public class Role : IdentityRole<int>
+    public class ApplicationRole : IdentityRole<int>
     {
-        public Role() { }
+        public ApplicationRole() { }
     }
-    
+
     public class AddRoleModel
     {
         [Required]
@@ -21,7 +21,7 @@ namespace KvarteretBackend.Models.Identity
     {
         [Required]
         public AccountStatus Status { get; set; }
-        
+
         [Required]
         public int UserId { get; set; }
 
@@ -33,6 +33,8 @@ namespace KvarteretBackend.Models.Identity
                     return AuthConstants.Admin;
                 case AccountStatus.GRUPPEADMIN:
                     return AuthConstants.Gruppeadmin;
+                case AccountStatus.FRIVILLIG:
+                    return AuthConstants.Frivillig;
                 default:
                     return null;
             }
@@ -55,6 +57,8 @@ namespace KvarteretBackend.Models.Identity
                     return AuthConstants.Admin;
                 case AccountStatus.GRUPPEADMIN:
                     return AuthConstants.Gruppeadmin;
+                case AccountStatus.FRIVILLIG:
+                    return AuthConstants.Frivillig;
                 default:
                     return null;
             }

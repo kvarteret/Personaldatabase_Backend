@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
@@ -11,9 +7,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -23,11 +20,11 @@ namespace KvarteretBackend.Controllers.Database
         private readonly DbSet<Verv> _dbSet;
 
         public VervController(
-            KvarteretDbContext context, 
-            UserManager<User> userManager,
+            KvarteretDbContext context,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
-        { 
+        {
             this._dbSet = _context.verv;
         }
 
@@ -106,8 +103,8 @@ namespace KvarteretBackend.Controllers.Database
 
         private int GetLastUsedSemester(int id)
         {
-           var semesters = _context.historie.Where(x => x.id_verv == id).ToList();
-           if (semesters.Any())
+            var semesters = _context.historie.Where(x => x.id_verv == id).ToList();
+            if (semesters.Any())
             {
                 return semesters.OrderByDescending(x => x.semester).Select(x => x.semester).First();
             }
@@ -125,7 +122,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
-            
+
             // Remove entity and check for failure
             _dbSet.Remove(entity);
             var result = _context.SaveChanges();

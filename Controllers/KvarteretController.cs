@@ -1,12 +1,10 @@
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers
 {
@@ -17,12 +15,12 @@ namespace KvarteretBackend.Controllers
         protected const string ErrorsInJSONInput = "400: Errors in JSON input.";
         protected const string UnknownError = "400: Unknown Error.";
 
-        protected readonly UserManager<User> _userManager;
+        protected readonly UserManager<ApplicationUser> _userManager;
         protected readonly IAuthorizationService _authService;
         protected readonly ILogger _logger;
 
         public KvarteretController(
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base()
         {
@@ -33,14 +31,15 @@ namespace KvarteretBackend.Controllers
 
         #region Helpers
 
-        public async Task<bool> GroupAdminIsAuthorized(int groupId) {
+        public async Task<bool> GroupAdminIsAuthorized(int groupId)
+        {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            
+
             var isAuthorized = await _authService.AuthorizeAsync(User, requirement: new GruppeadminRequirement(user.Id, groupId), resource: null);
 
-            return isAuthorized;
+            return isAuthorized.Succeeded;
         }
-        
+
         protected void AddErrors(IdentityResult result)
         {
             foreach (var error in result.Errors)
@@ -49,19 +48,13 @@ namespace KvarteretBackend.Controllers
             }
         }
 
-        protected IActionResult Conflict() {
-            return StatusCode(409);
-        }
-
-        protected IActionResult Conflict(object value) {
-            return StatusCode(409, value);
-        }
-
-        protected IActionResult Forbidden() {
+        protected IActionResult Forbidden()
+        {
             return StatusCode(403);
         }
 
-        protected IActionResult Forbidden(object value) {
+        protected IActionResult Forbidden(object value)
+        {
             return StatusCode(403, value);
         }
 

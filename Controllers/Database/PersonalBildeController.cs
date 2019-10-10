@@ -1,11 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
-using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Services;
@@ -14,13 +8,15 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Processing;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -34,7 +30,7 @@ namespace KvarteretBackend.Controllers.Database
         public PersonalBildeController(
             IEmailSender emailSender,
             KvarteretDbContext context,
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
@@ -180,7 +176,8 @@ namespace KvarteretBackend.Controllers.Database
                         using (MemoryStream m = new MemoryStream())
                         {
                             SixLabors.ImageSharp.Formats.IImageFormat imageFormat;
-                            if (bilde.filetype.Equals("jpg")) {
+                            if (bilde.filetype.Equals("jpg"))
+                            {
                                 imageFormat = JpegFormat.Instance;
                             }
                             else if (bilde.filetype.Equals("png"))
@@ -205,7 +202,7 @@ namespace KvarteretBackend.Controllers.Database
                 _logger.LogWarning(100, e.Message);
                 return NoContent();
             }
-            
+
             return NoContent();
         }
 

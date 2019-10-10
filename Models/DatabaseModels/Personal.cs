@@ -1,8 +1,10 @@
-using System;
-using System.Collections;
-using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Models.Generic;
 using KvarteretBackend.Utils;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -29,7 +31,7 @@ namespace KvarteretBackend.Models.Database
     }
     public class Personal : PersonalAbstract
     {
-        public virtual Verv verv { get; set; }
+        public virtual IEnumerable<Historie> historie { get; set; }
     }
 
     public class PersonalAddModel : AddModel<Personal>
@@ -48,7 +50,7 @@ namespace KvarteretBackend.Models.Database
         public string fodselsdato { get; set; }
 
         public string gateadresse { get; set; }
-        
+
         public string postnummerid { get; set; }
 
         public string telefon { get; set; }
@@ -70,7 +72,7 @@ namespace KvarteretBackend.Models.Database
         public string fodselsdato { get; set; }
 
         public string gateadresse { get; set; }
-        
+
         public string postnummerid { get; set; }
 
         public string telefon { get; set; }

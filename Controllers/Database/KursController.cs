@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
@@ -9,9 +7,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -21,8 +19,8 @@ namespace KvarteretBackend.Controllers.Database
         private readonly DbSet<Kurs> _dbSet;
 
         public KursController(
-            KvarteretDbContext context, 
-            UserManager<User> userManager,
+            KvarteretDbContext context,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
@@ -108,7 +106,7 @@ namespace KvarteretBackend.Controllers.Database
             _dbSet.Remove(entity);
             var result = _context.SaveChanges();
             if (result == 0) return BadRequest(UnknownError);
-            
+
             return Ok();
         }
 

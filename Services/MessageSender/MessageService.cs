@@ -1,11 +1,8 @@
-using System;
-using System.Net;
-using System.Threading.Tasks;
-using MailKit.Net.Smtp;
-using MimeKit;
-using Microsoft.Extensions.Configuration;
 using KvarteretBackend.Models;
+using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
+using MimeKit;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Services
 {
@@ -13,10 +10,10 @@ namespace KvarteretBackend.Services
     {
         private readonly Email _keys;
 
-        public MessageSender(IOptions<Email> options) 
+        public MessageSender(IOptions<Email> options)
         {
             this._keys = options.Value;
-        }   
+        }
 
         public Task SendEmailAsync(string email, string subject, string message)
         {
@@ -42,7 +39,8 @@ namespace KvarteretBackend.Services
                 client.AuthenticationMechanisms.Remove("XOAUTH2");
 
                 // Note: only needed if the SMTP server requires authentication
-                if (_keys.RequiresAuth) {
+                if (_keys.RequiresAuth)
+                {
                     client.Authenticate(_keys.EmailAddress, _keys.EmailPassword);
                 }
 

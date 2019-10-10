@@ -1,10 +1,11 @@
-using KvarteretBackend.Models;
 using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Data
 {
-    public class KvarteretDbContext : DbContext
+    public class KvarteretDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, int>
     {
         public DbSet<Grupper> grupper { get; set; }
         public DbSet<Grupper_Admin_Kobling> grupper_admin_kobling { get; set; }
@@ -26,6 +27,27 @@ namespace KvarteretBackend.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            // Configure Asp Net Identity Tables
+            builder.Entity<Historie>().ToTable("historie");
+            builder.Entity<ApplicationUser>().Property(p => p.Id).UseSqlServerIdentityColumn();
+            builder.Entity<ApplicationUser>().Property(u => u.UserName).HasMaxLength(256);
+            builder.Entity<ApplicationUser>().Property(u => u.Email).HasMaxLength(256);
+            builder.Entity<Personal>()
+                .HasMany<Historie>(h => h.historie)
+                .WithOne()
+                .HasForeignKey(h => h.id_personal);
+
+            builder.Entity<Historie>()
+                .HasOne<Grupper>(h => h.gruppe)
+                .WithMany()
+                .HasForeignKey(h => h.id_gruppe);
+
+            builder.Entity<Historie>()
+                .HasOne<Verv>(h => h.verv)
+                .WithMany()
+                .HasForeignKey(h => h.id_verv);
+
             builder.Entity<Grupper_Admin_Kobling>().HasKey(k => new
             {
                 k.id_user,

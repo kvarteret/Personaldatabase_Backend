@@ -1,6 +1,5 @@
-using System;
-using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Models.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -29,7 +28,7 @@ namespace KvarteretBackend.Models.Database
     {
         [Required]
         public string navn { get; set; }
-        
+
         [Required]
         public string telefon { get; set; }
 
