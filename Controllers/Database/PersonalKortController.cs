@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using KvarteretBackend.Authorization;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -27,46 +28,34 @@ namespace KvarteretBackend.Controllers.Database
 
         // api/personalkort
         [HttpGet("")]
-        [Authorize]
+        [Authorize(Policy = AuthConstants.Frivillig)]
         public async Task<IActionResult> Get()
         {
-            var claimsIdentity = this.User.Identity as ClaimsIdentity;
-            var userId = claimsIdentity.FindFirst(ClaimTypes.Name)?.Value;
-            var email = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
-            //User user = await _userManager.GetUserAsync(HttpContext.User);
+            var name = User.Identity.Name;
+            var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            var email = user.Email;
             var personal = await _context.personal
                 .Where(p => p.epost == email)
                 .Include(p => p.historie)
                     .ThenInclude(h => h.gruppe)
+                .Include(p => p.historie)
+                    .ThenInclude(h => h.verv)
+                .Include(p => p.historie)
+                    .ThenInclude(h => h.semester)
                 .FirstOrDefaultAsync();
 
             if (personal == null) return BadRequest("There is no personalKort for you user.");
 
-            /*
-            var historie = await _context.historie
-                .Where(h => h.id_personal == personal.id)
-                .OrderByDescending(h => h.semester)
-                .FirstOrDefaultAsync();
-
-            var verv = await _context.verv
-                .Where(v => v.id == historie.id_verv)
-                .Include(v => v.gruppe)
-                .FirstOrDefaultAsync();
-            */
-
-            var semestere = await _context.historie
-                .Select(h => h.semester)
-                .Distinct()
-                .ToListAsync();
-
+            var lastHistorie = personal.historie.OrderByDescending(h => h.semester).FirstOrDefault();
             var personalKortInfo = new PersonalKortInfo()
             {
                 fornavn = personal.fornavn,
                 etternavn = personal.etternavn,
                 epost = personal.epost,
                 fodselsdato = personal.fodselsdato,
-                gruppenavn = personal.historie.OrderByDescending(h => h.semester).FirstOrDefault()?.gruppe.navn,
-                semestere = semestere,
+                gruppenavn = lastHistorie?.gruppe.navn,
+                semester = lastHistorie?.semester ?? 0,
+                pingvinpoeng = personal.historie.Select(h => h.verv.pingvinpoeng).Sum(),
                 id = personal.id
             };
 

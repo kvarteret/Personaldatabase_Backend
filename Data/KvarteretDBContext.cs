@@ -43,6 +43,11 @@ namespace KvarteretBackend.Data
                 .WithMany()
                 .HasForeignKey(h => h.id_gruppe);
 
+            builder.Entity<Historie>()
+                .HasOne<Verv>(h => h.verv)
+                .WithMany()
+                .HasForeignKey(h => h.id_verv);
+
             builder.Entity<Grupper_Admin_Kobling>().HasKey(k => new
             {
                 k.id_user,

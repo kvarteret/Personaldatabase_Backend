@@ -9,7 +9,7 @@ namespace KvarteretBackend.Models.GenericModels
         public string fornavn { get; set; }
         public string etternavn { get; set; }
         public string epost { get; set; }
-        public List<int> semestere { get; set; }
+        public int semester { get; set; }
         public string gruppenavn { get; set; }
         public int pingvinpoeng { get; set; }
         public DateTime? fodselsdato { get; set; }

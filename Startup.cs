@@ -18,6 +18,8 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 namespace KvarteretBackend
 {
@@ -46,40 +48,23 @@ namespace KvarteretBackend
 
             services.AddAuthentication(options =>
             {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
                 /*
-                // Sign-in settings
-                options.SignIn.RequireConfirmedEmail = false; //true; This could be implemented by creating methods for reverifying upon email update
-
-                // Password settings
-                options.Password.RequireDigit = true;
-                options.Password.RequiredLength = 8;
-                options.Password.RequireNonAlphanumeric = false;
-                options.Password.RequireUppercase = true;
-                options.Password.RequireLowercase = false;
-
-                // Lockout settings
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(30);
-                options.Lockout.MaxFailedAccessAttempts = 10;
-
-                // Application cookie settings
-                options.Cookies.ApplicationCookie.Events = new CookieAuthenticationEvents
-                {
-                    OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync,
-                    OnRedirectToLogin = context =>
-                    {
-                        context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                        return Task.CompletedTask;
-                    },
-                    OnRedirectToAccessDenied = context =>
-                    {
-                        context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
-                        return Task.CompletedTask;
-                    },
-                };
-                options.Cookies.ApplicationCookie.AutomaticAuthenticate = true;
-                options.Cookies.ApplicationCookie.AutomaticChallenge = true;
+                
                 */
+            }).AddJwtBearer(options => {
+                options.SaveToken = true;
+                options.RequireHttpsMetadata = false;
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Tokens:Key"])),
+                    NameClaimType = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
+                    ValidIssuer = Configuration["Tokens:Issuer"],
+                    ValidAudience = Configuration["Tokens:Audience"],
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
             });
 
             // Add cors for localhost-testing
@@ -119,6 +104,7 @@ namespace KvarteretBackend
             {
                 options.AddPolicy(AuthConstants.Admin, policy => policy.RequireRole(AuthConstants.Admin));
                 options.AddPolicy(AuthConstants.Gruppeadmin, policy => policy.RequireRole(AuthConstants.Gruppeadmin, AuthConstants.Admin));
+                options.AddPolicy(AuthConstants.Frivillig, policy => policy.RequireRole(AuthConstants.Frivillig, AuthConstants.Gruppeadmin, AuthConstants.Admin));
             });
 
             services.AddScoped<IAuthorizationHandler, HasGroupAuthorityHandler>();
@@ -145,7 +131,6 @@ namespace KvarteretBackend
                 app.UseExceptionHandler();
             }
 
-            app.UseAuthentication();
 
             /*
             app.UseJwtBearerAuthentication(new JwtBearerOptions()
@@ -165,7 +150,7 @@ namespace KvarteretBackend
             */
 
             app.UseCors("CorsPolicy");
-
+            app.UseAuthentication();
             app.UseMvc();
 
             // Populate database with required data

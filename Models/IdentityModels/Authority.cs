@@ -33,6 +33,8 @@ namespace KvarteretBackend.Models.Identity
                     return AuthConstants.Admin;
                 case AccountStatus.GRUPPEADMIN:
                     return AuthConstants.Gruppeadmin;
+                case AccountStatus.FRIVILLIG:
+                    return AuthConstants.Frivillig;
                 default:
                     return null;
             }
@@ -55,6 +57,8 @@ namespace KvarteretBackend.Models.Identity
                     return AuthConstants.Admin;
                 case AccountStatus.GRUPPEADMIN:
                     return AuthConstants.Gruppeadmin;
+                case AccountStatus.FRIVILLIG:
+                    return AuthConstants.Frivillig;
                 default:
                     return null;
             }
