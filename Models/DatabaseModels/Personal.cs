@@ -85,7 +85,13 @@ namespace KvarteretBackend.Models.Database
             entity.kjonn = kjonn;
             entity.fodselsdato = DateTime.Parse(fodselsdato);
             entity.gateadresse = gateadresse;
-            entity.postnummerid = Int32.Parse(postnummerid);
+            int num;
+            bool isNum = int.TryParse(postnummerid,out num);
+            if (isNum)
+                entity.postnummerid = num;
+            else
+                entity.postnummerid = 0000;
+
             entity.telefon = telefon;
             return entity;
         }
