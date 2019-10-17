@@ -3,6 +3,7 @@ using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Models.IdentityModels;
 using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -103,6 +104,15 @@ namespace KvarteretBackend.Controllers.Identity
         [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] RegisterModel model)
         {
+            if (model.Username == null || model.Username == "")
+            {
+                model.Username = model.Email;
+            }
+            if (model.Name == null || model.Name == "")
+            {
+                model.Name = model.Email;
+            }
+
             var user = new ApplicationUser { UserName = model.Username, Name = model.Name, Email = model.Email };
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
@@ -119,7 +129,8 @@ namespace KvarteretBackend.Controllers.Identity
 
                 _logger.LogInformation(3, "User created a new account with password.");
                 var createdUser = await _userService.GetUserByUsername(user.UserName);
-
+                await _userManager.AddToRoleAsync(createdUser, AuthConstants.Frivillig);
+                createdUser = await _userService.GetUserByUsername(user.UserName);
                 return Ok();
             }
             else

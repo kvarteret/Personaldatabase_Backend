@@ -42,7 +42,17 @@ namespace KvarteretBackend
                 options.UseMySql(Configuration.GetConnectionString("KvarteretConnection"));
             });
 
-            services.AddIdentity<ApplicationUser, ApplicationRole>()
+            services.AddIdentity<ApplicationUser, ApplicationRole>(config => {
+                    config.SignIn.RequireConfirmedEmail = false;
+                    config.User.RequireUniqueEmail = true;
+                    // Password requirements
+                    config.Password.RequireDigit = true;
+                    config.Password.RequiredLength = 6;
+                    config.Password.RequiredUniqueChars = 1;
+                    config.Password.RequireLowercase = false;
+                    config.Password.RequireNonAlphanumeric = false;
+                    config.Password.RequireUppercase = false;
+                })
                 .AddEntityFrameworkStores<KvarteretDbContext>()
                 .AddDefaultTokenProviders();
 
