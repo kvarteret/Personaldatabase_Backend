@@ -13,7 +13,7 @@ using System.Linq;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
+    [Route("api/[controller]/")]
     public class KursController : DatabaseController
     {
         private readonly DbSet<Kurs> _dbSet;
@@ -27,7 +27,7 @@ namespace KvarteretBackend.Controllers.Database
             this._dbSet = _context.kurs;
         }
 
-        [HttpPost]
+        [HttpPost("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Add([FromBody] KursAddModel model)
@@ -47,7 +47,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(entity.id);
         }
 
-        [HttpPost]
+        [HttpPatch("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Update([FromBody] KursUpdateModel model)
@@ -86,14 +86,14 @@ namespace KvarteretBackend.Controllers.Database
             return _dbSet.Find(id);
         }
 
-        [HttpGet]
+        [HttpGet("")]
         [Authorize]
         public List<Kurs> GetAll()
         {
             return _dbSet.ToList();
         }
 
-        [HttpGet("{id:int}")]
+        [HttpDelete("{id:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
         public IActionResult Remove(int id)
         {
@@ -110,7 +110,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpGet("{id:int}")]
+        [HttpGet("getassociatedgrupper/{id:int}")]
         [Authorize]
         public List<Grupper> GetAssociatedGrupper(int id)
         {

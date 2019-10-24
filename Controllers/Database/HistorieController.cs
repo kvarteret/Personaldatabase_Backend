@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
+    [Route("api/[controller]")]
     public class HistorieController : DatabaseController
     {
         private readonly DbSet<Historie> _dbSet;
@@ -30,7 +30,7 @@ namespace KvarteretBackend.Controllers.Database
             this._dbSet = _context.historie;
         }
 
-        [HttpPost]
+        [HttpPost("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Add([FromBody] HistorieAddModel model)
@@ -53,7 +53,7 @@ namespace KvarteretBackend.Controllers.Database
             return BadRequest();
         }
 
-        [HttpPost]
+        [HttpPost("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> AddAll([FromBody] List<HistorieAddModel> model)
@@ -80,7 +80,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(ids);
         }
 
-        [HttpPost]
+        [HttpPost("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Update([FromBody] HistorieUpdateModel model)
@@ -111,14 +111,15 @@ namespace KvarteretBackend.Controllers.Database
             return _dbSet.Find(id);
         }
 
-        [HttpGet("{personalId:int}")]
+        //Usikker på om denne i det hele tatt blir brukt.
+        [HttpGet("personal/{personalId:int}")]
         [Authorize]
         public List<Historie> GetAll(int personalId)
         {
             return _dbSet.Where(entity => (entity.id_personal == personalId)).OrderByDescending(x => x.semester).ToList();
         }
 
-        [HttpGet("{personalId:int}")]
+        [HttpGet("getallforpersonal/{personalId:int}")]
         [Authorize]
         public List<HistorieListItemForPersonal> GetAllForPersonal(int personalId)
         {
@@ -171,7 +172,8 @@ namespace KvarteretBackend.Controllers.Database
             return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), vervId, vervName, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
-        [HttpGet("{id:int}")]
+
+        [HttpDelete("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Remove(int id)
         {

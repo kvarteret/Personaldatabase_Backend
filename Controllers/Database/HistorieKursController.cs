@@ -13,7 +13,7 @@ using System.Linq;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
+    [Route("api/[controller]")]
     public class HistorieKursController : DatabaseController
     {
         private readonly DbSet<Historie_Kurs> _dbSet;
@@ -27,7 +27,7 @@ namespace KvarteretBackend.Controllers.Database
             this._dbSet = _context.historie_kurs;
         }
 
-        [HttpPost]
+        [HttpPost("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Add([FromBody] HistorieKursAddModel model)
@@ -52,7 +52,7 @@ namespace KvarteretBackend.Controllers.Database
             }
         }
 
-        [HttpPost]
+        [HttpPost("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult AddAll([FromBody] List<HistorieKursAddModel> model)
@@ -80,7 +80,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(ids);
         }
 
-        [HttpPost]
+        [HttpPatch("")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Update([FromBody] HistorieKursUpdateModel model)
@@ -132,7 +132,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpGet("{personalId}")]
+        [HttpGet("getallforpersonal/{personalId}")]
         [Authorize]
         public List<HistorieKursListItemForPersonal> GetAllForPersonal(int personalId)
         {
@@ -140,7 +140,7 @@ namespace KvarteretBackend.Controllers.Database
             return result.Select(x => GetListItemForPersonModel(x)).ToList();
         }
 
-        [HttpGet("{kursId}")]
+        [HttpGet("getallforkurs/{kursId}")]
         [Authorize]
         public List<HistorieKursListItemForKurs> GetAllForKurs(int kursId)
         {
