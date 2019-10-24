@@ -1,3 +1,4 @@
+using System;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.GenericModels;
 using KvarteretBackend.Models.Identity;
@@ -59,7 +60,36 @@ namespace KvarteretBackend.Controllers.Database
 
             return Ok(personalKortInfo);
         }
-
-
+        
+        [HttpGet("motd")]
+        [Authorize(Policy = AuthConstants.Frivillig)]
+        public string GetMotd()
+        {
+            string[] art =
+            {
+                "bug", 
+                "adelie", 
+                "bøyle", 
+                "dverg",
+                "galápagos",
+                "gulltop",
+                "guløye",
+                "horn",
+                "humboldt",
+                "hvitkinn",
+                "kap",
+                "keiser",
+                "klippehopper",
+                "konge",
+                "langdusk",
+                "magellan",
+                "ring",
+                "skog",
+                "snares"
+            };
+            int seed = DateTime.Today.GetHashCode();
+            int i = new Random(seed).Next(art.Length);
+            return art[i] + "pingvin";
+        }
     }
 }
