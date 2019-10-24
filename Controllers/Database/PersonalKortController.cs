@@ -67,7 +67,8 @@ namespace KvarteretBackend.Controllers.Database
         {
             string[] art =
             {
-                "bug", 
+                "bug",
+                "mordi",
                 "adelie", 
                 "bøyle", 
                 "dverg",
