@@ -247,7 +247,8 @@ namespace KvarteretBackend.Controllers.Identity
             // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=532713
             // Send an email with this link
             var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-            var message = "Provide this code while creating your new password: " + code;
+            var message = "Press the link to reset password: https://personal.kvarteret.no/#/reset-passord?kode=" + code + 
+                " \n If the link doesn't work, copy the following code: " +  "\n\n " + code;
             await _emailSender.SendEmailAsync(user.Email, "Reset Password", message);
             return Ok();
         }
