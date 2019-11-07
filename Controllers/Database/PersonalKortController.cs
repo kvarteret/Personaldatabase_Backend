@@ -12,6 +12,7 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
+using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -55,42 +56,11 @@ namespace KvarteretBackend.Controllers.Database
                 gruppenavn = lastHistorie?.gruppe.navn,
                 semester = lastHistorie?.semester ?? 0,
                 pingvinpoeng = personal.historie.Select(h => h.verv.pingvinpoeng).Sum(),
-                id = personal.id
+                id = personal.id,
+                dagensOrd = DagensOrd.GetDagensOrd()
             };
 
             return Ok(personalKortInfo);
-        }
-        
-        [HttpGet("motd")]
-        [Authorize(Policy = AuthConstants.Frivillig)]
-        public string GetMotd()
-        {
-            string[] art =
-            {
-                "bug",
-                "mordi",
-                "adelie", 
-                "bøyle", 
-                "dverg",
-                "galápagos",
-                "gulltop",
-                "guløye",
-                "horn",
-                "humboldt",
-                "hvitkinn",
-                "kap",
-                "keiser",
-                "klippehopper",
-                "konge",
-                "langdusk",
-                "magellan",
-                "ring",
-                "skog",
-                "snares"
-            };
-            int seed = DateTime.Today.GetHashCode();
-            int i = new Random(seed).Next(art.Length);
-            return art[i] + "pingvin";
         }
     }
 }
