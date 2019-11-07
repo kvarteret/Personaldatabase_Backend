@@ -13,5 +13,6 @@ namespace KvarteretBackend.Models.GenericModels
         public string gruppenavn { get; set; }
         public int pingvinpoeng { get; set; }
         public DateTime? fodselsdato { get; set; }
+        public string dagensOrd { get; set; }
     }
 }
