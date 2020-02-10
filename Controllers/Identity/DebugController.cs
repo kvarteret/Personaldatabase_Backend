@@ -21,7 +21,7 @@ namespace KvarteretBackend.Controllers.Identity
         [HttpGet]
         public string Ping()
         {
-            return DateTime.Now.ToString();
+            return "The time is:" + DateTime.Now.ToString();
         }
 
         [HttpGet]
