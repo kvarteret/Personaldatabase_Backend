@@ -179,7 +179,7 @@ namespace KvarteretBackend
             app.UseMvc();
 
             // Populate database with required data
-            DbInitializer.Initialize(dbContext, userManager, roleManager);
+            DbInitializer.Initialize(dbContext, userManager, roleManager).Wait();
         }
     }
 }
