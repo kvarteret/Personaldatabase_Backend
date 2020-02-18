@@ -20,6 +20,7 @@ using Newtonsoft.Json.Serialization;
 using System;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using System.Collections.Generic;
 
 namespace KvarteretBackend
 {
@@ -56,6 +57,18 @@ namespace KvarteretBackend
                 .AddEntityFrameworkStores<KvarteretDbContext>()
                 .AddDefaultTokenProviders();
 
+            var issuers = new List<string>()
+            {
+                Configuration["Tokens:Issuer"],
+                "http://localhost:53149"
+            };
+
+            var audiences = new List<string>()
+            {
+                Configuration["Tokens:Audience"],
+                "http://localhost:4200",
+            };
+
             services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -70,8 +83,10 @@ namespace KvarteretBackend
                 {
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Tokens:Key"])),
                     NameClaimType = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
-                    ValidIssuer = Configuration["Tokens:Issuer"],
-                    ValidAudience = Configuration["Tokens:Audience"],
+                    ValidateIssuer = true,
+                    ValidIssuers = issuers,
+                    ValidateAudience = true,
+                    ValidAudiences = audiences,
                     ValidateLifetime = true,
                     ClockSkew = TimeSpan.Zero
                 };

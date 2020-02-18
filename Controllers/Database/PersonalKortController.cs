@@ -16,7 +16,7 @@ using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]")]
+    [Route("api/[controller]/[action]")]
     public class PersonalKortController : DatabaseController
     {
 
