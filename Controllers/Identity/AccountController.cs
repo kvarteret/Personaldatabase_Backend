@@ -96,7 +96,7 @@ namespace KvarteretBackend.Controllers.Identity
                 }
             }
 
-            return BadRequest("Failed to create token.");
+            return BadRequest("Username or password is wrong.");
         }
 
         [HttpPost]
