@@ -1,13 +1,11 @@
-﻿using System;
+﻿using KvarteretBackend.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
-using KvarteretBackend.Data;
+using System;
 
 namespace KvarteretBackend.Migrations
 {
-    [DbContext(typeof(IdentityDbContext))]
+    [DbContext(typeof(KvarteretDbContext))]
     partial class IdentityDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

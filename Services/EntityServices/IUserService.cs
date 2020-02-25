@@ -1,28 +1,25 @@
-﻿using Microsoft.AspNetCore.Http.Authentication;
+﻿using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Http.Authentication;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using System;
 using System.Collections.Generic;
-using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
-using KvarteretBackend.Models.Identity;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Services
 {
     public interface IUserService
     {
-        Task<User> GetUserByUsername(string username);
-        Task<IdentityResult> CreateUser(User user, string password);
+        Task<ApplicationUser> GetUserByUsername(string username);
+        Task<IdentityResult> CreateUser(ApplicationUser user, string password);
         Task<SignInResult> SignIn(string username, string password);
         Task SignOut();
-        PasswordVerificationResult VerifyHashedPassword(User user, string password);
-        Task<IList<Claim>> GetClaims(User user);
-        Task<string> GetRoleName(User user);
+        PasswordVerificationResult VerifyHashedPassword(ApplicationUser user, string password);
+        Task<IList<Claim>> GetClaims(ApplicationUser user);
+        Task<string> GetRoleName(ApplicationUser user);
         AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl);
-        Task<JwtSecurityToken> CreateAccessToken(User user);
-        Task<JwtSecurityToken> CreateRefreshToken(User user);
+        Task<JwtSecurityToken> CreateAccessToken(ApplicationUser user);
+        Task<JwtSecurityToken> CreateRefreshToken(ApplicationUser user);
         bool ValidateRefreshToken(string refreshToken);
     }
 }

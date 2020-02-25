@@ -1,20 +1,19 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Services;
+using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using KvarteretBackend.Utils;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -22,14 +21,17 @@ namespace KvarteretBackend.Controllers.Database
     public class PersonalController : DatabaseController
     {
         private readonly DbSet<Personal> _dbSet;
+        private readonly IEmailSender _emailSender;
 
         public PersonalController(
-            KvarteretDbContext context, 
-            UserManager<User> userManager,
+            IEmailSender emailSender,
+            KvarteretDbContext context,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
             this._dbSet = _context.personal;
+            this._emailSender = emailSender;
         }
 
         [HttpPost]
@@ -45,6 +47,107 @@ namespace KvarteretBackend.Controllers.Database
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok(entity.id);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddRegistrering([FromBody] string[] eposter)
+        {
+            // Verifisere epost?
+            var nyeRegistreringer = eposter.Select(e => new Registrering
+            {
+                epost = e,
+                token = Guid.NewGuid().ToString()
+            }).ToList();
+            _context.registrering.AddRange(nyeRegistreringer);
+            await _context.SaveChangesAsync();
+
+            foreach (Registrering r in nyeRegistreringer)
+                await SendRegistreringMailAsync(r);
+
+            return Ok("Brukere er lagt til");
+        }
+
+        private async Task SendRegistreringMailAsync(Registrering r)
+        {
+            string url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
+            string subject = "Link til Registrering av Frivillig";
+            string body = $"Hei her er din registreringslink: {url} \n Gleder oss til å være med deg!";
+            await _emailSender.SendEmailAsync(r.epost, subject, body);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> NyFrivillig([FromQuery(Name = "token")] string token, [FromBody] NyttPersonal personal)
+        {
+            // TODO: Add transaction for safety stuff
+            var validToken = (from r in _context.registrering
+                              where r.token == token
+                              where r.epost == personal.epost
+                              select r).ToList();
+            if (validToken.Count == 0)
+            {
+                return BadRequest("Token is not valid");
+            }
+            _context.nytt_personal.Add(personal);
+            int rows = await _context.SaveChangesAsync();
+
+            _context.registrering.Remove(validToken[0]);
+            return Ok(token);
+        }
+
+        [HttpGet]
+        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        public async Task<List<NyttPersonal>> GetAllNyFrivillig()
+        {
+            return await _context.nytt_personal.ToListAsync();
+        }
+
+        [HttpDelete("{id:int}")]
+        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        public async Task<IActionResult> SlettNyFrivillig(int id)
+        {
+            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+                                               where f.id == id
+                                               select f).FirstOrDefaultAsync();
+            if (nyttPersonal == null)
+                return BadRequest("Ny frivillig med id " + id + " ble ikke funnet.");
+
+            _context.nytt_personal.Remove(nyttPersonal);
+
+            int rows = await _context.SaveChangesAsync();
+            if (rows == 0)
+                return BadRequest();
+            return Ok();
+        }
+
+        [HttpPost("{id:int}")]
+        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        public async Task<IActionResult> GodkjennNyFrivillig(int id)
+        {
+            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+                                               where f.id == id
+                                               select f).FirstOrDefaultAsync();
+            if (nyttPersonal == null)
+                return BadRequest("Ny frivillig med id " + id + " ble ikke funnet.");
+
+            _context.personal.Add(new Personal()
+            {
+                epost = nyttPersonal.epost,
+                fornavn = nyttPersonal.fornavn,
+                etternavn = nyttPersonal.etternavn,
+                telefon = nyttPersonal.telefon,
+                kjonn = nyttPersonal.kjonn,
+                gateadresse = nyttPersonal.gateadresse,
+                postnummerid = nyttPersonal.postnummerid,
+                fodselsdato = nyttPersonal.fodselsdato
+            });
+
+            _context.nytt_personal.Remove(nyttPersonal);
+
+            int rows = await _context.SaveChangesAsync();
+            if (rows == 0)
+                return BadRequest();
+            return Ok();
+
         }
 
         [HttpPost]

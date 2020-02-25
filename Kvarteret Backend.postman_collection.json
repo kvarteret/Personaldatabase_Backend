@@ -1,0 +1,181 @@
+{
+	"info": {
+		"_postman_id": "44288401-55aa-4e02-a5d7-8685f658b46e",
+		"name": "Kvarteret Backend",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "personalkort/get",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtYXRoaWFzaDk4IiwianRpIjoiMjYzMTM2NmUtZGViNC00ZWI5LWFhNjQtMmYzNzUxNmJlNTMwIiwiZW1haWwiOiJtYXRoaWFzaDk4QGdtYWlsLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkFkbWluIiwiZXhwIjoxNTcwMTI5ODUxLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUwMDAiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjQyMDAifQ.LS8HpbNPtr4p0DlAnCozSh3Gp7hCZ_djMXrnTiK91CI",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:53149/api/personalkort/get",
+					"host": [
+						"localhost"
+					],
+					"port": "53149",
+					"path": [
+						"api",
+						"personalkort",
+						"get"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "personal/godkjennNyFrivillig/3",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "localhost:53149/api/personal/godkjennNyFrivillig/3",
+					"host": [
+						"localhost"
+					],
+					"port": "53149",
+					"path": [
+						"api",
+						"personal",
+						"godkjennNyFrivillig",
+						"3"
+					]
+				},
+				"description": "Godkjenn ny nyfrivllig"
+			},
+			"response": []
+		},
+		{
+			"name": "personal/getAllNyFrivillig",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:53149/api/personal/getAllNyFrivillig",
+					"host": [
+						"localhost"
+					],
+					"port": "53149",
+					"path": [
+						"api",
+						"personal",
+						"getAllNyFrivillig"
+					]
+				},
+				"description": "Get all ny frivillig"
+			},
+			"response": []
+		},
+		{
+			"name": "personal/nyFrivillig?token={NyFrivlligToken}",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\t\"fornavn\": \"Mathias\",\n\t\"etternavn\": \"Haugsbø\",\n\t\"epost\": \"mathiash98@gmail.com\",\n\t\"kjonn\": \"m\",\n\t\"gateadresse\": \"Vallaskaret 31\",\n\t\"telefon\": \"40091097\",\n\t\"postnummerid\": \"5227\",\n\t\"fodselsdato\": \"1998-10-05T00:00:00\"\n}"
+				},
+				"url": {
+					"raw": "localhost:53149/api/personal/nyFrivillig?token=47dae055-a207-4db2-8c57-d84f917f4fe4",
+					"host": [
+						"localhost"
+					],
+					"port": "53149",
+					"path": [
+						"api",
+						"personal",
+						"nyFrivillig"
+					],
+					"query": [
+						{
+							"key": "token",
+							"value": "47dae055-a207-4db2-8c57-d84f917f4fe4"
+						}
+					]
+				},
+				"description": "Add a new frivillig "
+			},
+			"response": []
+		},
+		{
+			"name": "Account/createtoken",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\t\"Username\": \"mathiash98\",\n\t\"Password\": \"TestingPassword1\"\n}"
+				},
+				"url": {
+					"raw": "localhost:53149/api/Account/createtoken",
+					"host": [
+						"localhost"
+					],
+					"port": "53149",
+					"path": [
+						"api",
+						"Account",
+						"createtoken"
+					]
+				},
+				"description": "Get token based on username and password"
+			},
+			"response": []
+		},
+		{
+			"name": "personal/addregistrering",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\"mathiash98@gmail.com\", \"jan015@uib.no\", \"asdmaskdmamdakmdlkskdmkamsd.com\"]"
+				},
+				"url": {
+					"raw": "localhost:53149/api/personal/addregistrering",
+					"host": [
+						"localhost"
+					],
+					"port": "53149",
+					"path": [
+						"api",
+						"personal",
+						"addregistrering"
+					]
+				},
+				"description": "Send nyfrivillig token to the emails in body"
+			},
+			"response": []
+		}
+	],
+	"protocolProfileBehavior": {}
+}

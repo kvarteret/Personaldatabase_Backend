@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel.DataAnnotations;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -10,7 +9,7 @@ namespace KvarteretBackend.Models.Database
         public string filetype { get; set; }
         public DateTime opprettet { get; set; }
 
-        public Personal_Bilde() 
+        public Personal_Bilde()
         {
             this.opprettet = DateTime.Now;
         }

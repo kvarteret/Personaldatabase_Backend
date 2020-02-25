@@ -1,8 +1,8 @@
-using System;
+using KvarteretBackend.Models.Generic;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using KvarteretBackend.Models.Generic;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -10,14 +10,18 @@ namespace KvarteretBackend.Models.Database
     {
         public int id_personal { get; set; }
         public int id_gruppe { get; set; }
+        [ForeignKey("id_gruppe")]
+        public virtual Grupper gruppe { get; set; }
         public int? id_verv { get; set; }
+        [ForeignKey("id_verv")]
+        public virtual Verv verv { get; set; }
         public int semester { get; set; }
         public bool signert_kontrakt { get; set; }
 
         public Historie() : base() { }
     }
 
-    public class HistorieAddModel: AddModel<Historie> 
+    public class HistorieAddModel : AddModel<Historie>
     {
         [Required]
         public int id_personal { get; set; }

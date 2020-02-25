@@ -1,45 +1,38 @@
-using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Models.IdentityModels;
 using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json;
-using KvarteretBackend.Models.Database;
+using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Identity
 {
     [Route("api/[controller]/[action]")]
     public class AccountController : KvarteretController
     {
-        private readonly DbSet<User> _dbSet;
+        private readonly DbSet<ApplicationUser> _dbSet;
         private readonly IUserService _userService;
-        private readonly SignInManager<User> _signInManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailSender _emailSender;
         private readonly Tokens _tokens;
 
         public AccountController(
-            IdentityDbContext context,
+            KvarteretDbContext context,
             IUserService userService,
             IOptions<Tokens> options,
-            UserManager<User> userManager,
-            SignInManager<User> signInManager,
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
             IAuthorizationService authService,
             IEmailSender emailSender,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
@@ -56,7 +49,7 @@ namespace KvarteretBackend.Controllers.Identity
         [AllowAnonymous]
         public async Task<IActionResult> CreateToken([FromBody] LoginModel model)
         {
-            User user;
+            ApplicationUser user;
             if (model.Username == null)
             {
                 if (model.Email == null)
@@ -111,7 +104,16 @@ namespace KvarteretBackend.Controllers.Identity
         [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] RegisterModel model)
         {
-            var user = new User { UserName = model.Username, Name = model.Name, Email = model.Email };
+            if (model.Username == null || model.Username == "")
+            {
+                model.Username = model.Email;
+            }
+            if (model.Name == null || model.Name == "")
+            {
+                model.Name = model.Email;
+            }
+
+            var user = new ApplicationUser { UserName = model.Username, Name = model.Name, Email = model.Email };
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
@@ -127,7 +129,8 @@ namespace KvarteretBackend.Controllers.Identity
 
                 _logger.LogInformation(3, "User created a new account with password.");
                 var createdUser = await _userService.GetUserByUsername(user.UserName);
-
+                await _userManager.AddToRoleAsync(createdUser, AuthConstants.Frivillig);
+                createdUser = await _userService.GetUserByUsername(user.UserName);
                 return Ok();
             }
             else
@@ -244,7 +247,8 @@ namespace KvarteretBackend.Controllers.Identity
             // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=532713
             // Send an email with this link
             var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-            var message = "Provide this code while creating your new password: " + code;
+            var message = "Press the link to reset password: https://personal.kvarteret.no/#/reset-passord?kode=" + code + 
+                " \n If the link doesn't work, copy the following code: " +  "\n\n " + code;
             await _emailSender.SendEmailAsync(user.Email, "Reset Password", message);
             return Ok();
         }

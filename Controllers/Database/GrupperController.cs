@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
@@ -9,12 +9,8 @@ using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using KvarteretBackend.Controllers.Identity;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -25,7 +21,7 @@ namespace KvarteretBackend.Controllers.Database
 
         public GrupperController(
             KvarteretDbContext context,
-            UserManager<User> userManager,
+            UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
@@ -40,7 +36,7 @@ namespace KvarteretBackend.Controllers.Database
             var entity = model.ToEntity();
 
             // Check if the name is unique
-            var exist = _dbSet.AsNoTracking().Where(e => (e.navn == entity.navn)).Any();
+            var exist = _dbSet.AsNoTracking().Any(e => (e.navn == entity.navn));
 
             if (exist) return Conflict("The name " + entity.navn + " is taken.");
 
@@ -72,7 +68,7 @@ namespace KvarteretBackend.Controllers.Database
             {
                 // Check if the name is unique
                 var exist = _dbSet.AsNoTracking().Where(e => (e.navn == model.navn)).Any();
-                
+
                 if (exist) return Conflict("The name " + entity.navn + " is taken.");
             }
 

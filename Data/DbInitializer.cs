@@ -1,18 +1,24 @@
-using System;
-using System.Linq;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Identity;
+using System;
+using System.Linq;
 
 namespace ContosoUniversity.Data
 {
     public static class DbInitializer
     {
-        public static async void Initialize(IdentityDbContext context, UserManager<User> userManager, RoleManager<Role> roleManager)
+        public static async void Initialize(KvarteretDbContext context, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
         {
             context.Database.EnsureCreated();
 
+            if (!context.Roles.ToList().Any(r => r.Name == AuthConstants.Frivillig))
+            {
+                var frilligRole = new ApplicationRole { Name = AuthConstants.Frivillig };
+                await roleManager.CreateAsync(frilligRole);
+                Console.WriteLine("Seeded role: " + frilligRole.Name);
+            }
             // Look for a user entity
             if (context.Users.Any())
             {
@@ -21,19 +27,20 @@ namespace ContosoUniversity.Data
             }
             Console.WriteLine("Starting seed.");
 
-            var roles = new Role[]
+            var roles = new ApplicationRole[]
             {
-            new Role{ Name = AuthConstants.Admin },
-            new Role{ Name = AuthConstants.Gruppeadmin },
+                new ApplicationRole{ Name = AuthConstants.Admin },
+                new ApplicationRole{ Name = AuthConstants.Gruppeadmin },
+                new ApplicationRole { Name = AuthConstants.Frivillig },
             };
-            foreach (Role r in roles)
+            foreach (ApplicationRole r in roles)
             {
                 await roleManager.CreateAsync(r);
                 Console.WriteLine("Seeded role: " + r.Name);
             }
 
             var password = "Password123";
-            var user = new User { UserName = "admin", Name = "Superadministrator", Email = "superadmin@kvarteret.no" };
+            var user = new ApplicationUser { UserName = "admin", Name = "Superadministrator", Email = "superadmin@kvarteret.no" };
 
             await userManager.CreateAsync(user, password);
             Console.WriteLine("Seeded user: " + user.UserName);

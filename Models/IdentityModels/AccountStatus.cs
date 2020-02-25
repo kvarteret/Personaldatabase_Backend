@@ -4,6 +4,7 @@ namespace KvarteretBackend.Models.IdentityModels
     {
         ADMIN,
         GRUPPEADMIN,
-        TILSKUER
+        TILSKUER,
+        FRIVILLIG
     }
 }

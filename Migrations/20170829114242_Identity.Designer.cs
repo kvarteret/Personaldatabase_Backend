@@ -7,7 +7,7 @@ using KvarteretBackend.Data;
 
 namespace KvarteretBackend.Migrations
 {
-    [DbContext(typeof(IdentityDbContext))]
+    [DbContext(typeof(KvarteretDbContext))]
     [Migration("20170829114242_Identity")]
     partial class Identity
     {

@@ -1,12 +1,15 @@
-using System;
-using System.Collections;
-using System.ComponentModel.DataAnnotations;
 using KvarteretBackend.Models.Generic;
 using KvarteretBackend.Utils;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KvarteretBackend.Models.Database
 {
-    public class Personal : KvarteretModel
+    // PersonalAbstract is used to avoid discriminator field
+    public abstract class PersonalAbstract : KvarteretModel
     {
         public string fornavn { get; set; }
         public string etternavn { get; set; }
@@ -19,12 +22,16 @@ namespace KvarteretBackend.Models.Database
         public int? postnummerid { get; set; }
         public string telefon { get; set; }
 
-        public Personal() : base() { }
+        public PersonalAbstract() : base() { }
 
         public string GetFullName()
         {
             return fornavn + " " + etternavn;
         }
+    }
+    public class Personal : PersonalAbstract
+    {
+        public virtual IEnumerable<Historie> historie { get; set; }
     }
 
     public class PersonalAddModel : AddModel<Personal>
@@ -43,7 +50,7 @@ namespace KvarteretBackend.Models.Database
         public string fodselsdato { get; set; }
 
         public string gateadresse { get; set; }
-        
+
         public string postnummerid { get; set; }
 
         public string telefon { get; set; }
@@ -65,7 +72,7 @@ namespace KvarteretBackend.Models.Database
         public string fodselsdato { get; set; }
 
         public string gateadresse { get; set; }
-        
+
         public string postnummerid { get; set; }
 
         public string telefon { get; set; }
@@ -78,7 +85,13 @@ namespace KvarteretBackend.Models.Database
             entity.kjonn = kjonn;
             entity.fodselsdato = DateTime.Parse(fodselsdato);
             entity.gateadresse = gateadresse;
-            entity.postnummerid = Int32.Parse(postnummerid);
+            int num;
+            bool isNum = int.TryParse(postnummerid,out num);
+            if (isNum)
+                entity.postnummerid = num;
+            else
+                entity.postnummerid = 0000;
+
             entity.telefon = telefon;
             return entity;
         }
