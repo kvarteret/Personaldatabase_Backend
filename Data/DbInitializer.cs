@@ -4,12 +4,13 @@ using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace ContosoUniversity.Data
 {
     public static class DbInitializer
     {
-        public static async void Initialize(KvarteretDbContext context, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
+        public static async Task Initialize(KvarteretDbContext context, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
         {
             context.Database.EnsureCreated();
 
