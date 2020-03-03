@@ -47,6 +47,7 @@ namespace KvarteretBackend.Controllers.Database
             if (personal == null) return BadRequest("There is no personalKort for you user.");
 
             var lastHistorie = personal.historie.OrderByDescending(h => h.semester).FirstOrDefault();
+            
             var personalKortInfo = new PersonalKortInfo()
             {
                 fornavn = personal.fornavn,

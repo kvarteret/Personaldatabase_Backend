@@ -1,3 +1,4 @@
+using Azure.Storage.Blobs.Models;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Database;
@@ -9,6 +10,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.WindowsAzure.Storage;
+using Microsoft.WindowsAzure.Storage.Auth;
+using Microsoft.WindowsAzure.Storage.Blob;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
@@ -17,6 +21,11 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Azure;
+using Azure.Identity;
+using Azure.Storage.Sas;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -76,7 +85,7 @@ namespace KvarteretBackend.Controllers.Database
                 filename = new String(stringChars);
             }
 
-            string filetype = await UploadImage(filename);
+            string filetype = await UploadToAzure(filename);
             if (filetype != null)
             {
                 if (!entityExists)
@@ -148,6 +157,7 @@ namespace KvarteretBackend.Controllers.Database
             {
                 // Find image in personal_bilde table
                 Personal_Bilde bilde = _dbSet.Find(personalId);
+                return Ok(GetImageFromAzureBlob(bilde.sha1 + "." + bilde.filetype));
                 if (bilde != null)
                 {
                     string imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
@@ -225,6 +235,77 @@ namespace KvarteretBackend.Controllers.Database
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
+        }
+
+        private string GetImageFromAzureBlob(string blobId)
+        {
+
+            StorageCredentials storageCredentials = new StorageCredentials("personaldatabasen", "WN19aRjvEjHYwwHbtm/MbU7JHpqU15O2CT/3S8pVZF9n2BkDcmcoL0zBQasIwDlyvU7M81DgHrbAn3yYiH02hQ==");
+
+            CloudStorageAccount storageAccount = new CloudStorageAccount(storageCredentials, true);
+
+            // Create the blob client.
+            CloudBlobClient blobClient = storageAccount.CreateCloudBlobClient();
+
+            // Get reference to the blob container by passing the name by reading the value from the configuration (appsettings.json)
+            CloudBlobContainer container = blobClient.GetContainerReference("images");
+
+            CloudBlockBlob blockBlob = container.GetBlockBlobReference(blobId);
+
+            SharedAccessBlobPolicy adHocSAS = new SharedAccessBlobPolicy()
+            {
+                // When the start time for the SAS is omitted, the start time is assumed to be the time when the storage service receives the request.
+                // Omitting the start time for a SAS that is effective immediately helps to avoid clock skew.
+                SharedAccessExpiryTime = DateTime.UtcNow.AddHours(24),
+                Permissions = SharedAccessBlobPermissions.Read
+            };
+
+            // Generate the shared access signature on the container, setting the constraints directly on the signature.
+            string sasBlobToken = blockBlob.GetSharedAccessSignature(adHocSAS);
+
+            return "{\"filetype\":\"azure\", \"url\":\"" + blockBlob.Uri + sasBlobToken + "\"}";
+        }
+
+        private async Task<string> UploadToAzure(string fileName)
+        {
+            StorageCredentials storageCredentials = new StorageCredentials("personaldatabasen", "WN19aRjvEjHYwwHbtm/MbU7JHpqU15O2CT/3S8pVZF9n2BkDcmcoL0zBQasIwDlyvU7M81DgHrbAn3yYiH02hQ==");
+
+            CloudStorageAccount storageAccount = new CloudStorageAccount(storageCredentials, true);
+
+            // Create the blob client.
+            CloudBlobClient blobClient = storageAccount.CreateCloudBlobClient();
+
+            // Get reference to the blob container by passing the name by reading the value from the configuration (appsettings.json)
+            CloudBlobContainer container = blobClient.GetContainerReference("images");
+
+
+            string ext = null;
+            if (ModelState.IsValid)
+            {
+                var files = HttpContext.Request.Form.Files;
+
+                var image = files[0];
+                if (image != null && image.Length > 0)
+                {
+                    ext = System.IO.Path.GetExtension(image.FileName);
+
+                    var imageStream = image.OpenReadStream();
+
+                    string tempImagePath = fileName + ext;
+                    // Get the reference to the block blob from the container
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(tempImagePath);
+
+                    // Upload the file
+                    await blockBlob.UploadFromStreamAsync(imageStream, imageStream.Length);
+
+                }
+            }
+            else
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors);
+            }
+
+            return ext;
         }
 
         private async Task<string> UploadImage(string filename)
