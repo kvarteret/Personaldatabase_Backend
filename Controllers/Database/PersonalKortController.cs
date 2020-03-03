@@ -16,7 +16,7 @@ using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
+    [Route("api/[controller]")]
     public class PersonalKortController : DatabaseController
     {
 
@@ -29,7 +29,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         // api/personalkort
-        [HttpGet("")]
+        [HttpGet]
         [Authorize(Policy = AuthConstants.Frivillig)]
         public async Task<IActionResult> Get()
         {
