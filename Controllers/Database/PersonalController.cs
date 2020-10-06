@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
+    [Route("api/[controller]")]
     public class PersonalController : DatabaseController
     {
         private readonly DbSet<Personal> _dbSet;
@@ -35,6 +35,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
+        [Route("Add")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Add([FromBody] PersonalAddModel model)
@@ -50,6 +51,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
+        [Route("AddRegistrering")]
         public async Task<IActionResult> AddRegistrering([FromBody] string[] eposter)
         {
             // Verifisere epost?
@@ -71,11 +73,12 @@ namespace KvarteretBackend.Controllers.Database
         {
             string url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
             string subject = "Link til Registrering av Frivillig";
-            string body = $"Hei her er din registreringslink: {url} \n Gleder oss til å være med deg!";
+            string body = $"Hei her er din registreringslink: {url} \n Gleder oss til ï¿½ vï¿½re med deg!";
             await _emailSender.SendEmailAsync(r.epost, subject, body);
         }
 
         [HttpPost]
+        [Route("NyFrivillig")]
         public async Task<IActionResult> NyFrivillig([FromQuery(Name = "token")] string token, [FromBody] NyttPersonal personal)
         {
             // TODO: Add transaction for safety stuff
@@ -95,6 +98,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet]
+        [Route("GetAllNyFrivillig")]
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<List<NyttPersonal>> GetAllNyFrivillig()
         {
@@ -102,6 +106,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpDelete("{id:int}")]
+        [Route("SlettNyFrivillig")]
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> SlettNyFrivillig(int id)
         {
@@ -120,6 +125,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost("{id:int}")]
+        [Route("GodkjennNyFrivillig")]
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GodkjennNyFrivillig(int id)
         {
@@ -152,6 +158,7 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpPost]
         [ValidateModel]
+        [Route("Update")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Update([FromBody] PersonalUpdateModel model)
         {
@@ -172,6 +179,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Route("Get")]
         [Authorize]
         public Personal Get(int id)
         {
@@ -179,6 +187,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet]
+        [Route("GetAll")]
         [Authorize]
         public List<PersonalListItemModel> GetAll()
         {
@@ -186,7 +195,20 @@ namespace KvarteretBackend.Controllers.Database
                 .OrderBy(x => x.opprettet).OrderByDescending(x => x.id).ToList();
         }
 
+
+        [HttpGet]
+        [Route("")]
+        [Authorize]
+        public async Task<IActionResult> GetFrivillige() {
+            return NotFound();
+
+        }
+        
+        
+
+
         [HttpGet("{id:int}")]
+        [Route("Remove")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Remove(int id)
         {
@@ -204,6 +226,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Route("GetPingvinSum")]
         [Authorize]
         public int GetPingvinSum(int id)
         {
@@ -220,6 +243,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Route("GetAllGrupper")]
         [Authorize]
         public List<HistorieListItemForPersonal> GetAllGrupper(int id)
         {
@@ -263,6 +287,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpPost]
+        [Route("AddKort")]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult AddKort([FromBody] PersonalKortAddModel model)
@@ -278,6 +303,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{id:int}")]
+        [Route("GetKort")]
         [Authorize]
         public Personal_Kort GetKort(int id)
         {
@@ -285,6 +311,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{personalId:int}")]
+        [Route("GetAllKort")]
         [Authorize]
         public List<Personal_Kort> GetAllKort(int personalId)
         {
@@ -292,6 +319,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{kortId:int}")]
+        [Route("RemoveKort")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult RemoveKort(int kortId)
         {
