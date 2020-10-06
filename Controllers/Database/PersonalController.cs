@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using LinqKit;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -199,11 +200,45 @@ namespace KvarteretBackend.Controllers.Database
         [HttpGet]
         [Route("")]
         [Authorize]
-        public async Task<IActionResult> GetFrivillige() {
-            return NotFound();
+        public async Task<IActionResult> GetFrivillige(
+            //[FromQuery(Name = "")] Guid? Id,
+            [FromQuery(Name = "fornavn")] string fornavn,
+            [FromQuery(Name = "etternavn")] string etternavn,
+            [FromQuery(Name = "epost")] string epost,
+            [FromQuery(Name = "kjonn")] string kjonn,
+            [FromQuery(Name = "fodselsdato")] DateTime? fodselsdato, //dunno
+            [FromQuery(Name = "gateadresse")] string gateadresse,
+            [FromQuery(Name = "postnummerid")] int postnummerid,
+            [FromQuery(Name = "telefon")] int telefon
+            ) 
+        {
+            // Starts a new predicate, which will be run in sql where
+            var predicate = PredicateBuilder.New<Personal>();
 
+            // If query params exists, add them to predicate
+            //if (Id != null && Id != Guid.Empty) { predicate.And(h => h.Id == Id); }
+            if (fornavn != null && fornavn != "") { predicate.And(h => h.fornavn.Contains(fornavn)); }
+            if (etternavn != null && etternavn != "") { predicate.And(h => h.etternavn.Contains(etternavn)); }
+            if (epost != null && epost != "") { predicate.And(h => h.epost.Contains(epost)); }
+            if (fodselsdato != null && fodselsdato != "") { predicate.And(h => h.fodselsdato.Contains(fodselsdato)); } //dateTime eller int?
+            if (gateadresse != null && gateadresse != "") { predicate.And(h => h.gateadresse.Contains(gateadresse)); }
+            if (postnummerid != null && postnummerid != 0)  { predicate.And(h => h.postnummerid.Contains(postnummerid)); } //hva bruker man for int? Compare to?
+            if (telefon != null && telefon != 0)  { predicate.And(h => h.telefon.Contains(telefon); } //CompareTo?
+            //VIKTIG 
+            predicate.And(h => true);
+
+
+            //Ikke kommet så langt, OrderBy, Limit og OrderDirection får rød strek under seg?????
+            var results = await _context.HardwareDevices
+            .Where(predicate)
+            .ProjectTo<Personal>()
+            .OrderBy(((OrderBy != null && OrderBy != "") ? OrderBy : "Id") + " " + ((OrderDirection != null && OrderDirection != "") ? OrderDirection.ToUpper() : "ASC"))
+            .Skip((Limit != null ? (int)Limit : 50) * (Page != null ? (int)Page : 0))
+            .Take(Limit != null ? (int)Limit : 50)
+            .ToListAsync();
+
+            return Ok(results);
         }
-        
         
 
 
