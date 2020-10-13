@@ -201,40 +201,41 @@ namespace KvarteretBackend.Controllers.Database
         [Route("")]
         [Authorize]
         public async Task<IActionResult> GetFrivillige(
-            //[FromQuery(Name = "")] Guid? Id,
+            [FromQuery(Name = "")] Guid? id_user,
             [FromQuery(Name = "fornavn")] string fornavn,
             [FromQuery(Name = "etternavn")] string etternavn,
             [FromQuery(Name = "epost")] string epost,
             [FromQuery(Name = "kjonn")] string kjonn,
-            [FromQuery(Name = "fodselsdato")] DateTime? fodselsdato, //dunno
+            [FromQuery(Name = "fodselsdato")] DateTime? fodselsdato,
             [FromQuery(Name = "gateadresse")] string gateadresse,
             [FromQuery(Name = "postnummerid")] int postnummerid,
-            [FromQuery(Name = "telefon")] int telefon
+            [FromQuery(Name = "telefon")] int telefon,
+            [FromQuery(Name = "Limit")] int? Limit,
+            [FromQuery(Name = "Page")] int? Page,
+            [FromQuery(Name = "OrderBy")] string OrderBy,
+            [FromQuery(Name = "OrderDirection")] string OrderDirection
             ) 
         {
             // Starts a new predicate, which will be run in sql where
             var predicate = PredicateBuilder.New<Personal>();
 
             // If query params exists, add them to predicate
-            //if (Id != null && Id != Guid.Empty) { predicate.And(h => h.Id == Id); }
             if (fornavn != null && fornavn != "") { predicate.And(h => h.fornavn.Contains(fornavn)); }
             if (etternavn != null && etternavn != "") { predicate.And(h => h.etternavn.Contains(etternavn)); }
             if (epost != null && epost != "") { predicate.And(h => h.epost.Contains(epost)); }
-            if (fodselsdato != null && fodselsdato != "") { predicate.And(h => h.fodselsdato.Contains(fodselsdato)); } //dateTime eller int?
+            if (fodselsdato != null) { predicate.And(h => h.fodselsdato.Equals(fodselsdato)); }
             if (gateadresse != null && gateadresse != "") { predicate.And(h => h.gateadresse.Contains(gateadresse)); }
-            if (postnummerid != null && postnummerid != 0)  { predicate.And(h => h.postnummerid.Contains(postnummerid)); } //hva bruker man for int? Compare to?
-            if (telefon != null && telefon != 0)  { predicate.And(h => h.telefon.Contains(telefon); } //CompareTo?
-            //VIKTIG 
+            if (postnummerid != 0)  { predicate.And(h => h.postnummerid.Equals(postnummerid)); } 
+            if (telefon != 0)  { predicate.And(h => h.telefon.Equals(telefon)); }
             predicate.And(h => true);
 
-
-            //Ikke kommet så langt, OrderBy, Limit og OrderDirection får rød strek under seg?????
-            var results = await _context.HardwareDevices
+            
+            var results = await _context.personal
             .Where(predicate)
-            .ProjectTo<Personal>()
-            .OrderBy(((OrderBy != null && OrderBy != "") ? OrderBy : "Id") + " " + ((OrderDirection != null && OrderDirection != "") ? OrderDirection.ToUpper() : "ASC"))
             .Skip((Limit != null ? (int)Limit : 50) * (Page != null ? (int)Page : 0))
             .Take(Limit != null ? (int)Limit : 50)
+            .OrderBy(p => p.fodselsdato)
+            // .OrderBy(((OrderBy != null && OrderBy != "") ? OrderBy : "fornavn") + " " + ((OrderDirection != null && OrderDirection != "") ? OrderDirection.ToUpper() : "ASC"))
             .ToListAsync();
 
             return Ok(results);
