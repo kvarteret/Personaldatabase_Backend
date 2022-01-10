@@ -143,22 +143,31 @@ namespace KvarteretBackend.Controllers.Database
                 0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
+        private class PersonalGruppeKort
+        {
+            public Personal personal { get; set; }
+            public Historie historie { get; set; }
+            public IEnumerable<Personal_Kort> kort { get; set; }
+        }
+
         [HttpGet("{gruppeId:int}")]
-        [Authorize]
         public List<HistorieListItemForGruppe> GetAllForGruppe(int gruppeId)
         {
             var resultList = _dbSet.Where(entity => entity.id_gruppe == gruppeId)
-            .OrderByDescending(x => x.semester)
-            .ThenByDescending(x => _context.verv.Where(y => y.id == x.id_verv).FirstOrDefault().pingvinpoeng)
-            .ThenByDescending(x => x.id_verv)
+                .Join(_context.personal, x=>x.id_personal, x=>x.id, (historie, personal) => new { historie, personal })
+                .GroupJoin(_context.personal_kort, x=>x.personal.id, x=>x.id_personal, (x, kort) => new PersonalGruppeKort() { personal= x.personal, historie=x.historie, kort=kort })
+            .OrderByDescending(x => x.historie.semester)
+            .ThenByDescending(x => _context.verv.Where(y => y.id == x.historie.id_verv).FirstOrDefault().pingvinpoeng)
+            .ThenByDescending(x => x.historie.id_verv)
             .ToList();
 
             return resultList.Select(x => GetForGruppeModel(x)).ToList();
         }
 
-        private HistorieListItemForGruppe GetForGruppeModel(Historie historie)
+        private HistorieListItemForGruppe GetForGruppeModel(PersonalGruppeKort x)
         {
-            Personal personal = _context.personal.Find(historie.id_personal);
+            Personal personal = x.personal;
+            Historie historie = x.historie;
             int? vervId = null;
             string vervName = null;
             if (historie.id_verv != null)
@@ -167,7 +176,7 @@ namespace KvarteretBackend.Controllers.Database
                 vervId = verv.id;
                 vervName = verv.verv;
             }
-            List<Personal_Kort> internkort = _context.personal_kort.Where(entity => entity.id_personal == personal.id).ToList();
+            List<Personal_Kort> internkort = x.kort.ToList();
             return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), vervId, vervName, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 
