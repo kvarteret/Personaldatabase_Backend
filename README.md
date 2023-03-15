@@ -1,10 +1,12 @@
 # Personaldatabase_Backend
 
+Backend for the frontend which is following repo: https://github.com/kvarteret/Personaldatabase_Frontend
+
 ## Requirements & Startup
 * .net Core 2.2 sdk
-* Visual Studio eller lignende e kjekt å ha
-* Åpn opp KvarteretBackend.sln og klikk IIS Express elns midt oppe på skjermen i Visual Studio
-* Backend vil nå bygge og kjøres
+* Visual Studio eller lignende e kjekt Ã¥ ha
+* Ã…pn opp KvarteretBackend.sln og klikk IIS Express elns midt oppe pÃ¥ skjermen i Visual Studio
+* Backend vil nÃ¥ bygge og kjÃ¸res
 * Start opp front-end og begynn eventyret
 
 ### Repository Structure
@@ -19,7 +21,3 @@ We will be using the git-flow idea to the structure of our repository. This mean
 - Other branches are branches that will be created for each developer
 
 To push something, you should create it first in your own branch, then make a pull request to merge it. If it is a hotfix, then just push it directly to develop. NEVER FORCE PUSH!
-
-
-
-
