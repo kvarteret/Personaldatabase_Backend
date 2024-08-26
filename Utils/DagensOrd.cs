@@ -45,8 +45,8 @@ namespace KvarteretBackend.Utils
                 "intern"
             };
             var date = DateTime.Today;
-            int seed = date.GetHashCode();
-            int i = Math.Abs(seed % art.Length);
+            var seed = date.GetHashCode();
+            var i = Math.Abs(seed % art.Length);
 
             return art[i] + "pingvin";
         }

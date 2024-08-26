@@ -58,8 +58,8 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> AddAll([FromBody] List<HistorieAddModel> model)
         {
-            List<int> ids = new List<int>();
-            foreach (HistorieAddModel item in model)
+            var ids = new List<int>();
+            foreach (var item in model)
             {
                 // Check if user (gruppeadmin) is authorised
                 if (!await GroupAdminIsAuthorized(item.id_gruppe)) continue;
@@ -127,11 +127,11 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
-            Grupper gruppe = _context.grupper.Find(historie.id_gruppe);
+            var gruppe = _context.grupper.Find(historie.id_gruppe);
             if (historie.id_verv != null)
             {
-                Verv verv = _context.verv.Find(historie.id_verv);
-                int pingvinpoeng = 0;
+                var verv = _context.verv.Find(historie.id_verv);
+                var pingvinpoeng = 0;
                 if (historie.signert_kontrakt)
                 {
                     pingvinpoeng = verv.pingvinpoeng;
@@ -166,17 +166,17 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieListItemForGruppe GetForGruppeModel(PersonalGruppeKort x)
         {
-            Personal personal = x.personal;
-            Historie historie = x.historie;
+            var personal = x.personal;
+            var historie = x.historie;
             int? vervId = null;
             string vervName = null;
             if (historie.id_verv != null)
             {
-                Verv verv = _context.verv.Find(historie.id_verv.Value);
+                var verv = _context.verv.Find(historie.id_verv.Value);
                 vervId = verv.id;
                 vervName = verv.verv;
             }
-            List<Personal_Kort> internkort = x.kort.ToList();
+            var internkort = x.kort.ToList();
             return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), vervId, vervName, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
         }
 

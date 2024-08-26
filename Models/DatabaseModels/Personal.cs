@@ -86,7 +86,7 @@ namespace KvarteretBackend.Models.Database
             entity.fodselsdato = DateTime.Parse(fodselsdato);
             entity.gateadresse = gateadresse;
             int num;
-            bool isNum = int.TryParse(postnummerid,out num);
+            var isNum = int.TryParse(postnummerid,out num);
             if (isNum)
                 entity.postnummerid = num;
             else

@@ -91,7 +91,7 @@ namespace KvarteretBackend.Controllers.Database
             var verv = _dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
             if (verv.Any())
             {
-                Dictionary<int, int> lastUsed = new Dictionary<int, int>();
+                var lastUsed = new Dictionary<int, int>();
                 foreach (var item in verv)
                 {
                     lastUsed.Add(item.id, GetLastUsedSemester(item.id));

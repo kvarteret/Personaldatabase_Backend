@@ -32,7 +32,7 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> AddRole([FromBody] AddRoleModel model)
         {
-            IdentityResult result = await _roleManager.CreateAsync(new ApplicationRole { Name = model.Name });
+            var result = await _roleManager.CreateAsync(new ApplicationRole { Name = model.Name });
 
             if (result.Succeeded)
             {
@@ -106,14 +106,14 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 return NotFound(EntityDoesNotExist);
             }
-            string role = model.AccountStatusToRoleName();
+            var role = model.AccountStatusToRoleName();
             var roles = await _userManager.GetRolesAsync(user);
             if (roles.Contains(role))
             {
                 return BadRequest("User already has this role.");
             }
 
-            bool success = true;
+            var success = true;
             if (role == AuthConstants.Admin || role == AuthConstants.Gruppeadmin)
             {
                 var added = await _userManager.AddToRoleAsync(user, role);

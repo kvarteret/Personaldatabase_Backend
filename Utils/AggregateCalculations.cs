@@ -9,15 +9,15 @@ namespace KvarteretBackend.Utils
     {
         public static Dictionary<int, int> GetPingvinSummer(HashSet<int> ids, KvarteretDbContext _context)
         {
-            Dictionary<int, int> result = new Dictionary<int, int>();
-            foreach (int id in ids)
+            var result = new Dictionary<int, int>();
+            foreach (var id in ids)
             {
                 result.Add(id, 0);
             }
-            List<Historie> allHistorie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
-            Dictionary<int, int> vervsummer = new Dictionary<int, int>();
-            List<Verv> alleVerv = _context.verv.ToList();
-            foreach (Verv verv in alleVerv)
+            var allHistorie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            var vervsummer = new Dictionary<int, int>();
+            var alleVerv = _context.verv.ToList();
+            foreach (var verv in alleVerv)
             {
                 vervsummer.Add(verv.id, verv.pingvinpoeng);
             }
@@ -33,12 +33,12 @@ namespace KvarteretBackend.Utils
 
         public static Dictionary<int, int> GetSisteSemester(HashSet<int> ids, KvarteretDbContext _context)
         {
-            Dictionary<int, int> result = new Dictionary<int, int>();
-            foreach (int id in ids)
+            var result = new Dictionary<int, int>();
+            foreach (var id in ids)
             {
                 result.Add(id, 0);
             }
-            List<Historie> allHistorie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            var allHistorie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
             foreach (var historie in allHistorie)
             {
                 if (historie.semester > result[historie.id_personal])

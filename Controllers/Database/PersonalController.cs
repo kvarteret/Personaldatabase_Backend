@@ -61,7 +61,7 @@ namespace KvarteretBackend.Controllers.Database
             _context.registrering.AddRange(nyeRegistreringer);
             await _context.SaveChangesAsync();
 
-            foreach (Registrering r in nyeRegistreringer)
+            foreach (var r in nyeRegistreringer)
                 await SendRegistreringMailAsync(r);
 
             return Ok("Brukere er lagt til");
@@ -69,9 +69,9 @@ namespace KvarteretBackend.Controllers.Database
 
         private async Task SendRegistreringMailAsync(Registrering r)
         {
-            string url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
-            string subject = "Link til Registrering av Frivillig";
-            string body = $"Hei her er din registreringslink: {url} \n Gleder oss til å være med deg!";
+            var url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
+            var subject = "Link til Registrering av Frivillig";
+            var body = $"Hei her er din registreringslink: {url} \n Gleder oss til ï¿½ vï¿½re med deg!";
             await _emailSender.SendEmailAsync(r.epost, subject, body);
         }
 
@@ -88,7 +88,7 @@ namespace KvarteretBackend.Controllers.Database
                 return BadRequest("Token is not valid");
             }
             _context.nytt_personal.Add(personal);
-            int rows = await _context.SaveChangesAsync();
+            var rows = await _context.SaveChangesAsync();
 
             _context.registrering.Remove(validToken[0]);
             return Ok(token);
@@ -105,7 +105,7 @@ namespace KvarteretBackend.Controllers.Database
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> SlettNyFrivillig(int id)
         {
-            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+            var nyttPersonal = await (from f in _context.nytt_personal
                                                where f.id == id
                                                select f).FirstOrDefaultAsync();
             if (nyttPersonal == null)
@@ -113,7 +113,7 @@ namespace KvarteretBackend.Controllers.Database
 
             _context.nytt_personal.Remove(nyttPersonal);
 
-            int rows = await _context.SaveChangesAsync();
+            var rows = await _context.SaveChangesAsync();
             if (rows == 0)
                 return BadRequest();
             return Ok();
@@ -123,7 +123,7 @@ namespace KvarteretBackend.Controllers.Database
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GodkjennNyFrivillig(int id)
         {
-            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+            var nyttPersonal = await (from f in _context.nytt_personal
                                                where f.id == id
                                                select f).FirstOrDefaultAsync();
             if (nyttPersonal == null)
@@ -143,7 +143,7 @@ namespace KvarteretBackend.Controllers.Database
 
             _context.nytt_personal.Remove(nyttPersonal);
 
-            int rows = await _context.SaveChangesAsync();
+            var rows = await _context.SaveChangesAsync();
             if (rows == 0)
                 return BadRequest();
             return Ok();
@@ -208,7 +208,7 @@ namespace KvarteretBackend.Controllers.Database
         public int GetPingvinSum(int id)
         {
             var historie = _context.historie.Where(entity => (entity.id_personal == id)).ToList();
-            int sum = 0;
+            var sum = 0;
             foreach (var record in historie)
             {
                 if (record.signert_kontrakt)
@@ -224,7 +224,7 @@ namespace KvarteretBackend.Controllers.Database
         public List<HistorieListItemForPersonal> GetAllGrupper(int id)
         {
             var historie = _context.historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
-            List<Historie> result = new List<Historie>();
+            var result = new List<Historie>();
             foreach (var record in historie)
             {
                 if (!HasGroupInList(record.id_gruppe, result))
@@ -237,10 +237,10 @@ namespace KvarteretBackend.Controllers.Database
 
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
-            Grupper gruppe = _context.grupper.Find(historie.id_gruppe);
+            var gruppe = _context.grupper.Find(historie.id_gruppe);
             if (historie.id_verv != null)
             {
-                Verv verv = _context.verv.Find(historie.id_verv);
+                var verv = _context.verv.Find(historie.id_verv);
                 return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
                 verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
             }
@@ -250,7 +250,7 @@ namespace KvarteretBackend.Controllers.Database
 
         private bool HasGroupInList(int groupId, List<Historie> historie)
         {
-            bool result = false;
+            var result = false;
             foreach (var record in historie)
             {
                 if (record.id_gruppe == groupId)

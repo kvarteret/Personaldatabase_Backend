@@ -34,7 +34,7 @@ namespace ContosoUniversity.Data
                 new ApplicationRole{ Name = AuthConstants.Gruppeadmin },
                 new ApplicationRole { Name = AuthConstants.Frivillig },
             };
-            foreach (ApplicationRole r in roles)
+            foreach (var r in roles)
             {
                 await roleManager.CreateAsync(r);
                 Console.WriteLine("Seeded role: " + r.Name);

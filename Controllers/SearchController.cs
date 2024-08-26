@@ -37,7 +37,7 @@ namespace KvarteretBackend.Controllers
         [Authorize]
         public List<PersonalListItemModel> GetSearchResults([FromBody] AdvancedSearch entity)
         {
-            HashSet<int> ids = new HashSet<int>(_context.personal
+            var ids = new HashSet<int>(_context.personal
             .Select(x => x.id));
             if (entity.fodselFor.HasValue)
             {
@@ -77,36 +77,36 @@ namespace KvarteretBackend.Controllers
                 ids = getEkskluderKursIds(entity.ekskluderKurs, ids);
             }
 
-            Dictionary<int, int> pingvinpoeng = AggregateCalculations.GetPingvinSummer(ids, _context);
-            Dictionary<int, int> sisteSemester = AggregateCalculations.GetSisteSemester(ids, _context);
+            var pingvinpoeng = AggregateCalculations.GetPingvinSummer(ids, _context);
+            var sisteSemester = AggregateCalculations.GetSisteSemester(ids, _context);
             if (entity.pingvinPoengUnder.HasValue || entity.pingvinPoengOver.HasValue)
             {
                 if (entity.pingvinPoengUnder.HasValue)
                 {
-                    List<int> idsToRemove = new List<int>();
-                    foreach (int id in ids)
+                    var idsToRemove = new List<int>();
+                    foreach (var id in ids)
                     {
                         if (pingvinpoeng[id] >= entity.pingvinPoengUnder)
                         {
                             idsToRemove.Add(id);
                         }
                     }
-                    foreach (int id in idsToRemove)
+                    foreach (var id in idsToRemove)
                     {
                         ids.Remove(id);
                     }
                 }
                 if (entity.pingvinPoengOver.HasValue)
                 {
-                    List<int> idsToRemove = new List<int>();
-                    foreach (int id in ids)
+                    var idsToRemove = new List<int>();
+                    foreach (var id in ids)
                     {
                         if (pingvinpoeng[id] <= entity.pingvinPoengOver)
                         {
                             idsToRemove.Add(id);
                         }
                     }
-                    foreach (int id in idsToRemove)
+                    foreach (var id in idsToRemove)
                     {
                         ids.Remove(id);
                     }
@@ -121,8 +121,8 @@ namespace KvarteretBackend.Controllers
 
         private HashSet<int> getInkluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)
         {
-            List<HashSet<int>> juncts = new List<HashSet<int>>();
-            List<Historie> historie = new List<Historie>();
+            var juncts = new List<HashSet<int>>();
+            var historie = new List<Historie>();
             if (onlyCurrent)
             {
                 historie = _context.historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
@@ -131,10 +131,10 @@ namespace KvarteretBackend.Controllers
             {
                 historie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
             }
-            foreach (int gruppe in list.ids)
+            foreach (var gruppe in list.ids)
             {
-                HashSet<int> filtered = new HashSet<int>();
-                foreach (Historie record in historie)
+                var filtered = new HashSet<int>();
+                foreach (var record in historie)
                 {
                     if (record.id_gruppe == gruppe)
                     {
@@ -143,8 +143,8 @@ namespace KvarteretBackend.Controllers
                 }
                 juncts.Add(filtered);
             }
-            HashSet<int> result = juncts[0];
-            for (int i = 1; i < juncts.Count; i++)
+            var result = juncts[0];
+            for (var i = 1; i < juncts.Count; i++)
             {
                 if (list.conjunction)
                 {
@@ -160,8 +160,8 @@ namespace KvarteretBackend.Controllers
 
         private HashSet<int> getEkskluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)
         {
-            List<HashSet<int>> juncts = new List<HashSet<int>>();
-            List<Historie> historie = new List<Historie>();
+            var juncts = new List<HashSet<int>>();
+            var historie = new List<Historie>();
             if (onlyCurrent)
             {
                 historie = _context.historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
@@ -170,10 +170,10 @@ namespace KvarteretBackend.Controllers
             {
                 historie = _context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
             }
-            foreach (int gruppe in list.ids)
+            foreach (var gruppe in list.ids)
             {
-                HashSet<int> remove = new HashSet<int>();
-                foreach (Historie record in historie)
+                var remove = new HashSet<int>();
+                foreach (var record in historie)
                 {
                     if (record.id_gruppe == gruppe)
                     {
@@ -182,8 +182,8 @@ namespace KvarteretBackend.Controllers
                 }
                 juncts.Add(remove);
             }
-            HashSet<int> result = juncts[0];
-            for (int i = 1; i < juncts.Count; i++)
+            var result = juncts[0];
+            for (var i = 1; i < juncts.Count; i++)
             {
                 if (list.conjunction)
                 {
@@ -199,12 +199,12 @@ namespace KvarteretBackend.Controllers
 
         private HashSet<int> getInkluderKursIds(FilterList list, HashSet<int> ids)
         {
-            List<HashSet<int>> juncts = new List<HashSet<int>>();
-            List<Historie_Kurs> historie = _context.historie_kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
-            foreach (int kurs in list.ids)
+            var juncts = new List<HashSet<int>>();
+            var historie = _context.historie_kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            foreach (var kurs in list.ids)
             {
-                HashSet<int> filtered = new HashSet<int>();
-                foreach (Historie_Kurs record in historie)
+                var filtered = new HashSet<int>();
+                foreach (var record in historie)
                 {
                     if (record.id_kurs == kurs)
                     {
@@ -213,8 +213,8 @@ namespace KvarteretBackend.Controllers
                 }
                 juncts.Add(filtered);
             }
-            HashSet<int> result = juncts[0];
-            for (int i = 1; i < juncts.Count; i++)
+            var result = juncts[0];
+            for (var i = 1; i < juncts.Count; i++)
             {
                 if (list.conjunction)
                 {
@@ -230,12 +230,12 @@ namespace KvarteretBackend.Controllers
 
         private HashSet<int> getEkskluderKursIds(FilterList list, HashSet<int> ids)
         {
-            List<HashSet<int>> juncts = new List<HashSet<int>>();
-            List<Historie_Kurs> historie = _context.historie_kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
-            foreach (int kurs in list.ids)
+            var juncts = new List<HashSet<int>>();
+            var historie = _context.historie_kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
+            foreach (var kurs in list.ids)
             {
-                HashSet<int> remove = new HashSet<int>();
-                foreach (Historie_Kurs record in historie)
+                var remove = new HashSet<int>();
+                foreach (var record in historie)
                 {
                     if (record.id_kurs == kurs)
                     {
@@ -244,8 +244,8 @@ namespace KvarteretBackend.Controllers
                 }
                 juncts.Add(remove);
             }
-            HashSet<int> result = juncts[0];
-            for (int i = 1; i < juncts.Count; i++)
+            var result = juncts[0];
+            for (var i = 1; i < juncts.Count; i++)
             {
                 if (list.conjunction)
                 {

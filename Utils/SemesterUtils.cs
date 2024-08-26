@@ -9,7 +9,7 @@ namespace KvarteretBackend.Utils
         // Fall goes from 1/6 to 30/11
         public static int GetCurrentSemester()
         {
-            int result = DateTime.Now.Year * 10 + 1;
+            var result = DateTime.Now.Year * 10 + 1;
             if (DateTime.Now.Month > 5) result++;
             if (DateTime.Now.Month > 11) result = result + 9;
             return result;
@@ -26,9 +26,9 @@ namespace KvarteretBackend.Utils
             {
                 return null;
             }
-            string year = (semester / 10).ToString();
-            int rest = semester % 10;
-            string season = "";
+            var year = (semester / 10).ToString();
+            var rest = semester % 10;
+            var season = "";
             switch (rest)
             {
                 case 1:

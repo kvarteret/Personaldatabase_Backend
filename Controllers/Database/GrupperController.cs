@@ -209,7 +209,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<Kurs> GetAssociatedKurs(int gruppeId)
         {
-            List<Grupper_Kurs_Kobling> koblinger = _context.grupper_kurs_kobling.Where(x => x.id_gruppe == gruppeId).ToList();
+            var koblinger = _context.grupper_kurs_kobling.Where(x => x.id_gruppe == gruppeId).ToList();
             return koblinger.Select(x => _context.kurs.Find(x.id_kurs)).ToList();
         }
 
