@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ContosoUniversity.Data;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
@@ -24,7 +23,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<KvarteretDbContext>(options =>
 {
-    options.UseMySql(builder.Configuration.GetConnectionString("KvarteretConnection"), new MySqlServerVersion("8.0"));
+    var connString = builder.Configuration.GetConnectionString("KvarteretConnection");
+    options.UseMySql(connString, new MySqlServerVersion("8.0"));
 });
 
 
@@ -78,7 +78,7 @@ builder.Services.AddDbContext<KvarteretDbContext>(options =>
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("CorsPolicy",
-                    builder => builder.AllowAnyOrigin()
+                    builder => builder.WithOrigins("http://localhost:4200")
                     .AllowAnyMethod()
                     .AllowAnyHeader()
                     .AllowCredentials());

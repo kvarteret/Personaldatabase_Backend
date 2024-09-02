@@ -1,24 +1,23 @@
-using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
-using KvarteretBackend.Models.Identity;
-using Microsoft.AspNetCore.Identity;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using KvarteretBackend.Authorization;
+using KvarteretBackend.Models.Identity;
+using Microsoft.AspNetCore.Identity;
 
-namespace ContosoUniversity.Data
+namespace KvarteretBackend.Data
 {
     public static class DbInitializer
     {
         public static async Task Initialize(KvarteretDbContext context, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
         {
-            context.Database.EnsureCreated();
+            await context.Database.EnsureCreatedAsync();
 
             if (!context.Roles.ToList().Any(r => r.Name == AuthConstants.Frivillig))
             {
-                var frilligRole = new ApplicationRole { Name = AuthConstants.Frivillig };
-                await roleManager.CreateAsync(frilligRole);
-                Console.WriteLine("Seeded role: " + frilligRole.Name);
+                var frivilligRole = new ApplicationRole { Name = AuthConstants.Frivillig };
+                await roleManager.CreateAsync(frivilligRole);
+                Console.WriteLine("Seeded role: " + frivilligRole.Name);
             }
             // Look for a user entity
             if (context.Users.Any())
