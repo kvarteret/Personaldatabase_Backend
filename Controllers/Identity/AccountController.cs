@@ -327,7 +327,7 @@ namespace KvarteretBackend.Controllers.Identity
             return outputList;
         }
 
-        [HttpGet("{id:int}")]
+        [HttpDelete("{id:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Remove(int id)
         {
