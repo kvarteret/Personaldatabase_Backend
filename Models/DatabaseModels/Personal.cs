@@ -3,8 +3,6 @@ using KvarteretBackend.Utils;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -24,10 +22,7 @@ namespace KvarteretBackend.Models.Database
 
         public PersonalAbstract() : base() { }
 
-        public string GetFullName()
-        {
-            return fornavn + " " + etternavn;
-        }
+        public string GetFullName() => fornavn + " " + etternavn;
     }
     public class Personal : PersonalAbstract
     {
@@ -85,14 +80,9 @@ namespace KvarteretBackend.Models.Database
             entity.kjonn = kjonn;
             entity.fodselsdato = DateTime.Parse(fodselsdato);
             entity.gateadresse = gateadresse;
-            int num;
-            var isNum = int.TryParse(postnummerid,out num);
-            if (isNum)
-                entity.postnummerid = num;
-            else
-                entity.postnummerid = 0000;
-
             entity.telefon = telefon;
+            entity.postnummerid = int.TryParse(postnummerid, out var num) ? num : 0000;
+            
             return entity;
         }
     }

@@ -1,9 +1,9 @@
+#nullable enable
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Models.IdentityModels;
 using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -25,23 +25,20 @@ namespace KvarteretBackend.Controllers.Identity
         private readonly IUserService _userService;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailSender _emailSender;
-        private readonly Tokens _tokens;
 
         public AccountController(
             KvarteretDbContext context,
             IUserService userService,
-            IOptions<Tokens> options,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IAuthorizationService authService,
             IEmailSender emailSender,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
-            this._dbSet = context.Users;
-            this._userService = userService;
-            this._signInManager = signInManager;
-            this._emailSender = emailSender;
-            this._tokens = options.Value;
+            _dbSet = context.Users;
+            _userService = userService;
+            _signInManager = signInManager;
+            _emailSender = emailSender;
         }
 
         [HttpPost]
@@ -63,37 +60,36 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 user = await _userService.GetUserByUsername(model.Username);
             }
-            if (user != null)
+
+            if (user == null) return BadRequest("Username does not exist.");
+            
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var accessToken = await _userService.CreateAccessToken(user);
+
+            if (model.RefreshToken == null)
             {
-                var tokenHandler = new JwtSecurityTokenHandler();
-
-                var accessToken = await _userService.CreateAccessToken(user);
-
-                if (model.RefreshToken == null)
+                if (_userService.VerifyHashedPassword(user, model.Password) == PasswordVerificationResult.Success)
                 {
-                    if (_userService.VerifyHashedPassword(user, model.Password) == PasswordVerificationResult.Success)
-                    {
-                        var refreshToken = await _userService.CreateRefreshToken(user);
-                        return Ok(new
-                        {
-                            access_token = tokenHandler.WriteToken(accessToken),
-                            refresh_token = tokenHandler.WriteToken(refreshToken),
-                            expiration = accessToken.ValidTo
-                        });
-                    }
-                }
-                else
-                {
-                    var validToken = _userService.ValidateRefreshToken(model.RefreshToken);
-
-                    if (!validToken) return Unauthorized();
-
+                    var refreshToken = await _userService.CreateRefreshToken(user);
                     return Ok(new
                     {
                         access_token = tokenHandler.WriteToken(accessToken),
+                        refresh_token = tokenHandler.WriteToken(refreshToken),
                         expiration = accessToken.ValidTo
                     });
                 }
+            }
+            else
+            {
+                var validToken = _userService.ValidateRefreshToken(model.RefreshToken);
+
+                if (!validToken) return Unauthorized();
+
+                return Ok(new
+                {
+                    access_token = tokenHandler.WriteToken(accessToken),
+                    expiration = accessToken.ValidTo
+                });
             }
 
             return BadRequest("Username or password is wrong.");
@@ -104,11 +100,11 @@ namespace KvarteretBackend.Controllers.Identity
         [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] RegisterModel model)
         {
-            if (model.Username == null || model.Username == "")
+            if (string.IsNullOrEmpty(model.Username))
             {
                 model.Username = model.Email;
             }
-            if (model.Name == null || model.Name == "")
+            if (string.IsNullOrEmpty(model.Name))
             {
                 model.Name = model.Email;
             }
@@ -127,23 +123,22 @@ namespace KvarteretBackend.Controllers.Identity
                 */
                 await _signInManager.SignInAsync(user, isPersistent: false);
 
-                _logger.LogInformation(3, "User created a new account with password.");
+                _logger.LogInformation(3, "User created a new account with password");
                 var createdUser = await _userService.GetUserByUsername(user.UserName);
                 await _userManager.AddToRoleAsync(createdUser, AuthConstants.Frivillig);
                 createdUser = await _userService.GetUserByUsername(user.UserName);
+                _logger.LogInformation("User registered: '{UserName}'", createdUser.UserName);
                 return Ok();
             }
-            else
+
+            var errorString = "";
+            var errors = result.Errors;
+            foreach (var err in errors)
             {
-                var errorString = "";
-                var errors = result.Errors;
-                foreach (var err in errors)
-                {
-                    errorString += err.Description + " ";
-                }
-                ModelState.AddModelError(string.Empty, "Invalid register attempt.");
-                return BadRequest("Registration failed.\nError: " + errorString.TrimEnd());
+                errorString += err.Description + " ";
             }
+            ModelState.AddModelError(string.Empty, "Invalid register attempt.");
+            return BadRequest("Registration failed.\nError: " + errorString.TrimEnd());
         }
 
         [HttpPost]
@@ -162,7 +157,7 @@ namespace KvarteretBackend.Controllers.Identity
             var result = await _signInManager.PasswordSignInAsync(model.Username, model.Password, model.RememberMe, lockoutOnFailure: true);
             if (result.Succeeded)
             {
-                _logger.LogInformation(1, "User logged in.");
+                _logger.LogInformation(1, "User logged in");
 
                 // Update the time of the last login
                 var user = await _userManager.FindByNameAsync(model.Username);
@@ -179,24 +174,22 @@ namespace KvarteretBackend.Controllers.Identity
             */
             if (result.IsLockedOut)
             {
-                _logger.LogWarning(2, "User account locked out.");
+                _logger.LogWarning(2, "User account locked out");
                 var user = await _userService.GetUserByUsername(model.Username);
                 var lockoutEndLocal = user.LockoutEnd.Value.LocalDateTime.ToLocalTime();
                 var returnMessage = "User account has been locked out. Lockout ends: " + lockoutEndLocal;
                 return Forbidden(returnMessage);
             }
-            else
-            {
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-                return BadRequest("Invalid login attempt. Have you verified your email?");
-            }
+
+            ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+            return BadRequest("Invalid login attempt. Have you verified your email?");
         }
 
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            _logger.LogInformation(4, "User logged out.");
+            _logger.LogInformation(4, "User logged out");
             return Ok();
         }
 
@@ -210,26 +203,22 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 return NotFound();
             }
-            else
+
+            var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
+            if (result.Succeeded)
             {
-                var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
-                if (result.Succeeded)
-                {
-                    await _signInManager.SignInAsync(user, isPersistent: false);
-                    _logger.LogInformation(3, "User changed their password successfully.");
-                    return Ok();
-                }
-                else
-                {
-                    AddErrors(result);
-                    var errorString = "";
-                    foreach (var error in result.Errors)
-                    {
-                        errorString += error.Description + ". ";
-                    }
-                    return BadRequest(errorString.TrimEnd());
-                }
+                await _signInManager.SignInAsync(user, isPersistent: false);
+                _logger.LogInformation(3, "User changed their password successfully");
+                return Ok();
             }
+
+            AddErrors(result);
+            var errorString = "";
+            foreach (var error in result.Errors)
+            {
+                errorString += error.Description + ". ";
+            }
+            return BadRequest(errorString.TrimEnd());
         }
 
         [HttpPost]
@@ -280,7 +269,7 @@ namespace KvarteretBackend.Controllers.Identity
             var entity = await _userManager.FindByIdAsync(model.Id.ToString());
 
             // Check if entity exists
-            if (_dbSet.Find(model.Id) == null) return NotFound(EntityDoesNotExist);
+            if (!await _dbSet.AnyAsync(u => u.Id == entity.Id)) return NotFound(EntityDoesNotExist);
 
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
@@ -303,21 +292,37 @@ namespace KvarteretBackend.Controllers.Identity
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public async Task<AccountOutputModel> Get(int id)
+        public async Task<ActionResult<AccountOutputModel>> Get(int id)
         {
-            var entity = _dbSet.Find(id);
-            return new AccountOutputModel(entity.Id, entity.UserName, entity.Name, entity.Email, await _userService.GetRoleName(entity));
+            var user = await _dbSet.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound($"User with id: '{id}' does not exist.");
+            }
+            return Ok(new AccountOutputModel(
+                user.Id,
+                user.UserName,
+                user.Name,
+                user.Email,
+                await _userService.GetRoleName(user)
+            ));
         }
 
         [HttpGet]
         [Authorize]
         public async Task<List<AccountOutputModel>> GetAll()
         {
-            var entities = _dbSet;
+            var users = await _dbSet.ToListAsync();
             var outputList = new List<AccountOutputModel>();
-            foreach (var entity in entities)
+            foreach (var user in users)
             {
-                outputList.Add(new AccountOutputModel(entity.Id, entity.UserName, entity.Name, entity.Email, await _userService.GetRoleName(entity)));
+                outputList.Add(new AccountOutputModel(
+                    user.Id,
+                    user.UserName,
+                    user.Name,
+                    user.Email,
+                    await _userService.GetRoleName(user)
+                ));
             }
             return outputList;
         }
@@ -326,13 +331,13 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Remove(int id)
         {
-            var entity = _dbSet.Find(id);
+            var user = await _dbSet.FindAsync(id);
 
-            // Check if entity exists
-            if (entity == null) return NotFound(EntityDoesNotExist);
+            // Check if user exists
+            if (user == null) return NotFound(EntityDoesNotExist);
 
-            // Remove entity and check for failure
-            var result = await _userManager.DeleteAsync(entity);
+            // Remove user and check for failure
+            var result = await _userManager.DeleteAsync(user);
 
             if (result.Succeeded)
             {

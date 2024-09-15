@@ -2,7 +2,7 @@ using System;
 
 namespace KvarteretBackend.Utils
 {
-    public class SemesterUtils
+    public static class SemesterUtils
     {
         // Semester = Year * 10 + (1 if spring, 2 if fall)
         // Spring goes from 1/12 to 31/5
@@ -11,7 +11,7 @@ namespace KvarteretBackend.Utils
         {
             var result = DateTime.Now.Year * 10 + 1;
             if (DateTime.Now.Month > 5) result++;
-            if (DateTime.Now.Month > 11) result = result + 9;
+            if (DateTime.Now.Month > 11) result += 9;
             return result;
         }
 
@@ -42,6 +42,5 @@ namespace KvarteretBackend.Utils
             }
             return year + " " + season;
         }
-
     }
 }

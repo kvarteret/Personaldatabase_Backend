@@ -2,7 +2,6 @@ using KvarteretBackend.Models.Generic;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KvarteretBackend.Models.Database
 {
@@ -13,8 +12,6 @@ namespace KvarteretBackend.Models.Database
         [ForeignKey("id_gruppe")]
         public virtual Grupper gruppe { get; set; }    
         public int pingvinpoeng { get; set; }
-
-        public Verv() : base() { }
     }
 
     public class VervAddModel : AddModel<Verv>

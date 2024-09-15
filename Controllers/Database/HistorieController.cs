@@ -1,3 +1,4 @@
+#nullable enable
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
@@ -27,7 +28,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.historie;
+            _dbSet = _context.historie;
         }
 
         [HttpPost]
@@ -40,17 +41,15 @@ namespace KvarteretBackend.Controllers.Database
 
             var entity = model.ToEntity();
 
-            if (IsValid(entity))
-            {
-                // Add entity and check for failure
-                _dbSet.Add(entity);
-                var result = _context.SaveChanges();
-                if (result == 0) return BadRequest(UnknownError);
+            if (!IsValid(entity)) return BadRequest();
+            
+            // Add entity and check for failure
+            _dbSet.Add(entity);
+            var result = await _context.SaveChangesAsync();
+            if (result == 0) return BadRequest(UnknownError);
 
-                return Ok(entity.id);
-            }
+            return Ok(entity.id);
 
-            return BadRequest();
         }
 
         [HttpPost]
@@ -66,15 +65,14 @@ namespace KvarteretBackend.Controllers.Database
 
                 var entity = item.ToEntity();
 
-                if (IsValid(entity))
+                if (!IsValid(entity)) continue;
+                
+                // Add entity and check for failure
+                _dbSet.Add(entity);
+                var result = await _context.SaveChangesAsync();
+                if (result != 0)
                 {
-                    // Add entity and check for failure
-                    _dbSet.Add(entity);
-                    var result = _context.SaveChanges();
-                    if (result != 0)
-                    {
-                        ids.Add(entity.id);
-                    }
+                    ids.Add(entity.id);
                 }
             }
             return Ok(ids);
@@ -85,20 +83,21 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Update([FromBody] HistorieUpdateModel model)
         {
-            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+            var entity = await _dbSet.AsNoTracking().FirstOrDefaultAsync(e => e.id == model.id);
+            
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Check if user (gruppeadmin) is authorised
             if (!await GroupAdminIsAuthorized(entity.id_gruppe)) return Forbidden();
 
-            // Check if entity exists
-            if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
 
             // Update entity and check for failure
             _dbSet.Update(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -106,41 +105,44 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public Historie Get(int id)
-        {
-            return _dbSet.Find(id);
-        }
+        public Task<Historie?> Get(int id) => _dbSet.FirstOrDefaultAsync(h => h.id == id);
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public List<Historie> GetAll(int personalId)
-        {
-            return _dbSet.Where(entity => (entity.id_personal == personalId)).OrderByDescending(x => x.semester).ToList();
-        }
+        public Task<List<Historie>> GetAll(int personalId) =>
+            _dbSet
+                .Where(entity => entity.id_personal == personalId)
+                .OrderByDescending(x => x.semester)
+                .ToListAsync();
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public List<HistorieListItemForPersonal> GetAllForPersonal(int personalId)
+        public async Task<List<HistorieListItemForPersonal>> GetAllForPersonal(int personalId)
         {
-            return GetAll(personalId).Select(x => GetForPersonModel(x)).ToList();
-        }
-
-        private HistorieListItemForPersonal GetForPersonModel(Historie historie)
-        {
-            var gruppe = _context.grupper.Find(historie.id_gruppe);
-            if (historie.id_verv != null)
+            var output = new List<HistorieListItemForPersonal>();
+            foreach (var historyEntity in await GetAll(personalId))
             {
-                var verv = _context.verv.Find(historie.id_verv);
-                var pingvinpoeng = 0;
-                if (historie.signert_kontrakt)
-                {
-                    pingvinpoeng = verv.pingvinpoeng;
-                }
-                return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
-                    pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+                output.Add(await GetForPersonModel(historyEntity));
             }
-            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, null, null,
-                0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            return output;
+        }
+
+        private async Task<HistorieListItemForPersonal> GetForPersonModel(Historie historie)
+        {
+            var gruppe = await _context.grupper.FindAsync(historie.id_gruppe);
+            var verv = historie.id_verv != null ? await _context.verv.FindAsync(historie.id_verv) : null;
+            var pingvinpoeng = historie.signert_kontrakt ? verv?.pingvinpoeng ?? 0 : 0;
+            
+            return new HistorieListItemForPersonal(
+                historie.id,
+                gruppe.id,
+                gruppe.navn,
+                historie.id_verv,
+                verv?.verv,
+                pingvinpoeng,
+                SemesterUtils.GetSemesterString(historie.semester),
+                historie.signert_kontrakt
+            );
         }
 
         private class PersonalGruppeKort
@@ -151,50 +153,82 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}")]
-        public List<HistorieListItemForGruppe> GetAllForGruppe(int gruppeId)
+        public async Task<List<HistorieListItemForGruppe>> GetAllForGruppe(int gruppeId)
         {
-            var resultList = _dbSet.Where(entity => entity.id_gruppe == gruppeId)
-                .Join(_context.personal, x=>x.id_personal, x=>x.id, (historie, personal) => new { historie, personal })
-                .GroupJoin(_context.personal_kort, x=>x.personal.id, x=>x.id_personal, (x, kort) => new PersonalGruppeKort() { personal= x.personal, historie=x.historie, kort=kort })
-            .OrderByDescending(x => x.historie.semester)
-            .ThenByDescending(x => _context.verv.Where(y => y.id == x.historie.id_verv).FirstOrDefault().pingvinpoeng)
-            .ThenByDescending(x => x.historie.id_verv)
-            .ToList();
+            // Had to split this into two queries because of some EF action that was not translatable to SQL
+            // It was probably the GroupJoin that caused the issue
+            // Can probably be improved in future
+            var personalHistorieQuery = await _dbSet
+                .Where(entity => entity.id_gruppe == gruppeId)
+                .Join(_context.personal,
+                    x => x.id_personal,
+                    x => x.id,
+                    (historie, personal) => new { historie, personal })
+                .ToListAsync();
 
-            return resultList.Select(x => GetForGruppeModel(x)).ToList();
+            var resultList = personalHistorieQuery
+                .GroupJoin(_context.personal_kort,
+                    x => x.personal.id,
+                    x => x.id_personal,
+                    (x, kort) =>
+                        new PersonalGruppeKort()
+                        {
+                            personal = x.personal,
+                            historie = x.historie,
+                            kort = kort,
+                        })
+                .OrderByDescending(x => x.historie.semester)
+                // .ThenByDescending(x => _context.verv.FirstOrDefault(y => y.id == x.historie.id_verv).pingvinpoeng)
+                .ThenByDescending(x => x.historie.id_verv);
+
+            var output = new List<HistorieListItemForGruppe>();
+
+            foreach (var p in resultList)
+            {
+                output.Add(await GetForGruppeModel(p));
+            }
+            
+            return output;
         }
 
-        private HistorieListItemForGruppe GetForGruppeModel(PersonalGruppeKort x)
+        private async Task<HistorieListItemForGruppe> GetForGruppeModel(PersonalGruppeKort x)
         {
-            var personal = x.personal;
-            var historie = x.historie;
             int? vervId = null;
-            string vervName = null;
-            if (historie.id_verv != null)
+            string? vervName = null;
+            if (x.historie.id_verv != null)
             {
-                var verv = _context.verv.Find(historie.id_verv.Value);
-                vervId = verv.id;
-                vervName = verv.verv;
+                var verv = await _context.verv.FirstOrDefaultAsync(v => v.id == x.historie.id_verv.Value);
+                vervId = verv?.id;
+                vervName = verv?.verv;
             }
-            var internkort = x.kort.ToList();
-            return new HistorieListItemForGruppe(historie.id, personal.id, personal.GetFullName(), vervId, vervName, personal.telefon, internkort, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            return new HistorieListItemForGruppe(
+                x.historie.id,
+                x.personal.id,
+                x.personal.GetFullName(),
+                vervId,
+                vervName,
+                x.personal.telefon,
+                x.kort.ToList(),
+                SemesterUtils.GetSemesterString(x.historie.semester),
+                x.historie.signert_kontrakt
+            );
         }
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Remove(int id)
         {
-            var entity = Get(id);
+            var entity = await Get(id);
+            
+            // Check if entity exists
+            if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Check if user (gruppeadmin) is authorised
             if (!await GroupAdminIsAuthorized(entity.id_gruppe)) return Forbidden();
 
-            // Check if entity exists
-            if (entity == null) return NotFound(EntityDoesNotExist);
-
             // Remove entity and check for failure
             _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -205,10 +239,9 @@ namespace KvarteretBackend.Controllers.Database
             Console.WriteLine("Semester valid: " + SemesterUtils.IsValidSemester(historie.semester));
             if (SemesterUtils.IsValidSemester(historie.semester))
             {
-                if (!_dbSet.Where(x => x.id_personal == historie.id_personal && x.id_gruppe == historie.id_gruppe && x.semester == historie.semester).Any())
-                {
-                    return true;
-                }
+                return !_dbSet.Any(x =>
+                    x.id_personal == historie.id_personal && x.id_gruppe == historie.id_gruppe &&
+                    x.semester == historie.semester);
             }
             return false;
         }

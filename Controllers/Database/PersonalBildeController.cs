@@ -1,8 +1,8 @@
+#nullable enable
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,8 +12,10 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Azure.Storage;
 using Azure.Storage.Blobs;
 using Azure.Storage.Sas;
+using Microsoft.Extensions.Configuration;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -21,26 +23,26 @@ namespace KvarteretBackend.Controllers.Database
     public class PersonalBildeController : DatabaseController
     {
         private readonly DbSet<Personal_Bilde> _dbSet;
-        private readonly IEmailSender _emailSender;
-        private const string IMAGE_DIRECTORY = "img";
+        private readonly IConfiguration _configuration;
+        private const string ImageDirectory = "img";
 
         public PersonalBildeController(
-            IEmailSender emailSender,
+            IConfiguration configuration,
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
             CreateDirectory();
-            this._emailSender = emailSender;
-            this._dbSet = _context.personal_bilde;
+            _dbSet = _context.personal_bilde;
+            _configuration = configuration;
         }
 
         private static void CreateDirectory()
         {
-            if (!Directory.Exists(IMAGE_DIRECTORY))
+            if (!Directory.Exists(ImageDirectory))
             {
-                Directory.CreateDirectory(IMAGE_DIRECTORY);
+                Directory.CreateDirectory(ImageDirectory);
             }
         }
 
@@ -56,14 +58,14 @@ namespace KvarteretBackend.Controllers.Database
             {
                 entityExists = true;
                 filename = bilde.sha1;
-                if (System.IO.File.Exists(IMAGE_DIRECTORY + "/" + filename + "." + bilde.filetype))
+                if (System.IO.File.Exists(ImageDirectory + "/" + filename + "." + bilde.filetype))
                 {
                     System.IO.File.Delete(filename);
                 }
             }
             if (!entityExists)
             {
-                var chars = "abcdef0123456789";
+                const string chars = "abcdef0123456789";
                 var stringChars = new char[40];
                 var random = new Random();
                 for (var i = 0; i < stringChars.Length; i++)
@@ -73,22 +75,22 @@ namespace KvarteretBackend.Controllers.Database
                 filename = new string(stringChars);
             }
 
-            var filetype = await UploadToAzure(filename);
-            if (filetype != null)
+            var fileExtension = await UploadHttpFormFileToAzure(filename);
+            if (fileExtension != null)
             {
                 if (!entityExists)
                 {
-                    _dbSet.Add(new Personal_Bilde(personalId, filename, filetype.Substring(1)));
+                    await _dbSet.AddAsync(new Personal_Bilde(personalId, filename, fileExtension.Substring(1)));
                     var result = await _context.SaveChangesAsync();
                     if (result == 0)
                     {
-                        System.IO.File.Delete(IMAGE_DIRECTORY + "/" + filename + filetype);
+                        System.IO.File.Delete(ImageDirectory + "/" + filename + fileExtension);
                         return BadRequest(UnknownError);
                     }
                 }
                 else
                 {
-                    bilde.filetype = filetype.Substring(1);
+                    bilde.filetype = fileExtension.Substring(1);
                     await _context.SaveChangesAsync();
                 }
                 return Ok();
@@ -96,13 +98,15 @@ namespace KvarteretBackend.Controllers.Database
             return BadRequest(UnknownError);
         }
 
+        [Obsolete("2024: I don't think this is used anywhere, cant find any references in frontend code.")]
         [HttpGet("{imageName}")]
         [Authorize]
         public IActionResult ImageExists(string imageName)
         {
-            return Ok(System.IO.File.Exists(IMAGE_DIRECTORY + "/" + imageName));
+            return Ok(System.IO.File.Exists(ImageDirectory + "/" + imageName));
         }
 
+        [Obsolete("2024: I don't think this is used anywhere, cant find any references in frontend code. GetBilde is used instead.")]
         [HttpGet("{personalId:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult DownloadBilde(int personalId)
@@ -110,7 +114,7 @@ namespace KvarteretBackend.Controllers.Database
             var bilde = _dbSet.Find(personalId);
             if (bilde != null)
             {
-                var imagePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
+                var imagePath = ImageDirectory + "/" + bilde.sha1 + "." + bilde.filetype;
                 if (System.IO.File.Exists(imagePath))
                 {
                     // TODO: FIX THIS
@@ -139,20 +143,20 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{personalId:int}/{thumb:bool}")]
         [Authorize]
-        public IActionResult GetBilde(int personalId, bool thumb)
+        public async Task<ActionResult<Image>> GetBilde(int personalId, bool thumb)
         {
             try
             {
-                // Find image in personal_bilde table
-                var bilde = _dbSet.Find(personalId);
-                return Ok(GetImageSasFromAzureBlob(bilde.sha1 + "." + bilde.filetype));
+                var bilde = await _dbSet.FindAsync(personalId);
+                if (bilde == null) return NotFound(EntityDoesNotExist);
+                
+                return Ok(await GetImageSasFromAzureBlob(bilde.sha1 + "." + bilde.filetype));
             }
             catch (Exception e)
             {
                 _logger.LogWarning(e, "Failed to get image");
+                return BadRequest(UnknownError + " " + e.Message);
             }
-
-            return NoContent();
         }
 
         [HttpGet("{personalId:int}")]
@@ -165,8 +169,8 @@ namespace KvarteretBackend.Controllers.Database
             if (bilde == null) return NotFound(EntityDoesNotExist);
 
             // Remove entity and check for failure
-            var filePath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "." + bilde.filetype;
-            var thumbPath = IMAGE_DIRECTORY + "/" + bilde.sha1 + "THUMB." + bilde.filetype;
+            var filePath = ImageDirectory + "/" + bilde.sha1 + "." + bilde.filetype;
+            var thumbPath = ImageDirectory + "/" + bilde.sha1 + "THUMB." + bilde.filetype;
             System.IO.File.Delete(filePath);
             System.IO.File.Delete(thumbPath);
             _dbSet.Remove(bilde);
@@ -176,59 +180,86 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        private string GetImageSasFromAzureBlob(string blobId)
+        /// <summary>
+        /// Creates a shared access signature for the image in Azure Blob Storage
+        /// This SaS token is used to access the image from the frontend.
+        /// </summary>
+        /// <param name="blobId">The id of the image stored in azure blob storage</param>
+        /// <returns></returns>
+        private Task<Image> GetImageSasFromAzureBlob(string blobId)
         {
-            // Use Azure.Storage.Blobs v12 to get the image from Azure Blob Storage
-            // using access keys
-
-            throw new NotImplementedException("TODO: FIXME!");
-            //
-            // var blobServiceClient = new BlobServiceClient("CONNECTION_STRING");
-            // var containerClient = blobServiceClient.GetBlobContainerClient("images");
-            // var blobClient = containerClient.GetBlobClient(blobId);
-            //
-            // var sasBuilder = new BlobSasBuilder
-            // {
-            //     BlobContainerName = "images",
-            //     BlobName = blobId,
-            //     Resource = "b",
-            //     StartsOn = DateTimeOffset.UtcNow,
-            //     ExpiresOn = DateTimeOffset.UtcNow.AddHours(24),
-            // };
-            //
-            // sasBuilder.SetPermissions(BlobSasPermissions.Read);
-            //
-            //
-            //
-            // var sasURI = containerClient.GenerateSasUri(sasBuilder);
-            //
-            // // Generate the shared access signature on the container, setting the constraints directly on the signature.
-            // string sasBlobToken = blockBlob.GetSharedAccessSignature(adHocSAS);
-            //
-            // return "{\"filetype\":\"azure\", \"url\":\"" + blockBlob.Uri + sasBlobToken + "\"}";
-        }
-
-        private async Task<string> UploadToAzure(string fileName)
-        {
-            var blobServiceClient = new BlobServiceClient("CONNECTION_STRING");
+            var blobServiceClient = GetBlobServiceClient();
             var containerClient = blobServiceClient.GetBlobContainerClient("images");
 
+            var blobClient = containerClient.GetBlobClient(blobId);
 
-            string ext = null;
+            var sasBuilder = new BlobSasBuilder
+            {
+                BlobContainerName = blobClient.BlobContainerName,
+                BlobName = blobClient.Name,
+                Resource = "b",
+                StartsOn = DateTimeOffset.UtcNow,
+                ExpiresOn = DateTimeOffset.UtcNow.AddDays(1),
+            };
+            
+            sasBuilder.SetPermissions(BlobSasPermissions.Read);
+
+            var storageSharedKeyCredential = new StorageSharedKeyCredential(
+                blobClient.AccountName,
+                _configuration.GetSection("AzureBlobStorage")
+                    .GetValue<string>("AccessKey")
+            );
+            
+            var uriBuilder = new BlobUriBuilder(blobClient.Uri)
+            {
+                Sas = sasBuilder.ToSasQueryParameters(
+                    storageSharedKeyCredential
+                ),
+            };
+            
+            return Task.FromResult(new Image(uriBuilder.ToUri().ToString()));
+        }
+
+
+        /// <summary>
+        /// Class used to represent an image in the frontend
+        /// Tells the frontend where to find the image
+        /// </summary>
+        public class Image
+        {
+            public string Filetype { get; set; }
+            public string Url { get; set; }
+
+            public Image(string sasUri)
+            {
+                Filetype = "azure";
+                Url = sasUri;
+            }
+        }
+
+        /// <summary>
+        /// Uploads to Azure Blob Storage and returns the file extension of the uploaded file.
+        /// Ex: ".png", ".jpg"
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns>".png" or ".jpg" for example</returns>
+        private async Task<string?> UploadHttpFormFileToAzure(string fileName)
+        {
+            var blobServiceClient = GetBlobServiceClient();
+            var containerClient = blobServiceClient.GetBlobContainerClient("images");
+
+            string? fileExtension = null;
             if (ModelState.IsValid)
             {
                 var files = HttpContext.Request.Form.Files;
 
-                var image = files[0];
+                var image = files.FirstOrDefault();
                 if (image != null && image.Length > 0)
                 {
-                    ext = System.IO.Path.GetExtension(image.FileName);
-
-                    var imageStream = image.OpenReadStream();
-
-                    var imageName = fileName + ext;
+                    fileExtension = Path.GetExtension(image.FileName);
+                    var imageName = fileName + fileExtension;
                     
-                    containerClient.UploadBlobAsync(imageName, imageStream);
+                    await containerClient.UploadBlobAsync(imageName, image.OpenReadStream());
                 }
             }
             else
@@ -240,7 +271,9 @@ namespace KvarteretBackend.Controllers.Database
                 }
             }
 
-            return ext;
+            return fileExtension;
         }
+        
+        private BlobServiceClient GetBlobServiceClient() => new(_configuration.GetConnectionString("AzureBlobStorage"));
     }
 }

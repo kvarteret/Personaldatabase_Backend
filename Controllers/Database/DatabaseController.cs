@@ -16,7 +16,7 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
-            this._context = context;
+            _context = context;
         }
     }
 }
