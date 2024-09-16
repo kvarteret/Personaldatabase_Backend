@@ -37,4 +37,4 @@ jobs:
             APP_BUILD_DATE=${{ github.event.repository.updated_at }}
 
       - name: Update Azure Web App
-        run: curl -X POST ${{ vars.AZURE_WEB_APP_RESTART_WEBHOOK }}
+        run: curl -X POST ${{ secrets.AZURE_WEB_APP_RESTART_WEBHOOK }}
