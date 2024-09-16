@@ -34,4 +34,4 @@ jobs:
           push: true # Remove this line if you want to push only on main branch
           tags: dakit/personaldatabase-backend:latest
           build-args: |
-            APP_BUILD_DATE=${{ github.event.repository.updated_at}}
+            APP_BUILD_DATE=${{ github.event.repository.updated_at }}

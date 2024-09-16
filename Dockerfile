@@ -11,5 +11,11 @@ RUN dotnet publish -c Release -o out
 # Build runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS production
 WORKDIR /App
+
+ARG APP_BUILD_DATE=unknown
+ENV Version__BuildDate=$APP_BUILD_DATE
+ENV ASPNETCORE_HTTP_PORTS=80
+
 COPY --from=build-env /App/out .
 ENTRYPOINT ["dotnet", "KvarteretBackend.dll"]
+EXPOSE 80
