@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using KvarteretBackend.Authorization;
+using KvarteretBackend.Controllers;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
@@ -63,9 +64,11 @@ builder.Services.AddAuthentication(options =>
             builder.Configuration["Tokens:Audience"],
         },
         ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
+        ClockSkew = TimeSpan.Zero,
     };
 });
+
+builder.Services.Configure<VersionOptions>(builder.Configuration.GetSection("Version"));
 
 // Add cors for localhost-testing
 builder.Services.AddCors(options =>
