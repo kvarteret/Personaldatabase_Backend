@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace KvarteretBackend.Controllers;
 
+[Route("api/[controller]")]
 public class VersionController(IOptions<VersionOptions> versionOptions) : Controller
 {
     [AllowAnonymous]
