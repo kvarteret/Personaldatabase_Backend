@@ -206,8 +206,8 @@ namespace KvarteretBackend.Controllers.Database
 
             var storageSharedKeyCredential = new StorageSharedKeyCredential(
                 blobClient.AccountName,
-                _configuration.GetSection("AzureBlobStorage")
-                    .GetValue<string>("AccessKey")
+                _configuration.GetSection("Keys")
+                    .GetValue<string>("AzureBlobStorage")
             );
             
             var uriBuilder = new BlobUriBuilder(blobClient.Uri)
