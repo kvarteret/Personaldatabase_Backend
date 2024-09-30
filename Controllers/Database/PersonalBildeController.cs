@@ -273,7 +273,27 @@ namespace KvarteretBackend.Controllers.Database
 
             return fileExtension;
         }
-        
-        private BlobServiceClient GetBlobServiceClient() => new(_configuration.GetConnectionString("AzureBlobStorage"));
+
+        private BlobServiceClient GetBlobServiceClient()
+        {
+            var connectionString = _configuration.GetConnectionString("AzureBlobStorage");
+            if (connectionString == null)
+            {
+                throw new NullReferenceException("AzureBlobStorage connection string is null");
+            }
+            try
+            {
+                return new BlobServiceClient(connectionString);
+            }
+            catch (Exception e)
+            {
+                _logger.LogCritical(e,
+                    "Failed to get BlobServiceClient using connection string: \'{ConnectionStringStart}\'...\'{ConnectionStringEnd}\'",
+                    connectionString[..5],
+                    connectionString[^5..]
+                );
+                throw;
+            }
+        }
     }
 }
