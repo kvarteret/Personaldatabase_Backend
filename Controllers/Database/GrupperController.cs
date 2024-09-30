@@ -25,24 +25,24 @@ namespace KvarteretBackend.Controllers.Database
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.grupper;
+            _dbSet = _context.grupper;
         }
 
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult Add([FromBody] GrupperAddModel model)
+        public async Task<IActionResult> Add([FromBody] GrupperAddModel model)
         {
             var entity = model.ToEntity();
 
             // Check if the name is unique
-            var exist = _dbSet.AsNoTracking().Any(e => (e.navn == entity.navn));
+            var exist = await _dbSet.AsNoTracking().AnyAsync(e => e.navn == entity.navn);
 
             if (exist) return Conflict("The name " + entity.navn + " is taken.");
 
             // Add entity and check for failure
-            var addRes = _dbSet.Add(entity);
-            var result = _context.SaveChanges();
+            _dbSet.Add(entity);
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok(entity.id);
@@ -56,7 +56,7 @@ namespace KvarteretBackend.Controllers.Database
             // Check if user (gruppeadmin) is authorised
             if (!await GroupAdminIsAuthorized(model.id)) return Forbidden();
 
-            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+            var entity = await _dbSet.AsNoTracking().FirstOrDefaultAsync(e => e.id == model.id);
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
@@ -67,7 +67,7 @@ namespace KvarteretBackend.Controllers.Database
             if (nameHasChanged)
             {
                 // Check if the name is unique
-                var exist = _dbSet.AsNoTracking().Where(e => (e.navn == model.navn)).Any();
+                var exist = await _dbSet.AsNoTracking().AnyAsync(e => e.navn == model.navn);
 
                 if (exist) return Conflict("The name " + entity.navn + " is taken.");
             }
@@ -77,7 +77,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Update entity and check for failure
             _dbSet.Update(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -85,30 +85,24 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public Grupper Get(int id)
-        {
-            return _dbSet.Find(id);
-        }
+        public ValueTask<Grupper> Get(int id) => _dbSet.FindAsync(id);
 
         [HttpGet]
         [Authorize]
-        public List<Grupper> GetAll()
-        {
-            return _dbSet.OrderBy(x => x.navn).ToList();
-        }
+        public Task<List<Grupper>> GetAll() => _dbSet.OrderBy(x => x.navn).ToListAsync();
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
-            var entity = Get(id);
+            var entity = await Get(id);
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Remove entity and check for failure
             _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -117,27 +111,23 @@ namespace KvarteretBackend.Controllers.Database
         //ADMINS
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public List<Grupper_Admin_Kobling> GetAssociatedGruppeadmins(int gruppeId)
-        {
-            return _context.grupper_admin_kobling.Where(x => x.id_gruppe == gruppeId).ToList();
-        }
+        public Task<List<Grupper_Admin_Kobling>> GetAssociatedGruppeadmins(int gruppeId) =>
+            _context.grupper_admin_kobling.Where(x => x.id_gruppe == gruppeId).ToListAsync();
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public List<Verv> GetAssociatedVerv(int gruppeId)
-        {
-            return _context.verv.Where(x => x.id_gruppe == gruppeId).ToList();
-        }
+        public Task<List<Verv>> GetAssociatedVerv(int gruppeId) =>
+            _context.verv.Where(x => x.id_gruppe == gruppeId).ToListAsync();
 
         [HttpGet("{userId:int}")]
         [Authorize]
-        public List<GrupperListItemForAssociatedGroups> GetAssociatedGrupper(int userId)
+        public async Task<List<GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId)
         {
-            var connections = _context.grupper_admin_kobling.Where(x => x.id_user == userId).ToList();
+            var connections = await _context.grupper_admin_kobling.Where(x => x.id_user == userId).ToListAsync();
             var groups = new List<GrupperListItemForAssociatedGroups>();
             foreach (var connection in connections)
             {
-                var group = Get(connection.id_gruppe);
+                var group = await Get(connection.id_gruppe);
                 groups.Add(new GrupperListItemForAssociatedGroups(group.id, group.navn));
             }
             return groups;
@@ -147,13 +137,13 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> AddGroupAdmin(int gruppeId, int userId)
         {
-            var groupExist = _dbSet.AsNoTracking().Where(e => e.id == gruppeId).Any();
+            var groupExist = await _dbSet.AsNoTracking().AnyAsync(e => e.id == gruppeId);
             if (!groupExist) return NotFound(EntityDoesNotExist + " No such group.");
 
             var userExist = await _userManager.FindByIdAsync(userId.ToString()) != null;
             if (!userExist) return NotFound(EntityDoesNotExist + " No such user.");
 
-            var exist = _context.grupper_admin_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_user == userId)).Any();
+            var exist = await _context.grupper_admin_kobling.AsNoTracking().AnyAsync(e => e.id_gruppe == gruppeId && e.id_user == userId);
 
             // Check if connection exist
             if (exist) return Conflict(EntityAlreadyExists);
@@ -162,7 +152,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Add connection and check for failure
             _context.grupper_admin_kobling.Add(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -170,9 +160,9 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{gruppeId:int}/{userId:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult RemoveGroupAdmin(int gruppeId, int userId)
+        public async Task<IActionResult> RemoveGroupAdmin(int gruppeId, int userId)
         {
-            var exist = _context.grupper_admin_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_user == userId)).Any();
+            var exist = await _context.grupper_admin_kobling.AsNoTracking().AnyAsync(e => e.id_gruppe == gruppeId && e.id_user == userId);
 
             // Check if connection exist
             if (!exist) return NotFound(EntityDoesNotExist);
@@ -181,7 +171,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Remove connection and check for failure
             _context.grupper_admin_kobling.Remove(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -189,16 +179,16 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{userId:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult RemoveGroupsFromAdmin(int userId)
+        public async Task<IActionResult> RemoveGroupsFromAdmin(int userId)
         {
-            var exist = _context.grupper_admin_kobling.AsNoTracking().Where(e => (e.id_user == userId)).Any();
+            var exist = await _context.grupper_admin_kobling.AsNoTracking().AnyAsync(e => e.id_user == userId);
 
             // Check if connection exist
             if (!exist) return NotFound(EntityDoesNotExist);
 
             // Remove connection and check for failure
-            _context.grupper_admin_kobling.ToList().RemoveAll(e => (e.id_user == userId));
-            var result = _context.SaveChanges();
+            _context.grupper_admin_kobling.ToListAsync().Result.RemoveAll(e => e.id_user == userId);
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -207,17 +197,17 @@ namespace KvarteretBackend.Controllers.Database
         // KURS
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public List<Kurs> GetAssociatedKurs(int gruppeId)
+        public async Task<List<Kurs>> GetAssociatedKurs(int gruppeId)
         {
-            var koblinger = _context.grupper_kurs_kobling.Where(x => x.id_gruppe == gruppeId).ToList();
+            var koblinger = await _context.grupper_kurs_kobling.Where(x => x.id_gruppe == gruppeId).ToListAsync();
             return koblinger.Select(x => _context.kurs.Find(x.id_kurs)).ToList();
         }
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult AddGroupKurs(int gruppeId, int kursId)
+        public async Task<IActionResult> AddGroupKurs(int gruppeId, int kursId)
         {
-            var exist = _context.grupper_kurs_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
+            var exist = await _context.grupper_kurs_kobling.AsNoTracking().AnyAsync(e => e.id_gruppe == gruppeId && e.id_kurs == kursId);
 
             // Check if connection exist
             if (exist) return Conflict(EntityAlreadyExists);
@@ -226,7 +216,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Add connection and check for failure
             _context.grupper_kurs_kobling.Add(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -234,9 +224,9 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{gruppeId:int}/{kursId:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult RemoveGroupKurs(int gruppeId, int kursId)
+        public async Task<IActionResult> RemoveGroupKurs(int gruppeId, int kursId)
         {
-            var exist = _context.grupper_kurs_kobling.AsNoTracking().Where(e => (e.id_gruppe == gruppeId && e.id_kurs == kursId)).Any();
+            var exist = await _context.grupper_kurs_kobling.AsNoTracking().AnyAsync(e => e.id_gruppe == gruppeId && e.id_kurs == kursId);
 
             // Check if connection exist
             if (!exist) return NotFound(EntityDoesNotExist);
@@ -245,7 +235,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Remove connection and check for failure
             _context.grupper_kurs_kobling.Remove(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
