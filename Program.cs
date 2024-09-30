@@ -116,6 +116,7 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = 60000000;
     options.BufferBodyLengthLimit = 600000000;
 });
+builder.Services.AddResponseCaching();
 
 var app = builder.Build();
 app.MapControllers();
@@ -131,6 +132,7 @@ else
 }
 
 app.UseCors("CorsPolicy");
+app.UseResponseCaching(); // Must be called after UseCors
 app.UseAuthentication();
 app.UseAuthorization();
 

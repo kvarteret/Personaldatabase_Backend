@@ -117,32 +117,48 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{personalId:int}")]
         [Authorize]
+        [ResponseCache(Duration = 10)]
         public async Task<List<HistorieListItemForPersonal>> GetAllForPersonal(int personalId)
         {
+            var historie = await GetAll(personalId);
+            
+            var vervIdsToFetchFromDatabase = historie
+                .Where(h => h.id_verv != null)
+                .Select(h => h.id_verv)
+                .ToHashSet();
+            var vervIdToVervInfo = await _context.verv
+                .Where(v => vervIdsToFetchFromDatabase.Contains(v.id))
+                .ToDictionaryAsync(verv => verv.id);
+            
+            var groupIdsToFetchFromDatabase = historie.Select(h => h.id_gruppe).ToHashSet();
+            var groupIdToGroupInfo = await _context.grupper
+                .Where(g => groupIdsToFetchFromDatabase.Contains(g.id))
+                .ToDictionaryAsync(group => group.id);
+            
             var output = new List<HistorieListItemForPersonal>();
-            foreach (var historyEntity in await GetAll(personalId))
+            foreach (var historyEntity in historie)
             {
-                output.Add(await GetForPersonModel(historyEntity));
+                var group = groupIdToGroupInfo[historyEntity.id_gruppe];
+                Verv? verv = null;
+                if (historyEntity.id_verv != null)
+                {
+                    vervIdToVervInfo.TryGetValue(historyEntity.id_verv.Value, out verv);
+                }
+                var pingvinPoeng = historyEntity.signert_kontrakt ? verv?.pingvinpoeng ?? 0 : 0;
+
+                var readModel = new HistorieListItemForPersonal(
+                    historyEntity.id,
+                    group.id,
+                    group.navn,
+                    historyEntity.id_verv,
+                    verv?.verv,
+                    pingvinPoeng,
+                    SemesterUtils.GetSemesterString(historyEntity.semester),
+                    historyEntity.signert_kontrakt
+                );
+                output.Add(readModel);
             }
             return output;
-        }
-
-        private async Task<HistorieListItemForPersonal> GetForPersonModel(Historie historie)
-        {
-            var gruppe = await _context.grupper.FindAsync(historie.id_gruppe);
-            var verv = historie.id_verv != null ? await _context.verv.FindAsync(historie.id_verv) : null;
-            var pingvinpoeng = historie.signert_kontrakt ? verv?.pingvinpoeng ?? 0 : 0;
-            
-            return new HistorieListItemForPersonal(
-                historie.id,
-                gruppe.id,
-                gruppe.navn,
-                historie.id_verv,
-                verv?.verv,
-                pingvinpoeng,
-                SemesterUtils.GetSemesterString(historie.semester),
-                historie.signert_kontrakt
-            );
         }
 
         /// <summary>
@@ -157,6 +173,7 @@ namespace KvarteretBackend.Controllers.Database
         }
 
         [HttpGet("{gruppeId:int}")]
+        [ResponseCache(Duration = 15)]
         public async Task<List<HistorieListItemForGruppe>> GetAllForGruppe(int gruppeId)
         {
             // Had to split this into two queries because of some EF action that was not translatable to SQL
@@ -170,7 +187,7 @@ namespace KvarteretBackend.Controllers.Database
                     (historie, personal) => new { historie, personal })
                 .ToListAsync();
 
-            // This will run client side
+            // Will run a second query to fetch personalKort for each personnel
             var resultList = personalHistorieQuery
                 .GroupJoin(_context.personal_kort,
                     x => x.personal.id,
@@ -184,7 +201,8 @@ namespace KvarteretBackend.Controllers.Database
                         })
                 .OrderByDescending(x => x.historie.semester)
                 // .ThenByDescending(x => _context.verv.FirstOrDefault(y => y.id == x.historie.id_verv).pingvinpoeng)
-                .ThenByDescending(x => x.historie.id_verv);
+                .ThenByDescending(x => x.historie.id_verv)
+                .ToList();
 
             var output = new List<HistorieListItemForGruppe>();
 
