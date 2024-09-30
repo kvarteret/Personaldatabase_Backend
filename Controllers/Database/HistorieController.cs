@@ -145,6 +145,10 @@ namespace KvarteretBackend.Controllers.Database
             );
         }
 
+        /// <summary>
+        /// "Kort" means a frontend "card" visualised in frontend.
+        /// It is not a physical card. But `kort` property is a list of physical cards.
+        /// </summary>
         private class PersonalGruppeKort
         {
             public Personal personal { get; set; }
@@ -166,6 +170,7 @@ namespace KvarteretBackend.Controllers.Database
                     (historie, personal) => new { historie, personal })
                 .ToListAsync();
 
+            // This will run client side
             var resultList = personalHistorieQuery
                 .GroupJoin(_context.personal_kort,
                     x => x.personal.id,
@@ -183,35 +188,42 @@ namespace KvarteretBackend.Controllers.Database
 
             var output = new List<HistorieListItemForGruppe>();
 
+            var vervIdsToFetchFromDatabase = resultList
+                .Where(h => h.historie.id_verv != null)
+                .Select(h => h.historie.id_verv.Value)
+                .ToHashSet();
+            // Fetch all verv in one database operation instead of doing it one by one
+            var vervIdToVervInformation = await _context.verv
+                .Where(v => vervIdsToFetchFromDatabase.Contains(v.id))
+                .ToDictionaryAsync(verv => verv.id);
+                
             foreach (var p in resultList)
             {
-                output.Add(await GetForGruppeModel(p));
+                int? vervId = null;
+                string? vervName = null;
+                if (p.historie.id_verv != null)
+                {
+                    vervIdToVervInformation.TryGetValue(p.historie.id_verv.Value, out var verv);
+                    vervId = verv?.id;
+                    vervName = verv?.verv;
+                }
+
+                var readModel = new HistorieListItemForGruppe(
+                    p.historie.id,
+                    p.personal.id,
+                    p.personal.GetFullName(),
+                    vervId,
+                    vervName,
+                    p.personal.telefon,
+                    p.kort.ToList(),
+                    SemesterUtils.GetSemesterString(p.historie.semester),
+                    p.historie.signert_kontrakt
+                );
+                
+                output.Add(readModel);
             }
             
             return output;
-        }
-
-        private async Task<HistorieListItemForGruppe> GetForGruppeModel(PersonalGruppeKort x)
-        {
-            int? vervId = null;
-            string? vervName = null;
-            if (x.historie.id_verv != null)
-            {
-                var verv = await _context.verv.FirstOrDefaultAsync(v => v.id == x.historie.id_verv.Value);
-                vervId = verv?.id;
-                vervName = verv?.verv;
-            }
-            return new HistorieListItemForGruppe(
-                x.historie.id,
-                x.personal.id,
-                x.personal.GetFullName(),
-                vervId,
-                vervName,
-                x.personal.telefon,
-                x.kort.ToList(),
-                SemesterUtils.GetSemesterString(x.historie.semester),
-                x.historie.signert_kontrakt
-            );
         }
 
         [HttpGet("{id:int}")]
