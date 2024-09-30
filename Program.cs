@@ -74,7 +74,7 @@ builder.Services.Configure<VersionOptions>(builder.Configuration.GetSection("Ver
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy",
-        configurePolicy => configurePolicy.WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
+        configurePolicy => configurePolicy.WithOrigins("http://localhost:4200", "http://127.0.0.1:4200", "https://app-personal-frontend-bvdxdrfmabhhbchs.westeurope-01.azurewebsites.net/", "https://personal.kvarteret.no/")
         .AllowAnyMethod()
         .AllowAnyHeader()
         .AllowCredentials());
