@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Services;
+using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -118,15 +119,16 @@ Greetings from Kvarteret!
         
         return new InternKortInformation()
         {
-            id = personal.id,
-            fornavn = personal.fornavn,
-            etternavn = personal.etternavn,
-            fodselsdato = personal.fodselsdato,
-            opprettet = personal.opprettet,
-            gyldigTil = gyldigTil,
-            bildeUrl = bildeUrl,
-            pingvinPoengSum = pingvinPoengSum,
-            aktiveVerv = aktiveVerv,
+            Id = personal.id,
+            Fornavn = personal.fornavn,
+            Etternavn = personal.etternavn,
+            Fodselsdato = personal.fodselsdato,
+            Opprettet = personal.opprettet,
+            GyldigTil = gyldigTil,
+            BildeUrl = bildeUrl,
+            PingvinPoengSum = pingvinPoengSum,
+            AktiveVerv = aktiveVerv,
+            DagensOrd = DagensOrd.GetDagensOrd();
         };
     }
 
@@ -141,27 +143,31 @@ Greetings from Kvarteret!
 
 public class InternKortInformation
 {
-    public int id { get; set; }
-    public string fornavn { get; set; }
-    public string etternavn { get; set; }
-    public DateTime? fodselsdato { get; set; }
-    public DateTime opprettet { get; set; }
+    public int Id { get; set; }
+    public string Fornavn { get; set; }
+    public string Etternavn { get; set; }
+    public DateTime? Fodselsdato { get; set; }
+    public DateTime Opprettet { get; set; }
     
-    public DateTime gyldigTil { get; set; }
-    public string bildeUrl { get; set; }
+    public DateTime GyldigTil { get; set; }
+    public string BildeUrl { get; set; }
     /// <summary>
     /// Total sum of pingvinPoeng from all active and historical verv
     /// </summary>
-    public int pingvinPoengSum { get; set; }
-    public IEnumerable<InternKortVerv> aktiveVerv { get; set; }
+    public int PingvinPoengSum { get; set; }
+    public IEnumerable<InternKortVerv> AktiveVerv { get; set; }
+    /// <summary>
+    /// Used to display a random quote on the internkort app in order to replicating the internkort app with fake data
+    /// </summary>
+    public string DagensOrd { get; set; }
 }
 
 public class InternKortVerv
 {
-    public string navn { get; set; }
-    public string gruppe { get; set; }
+    public string Navn { get; set; }
+    public string Gruppe { get; set; }
     /// <summary>
     /// A verv is not valid if contract is not signed
     /// </summary>
-    public bool signert_kontrakt { get; set; }
+    public bool SignertKontrakt { get; set; }
 }
