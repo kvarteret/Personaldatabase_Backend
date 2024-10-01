@@ -128,7 +128,7 @@ Greetings from Kvarteret!
             BildeUrl = bildeUrl,
             PingvinPoengSum = pingvinPoengSum,
             AktiveVerv = aktiveVerv,
-            DagensOrd = DagensOrd.GetDagensOrd();
+            DagensOrd = DagensOrd.GetDagensOrd(),
         };
     }
 
