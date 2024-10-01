@@ -19,6 +19,12 @@ namespace KvarteretBackend.Models.Database
         public string gateadresse { get; set; }
         public int? postnummerid { get; set; }
         public string telefon { get; set; }
+        
+        /// <summary>
+        /// Used for digital internkort in order to let the user access name, picture, active verv and pingvinPoengSum
+        /// from the frontend without having to setup manual username and password.
+        /// </summary>
+        public string? InternKortAccessToken { get; set; }
 
         public PersonalAbstract() : base() { }
 

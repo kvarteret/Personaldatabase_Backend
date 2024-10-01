@@ -49,6 +49,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(entity.id);
         }
 
+        [Obsolete("Was never used, and should be removed")]
         [HttpPost]
         public async Task<IActionResult> AddRegistrering([FromBody] string[] eposter)
         {
@@ -67,6 +68,7 @@ namespace KvarteretBackend.Controllers.Database
             return Ok("Brukere er lagt til");
         }
 
+        [Obsolete("Was never used, and should be removed")]
         private async Task SendRegistreringMailAsync(Registrering r)
         {
             var url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
@@ -75,6 +77,7 @@ namespace KvarteretBackend.Controllers.Database
             await _emailSender.SendEmailAsync(r.epost, subject, body);
         }
 
+        [Obsolete("Was never used, and should be removed")]
         [HttpPost]
         public async Task<IActionResult> NyFrivillig([FromQuery(Name = "token")] string token, [FromBody] NyttPersonal personal)
         {
@@ -94,15 +97,17 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(token);
         }
 
+        [Obsolete("Was never used, and should be removed")]
         [HttpGet]
-        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<List<NyttPersonal>> GetAllNyFrivillig()
         {
             return await _context.nytt_personal.ToListAsync();
         }
 
+        [Obsolete("Was never used, and should be removed")]
         [HttpDelete("{id:int}")]
-        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> SlettNyFrivillig(int id)
         {
             var nyttPersonal = await (from f in _context.nytt_personal
@@ -119,8 +124,9 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
+        [Obsolete("Was never used, and should be removed")]
         [HttpPost("{id:int}")]
-        //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GodkjennNyFrivillig(int id)
         {
             var nyttPersonal = await (from f in _context.nytt_personal
