@@ -86,27 +86,40 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public List<Verv> GetAllForGruppe(int gruppeId)
+        public async Task<List<Verv>> GetAllForGruppe(int gruppeId)
         {
-            var verv = _dbSet.Where(x => x.id_gruppe == gruppeId).ToList();
+            var verv = await _dbSet
+                .Where(x => x.id_gruppe == gruppeId)
+                .ToListAsync();
             if (verv.Any())
             {
-                Dictionary<int, int> lastUsed = new Dictionary<int, int>();
-                foreach (var item in verv)
+                // Very inefficient to run db query for each verv just to get last semester it was used
+                // I have not dared to try to improve this yet as it is not tested, but it should work
+                var lastUsed = new Dictionary<int, int>();
+                foreach (var v in verv)
                 {
-                    lastUsed.Add(item.id, GetLastUsedSemester(item.id));
+                    lastUsed[v.id] = await GetLastUsedSemester(v.id);
                 }
-                return verv.OrderByDescending(v => lastUsed[v.id]).ThenByDescending(x => x.pingvinpoeng).ToList();
+                
+                return verv
+                    .OrderByDescending(v => lastUsed[v.id])
+                    .ThenByDescending(x => x.pingvinpoeng)
+                    .ToList();
             }
             return new List<Verv>();
         }
 
-        private int GetLastUsedSemester(int id)
+        private async Task<int> GetLastUsedSemester(int id)
         {
-            var semesters = _context.historie.Where(x => x.id_verv == id).ToList();
+            var semesters = await _context.historie
+                .Where(x => x.id_verv == id)
+                .ToListAsync();
             if (semesters.Any())
             {
-                return semesters.OrderByDescending(x => x.semester).Select(x => x.semester).First();
+                return semesters
+                    .OrderByDescending(x => x.semester)
+                    .Select(x => x.semester)
+                    .First();
             }
             return 0;
         }

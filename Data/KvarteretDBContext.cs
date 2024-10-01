@@ -30,7 +30,7 @@ namespace KvarteretBackend.Data
 
             // Configure Asp Net Identity Tables
             builder.Entity<Historie>().ToTable("historie");
-            builder.Entity<ApplicationUser>().Property(p => p.Id).UseSqlServerIdentityColumn();
+            builder.Entity<ApplicationUser>().Property(p => p.Id).UseMySqlIdentityColumn();
             builder.Entity<ApplicationUser>().Property(u => u.UserName).HasMaxLength(256);
             builder.Entity<ApplicationUser>().Property(u => u.Email).HasMaxLength(256);
             builder.Entity<Personal>()

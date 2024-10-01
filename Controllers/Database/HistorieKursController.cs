@@ -57,8 +57,8 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult AddAll([FromBody] List<HistorieKursAddModel> model)
         {
-            List<int> ids = new List<int>();
-            foreach (HistorieKursAddModel item in model)
+            var ids = new List<int>();
+            foreach (var item in model)
             {
                 var entity = item.ToEntity();
 
@@ -136,7 +136,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<HistorieKursListItemForPersonal> GetAllForPersonal(int personalId)
         {
-            List<Historie_Kurs> result = _dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
+            var result = _dbSet.Where(p => (p.id_personal == personalId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForPersonModel(x)).ToList();
         }
 
@@ -144,7 +144,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public List<HistorieKursListItemForKurs> GetAllForKurs(int kursId)
         {
-            List<Historie_Kurs> result = _dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
+            var result = _dbSet.Where(p => (p.id_kurs == kursId)).OrderByDescending(x => x.gjennomfort_dato).ToList();
             return result.Select(x => GetListItemForKursModel(x)).ToList();
         }
 

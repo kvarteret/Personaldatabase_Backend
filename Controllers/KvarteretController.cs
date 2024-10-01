@@ -22,11 +22,11 @@ namespace KvarteretBackend.Controllers
         public KvarteretController(
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base()
+            ILoggerFactory loggerFactory)
         {
-            this._userManager = userManager;
-            this._authService = authService;
-            this._logger = loggerFactory.CreateLogger<KvarteretController>();
+            _userManager = userManager;
+            _authService = authService;
+            _logger = loggerFactory.CreateLogger<KvarteretController>();
         }
 
         #region Helpers

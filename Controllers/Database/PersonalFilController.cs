@@ -73,7 +73,7 @@ namespace KvarteretBackend.Controllers.Database
         public async Task<IActionResult> Replace(int id)
         {
             var file = HttpContext.Request.Form.Files[0];
-            PersonalFil fil = _dbSet.Find(id);
+            var fil = _dbSet.Find(id);
 
             if (fil != null)
             {
@@ -103,7 +103,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GetFile(int id)
         {
-            PersonalFil fil = _dbSet.Find(id);
+            var fil = _dbSet.Find(id);
 
             if (fil != null)
             {
@@ -125,7 +125,7 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Remove(int id)
         {
-            PersonalFil fil = _dbSet.Find(id);
+            var fil = _dbSet.Find(id);
 
             // Check if entity exists
             if (fil != null)
@@ -156,10 +156,10 @@ namespace KvarteretBackend.Controllers.Database
             var file = HttpContext.Request.Form.Files[0];
 
             // Find/create the directory for the person
-            string directory = Path.Combine(FILE_DIRECTORY, personalId.ToString());
+            var directory = Path.Combine(FILE_DIRECTORY, personalId.ToString());
             Directory.CreateDirectory(directory);
 
-            PersonalFil fil = new PersonalFil(personalId, gruppeId, file.FileName, System.IO.Path.GetExtension(file.FileName).Substring(1));
+            var fil = new PersonalFil(personalId, gruppeId, file.FileName, System.IO.Path.GetExtension(file.FileName).Substring(1));
             if (!_dbSet.Where(x => x.id_personal == personalId && x.filename == fil.filename).Any())
             {
                 if (await UploadFile(file, directory))
@@ -184,7 +184,7 @@ namespace KvarteretBackend.Controllers.Database
 
         private async Task<IActionResult> PerformReplacement(PersonalFil fil, IFormFile file)
         {
-            string directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
+            var directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
             System.IO.File.Delete(Path.Combine(directory, fil.filename + "." + fil.filetype));
             if (await UploadFile(file, directory))
             {
@@ -204,11 +204,11 @@ namespace KvarteretBackend.Controllers.Database
 
         private async Task<bool> UploadFile(IFormFile file, string directory)
         {
-            bool result = false;
+            var result = false;
             if (file != null && file.Length > 0)
             {
-                string ext = Path.GetExtension(file.FileName);
-                string filePath = Path.Combine(directory, file.FileName);
+                var ext = Path.GetExtension(file.FileName);
+                var filePath = Path.Combine(directory, file.FileName);
 
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
@@ -226,8 +226,8 @@ namespace KvarteretBackend.Controllers.Database
 
         private IActionResult RetrieveFile(PersonalFil fil)
         {
-            string directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
-            string filePath = Path.Combine(directory, fil.filename);
+            var directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
+            var filePath = Path.Combine(directory, fil.filename);
 
             if (!Path.GetExtension(filePath).Equals("." + fil.filetype))
             {
@@ -238,7 +238,7 @@ namespace KvarteretBackend.Controllers.Database
             {
                 try
                 {
-                    string typeOut = "image/jpeg";
+                    var typeOut = "image/jpeg";
                     if (fil.filetype == "png")
                     {
                         typeOut = "image/png";
@@ -248,9 +248,9 @@ namespace KvarteretBackend.Controllers.Database
                         typeOut = "application/pdf";
                     }
 
-                    string personalName = _context.personal.Find(fil.id_personal).GetFullName();
+                    var personalName = _context.personal.Find(fil.id_personal).GetFullName();
 
-                    FileContentResult result = new FileContentResult(System.IO.File.ReadAllBytes(filePath), typeOut)
+                    var result = new FileContentResult(System.IO.File.ReadAllBytes(filePath), typeOut)
                     {
                         FileDownloadName = personalName + " - " + fil.filename
                     };
@@ -268,8 +268,8 @@ namespace KvarteretBackend.Controllers.Database
         private IActionResult DeleteFile(PersonalFil fil)
         {
             // Remove entity and check for failure
-            string directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
-            string filePath = Path.Combine(directory, fil.filename + "." + fil.filetype);
+            var directory = Path.Combine(FILE_DIRECTORY, fil.id_personal.ToString());
+            var filePath = Path.Combine(directory, fil.filename + "." + fil.filetype);
             System.IO.File.Delete(filePath);
             _dbSet.Remove(fil);
             var result = _context.SaveChanges();

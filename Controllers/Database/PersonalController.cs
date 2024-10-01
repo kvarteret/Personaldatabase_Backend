@@ -61,7 +61,7 @@ namespace KvarteretBackend.Controllers.Database
             _context.registrering.AddRange(nyeRegistreringer);
             await _context.SaveChangesAsync();
 
-            foreach (Registrering r in nyeRegistreringer)
+            foreach (var r in nyeRegistreringer)
                 await SendRegistreringMailAsync(r);
 
             return Ok("Brukere er lagt til");
@@ -69,9 +69,9 @@ namespace KvarteretBackend.Controllers.Database
 
         private async Task SendRegistreringMailAsync(Registrering r)
         {
-            string url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
-            string subject = "Link til Registrering av Frivillig";
-            string body = $"Hei her er din registreringslink: {url} \n Gleder oss til å være med deg!";
+            var url = "https://personal.kvarteret.no/nyFrivillig/?token=" + r.token;
+            var subject = "Link til Registrering av Frivillig";
+            var body = $"Hei her er din registreringslink: {url} \n Gleder oss til ï¿½ vï¿½re med deg!";
             await _emailSender.SendEmailAsync(r.epost, subject, body);
         }
 
@@ -88,7 +88,7 @@ namespace KvarteretBackend.Controllers.Database
                 return BadRequest("Token is not valid");
             }
             _context.nytt_personal.Add(personal);
-            int rows = await _context.SaveChangesAsync();
+            var rows = await _context.SaveChangesAsync();
 
             _context.registrering.Remove(validToken[0]);
             return Ok(token);
@@ -105,7 +105,7 @@ namespace KvarteretBackend.Controllers.Database
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> SlettNyFrivillig(int id)
         {
-            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+            var nyttPersonal = await (from f in _context.nytt_personal
                                                where f.id == id
                                                select f).FirstOrDefaultAsync();
             if (nyttPersonal == null)
@@ -113,7 +113,7 @@ namespace KvarteretBackend.Controllers.Database
 
             _context.nytt_personal.Remove(nyttPersonal);
 
-            int rows = await _context.SaveChangesAsync();
+            var rows = await _context.SaveChangesAsync();
             if (rows == 0)
                 return BadRequest();
             return Ok();
@@ -123,7 +123,7 @@ namespace KvarteretBackend.Controllers.Database
         //   [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GodkjennNyFrivillig(int id)
         {
-            NyttPersonal nyttPersonal = await (from f in _context.nytt_personal
+            var nyttPersonal = await (from f in _context.nytt_personal
                                                where f.id == id
                                                select f).FirstOrDefaultAsync();
             if (nyttPersonal == null)
@@ -143,7 +143,7 @@ namespace KvarteretBackend.Controllers.Database
 
             _context.nytt_personal.Remove(nyttPersonal);
 
-            int rows = await _context.SaveChangesAsync();
+            var rows = await _context.SaveChangesAsync();
             if (rows == 0)
                 return BadRequest();
             return Ok();
@@ -153,9 +153,9 @@ namespace KvarteretBackend.Controllers.Database
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Update([FromBody] PersonalUpdateModel model)
+        public async Task<IActionResult> Update([FromBody] PersonalUpdateModel model)
         {
-            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+            var entity = await _dbSet.AsNoTracking().FirstOrDefaultAsync(e => e.id == model.id);
 
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
@@ -165,7 +165,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Update entity and check for failure
             _dbSet.Update(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -173,22 +173,21 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public Personal Get(int id)
-        {
-            return _dbSet.Find(id);
-        }
+        public Personal Get(int id) => _dbSet.Find(id);
 
         [HttpGet]
         [Authorize]
-        public List<PersonalListItemModel> GetAll()
-        {
-            return _dbSet.Select(entity => new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato, entity.telefon))
-                .OrderBy(x => x.opprettet).OrderByDescending(x => x.id).ToList();
-        }
+        public Task<List<PersonalListItemModel>> GetAll() =>
+            _dbSet
+                .OrderByDescending(x => x.opprettet)
+                .Select(entity =>
+                    new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato,
+                        entity.telefon))
+                .ToListAsync();
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
             var entity = Get(id);
 
@@ -197,7 +196,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Remove entity and check for failure
             _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();
@@ -205,26 +204,21 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public int GetPingvinSum(int id)
-        {
-            var historie = _context.historie.Where(entity => (entity.id_personal == id)).ToList();
-            int sum = 0;
-            foreach (var record in historie)
-            {
-                if (record.signert_kontrakt)
-                {
-                    sum += _context.verv.Find(record.id_verv.Value).pingvinpoeng;
-                }
-            }
-            return sum;
-        }
+        public Task<int> GetPingvinSum(int id) => 
+            _context.historie
+                .Where(entity => entity.id_personal == id && entity.signert_kontrakt)
+                .SumAsync(e => e.verv.pingvinpoeng);
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public List<HistorieListItemForPersonal> GetAllGrupper(int id)
+        public async Task<List<HistorieListItemForPersonal>> GetAllGrupper(int id)
         {
-            var historie = _context.historie.Where(entity => (entity.id_personal == id)).OrderByDescending(x => x.semester).ToList();
-            List<Historie> result = new List<Historie>();
+            var historie = await _context.historie
+                .Where(entity => entity.id_personal == id)
+                .OrderByDescending(x => x.semester)
+                .ToListAsync();
+            
+            var result = new List<Historie>();
             foreach (var record in historie)
             {
                 if (!HasGroupInList(record.id_gruppe, result))
@@ -232,46 +226,42 @@ namespace KvarteretBackend.Controllers.Database
                     result.Add(record);
                 }
             }
-            return result.Select(x => GetForPersonModel(x)).ToList();
+            return result.Select(GetForPersonModel).ToList();
         }
 
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)
         {
-            Grupper gruppe = _context.grupper.Find(historie.id_gruppe);
-            if (historie.id_verv != null)
-            {
-                Verv verv = _context.verv.Find(historie.id_verv);
-                return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, verv.id, verv.verv,
-                verv.pingvinpoeng, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
-            }
-            return new HistorieListItemForPersonal(historie.id, gruppe.id, gruppe.navn, null, null,
-                0, SemesterUtils.GetSemesterString(historie.semester), historie.signert_kontrakt);
+            var gruppe = _context.grupper.Find(historie.id_gruppe);
+            var verv = historie.id_verv != null ? _context.verv.Find(historie.id_verv) : null;
+
+            return new HistorieListItemForPersonal(
+                historie.id,
+                gruppe.id,
+                gruppe.navn,
+                verv?.id,
+                verv?.verv,
+                0,
+                SemesterUtils.GetSemesterString(historie.semester),
+                historie.signert_kontrakt
+            );
         }
 
-        private bool HasGroupInList(int groupId, List<Historie> historie)
-        {
-            bool result = false;
-            foreach (var record in historie)
-            {
-                if (record.id_gruppe == groupId)
-                {
-                    result = true;
-                    break;
-                }
-            }
-            return result;
-        }
+        /// <summary>
+        /// TODO: Improve and remove this unnecessary method
+        /// </summary>
+        private static bool HasGroupInList(int groupId, IEnumerable<Historie> historie) =>
+            historie.Any(h => h.id_gruppe == groupId);
 
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult AddKort([FromBody] PersonalKortAddModel model)
+        public async Task<IActionResult> AddKort([FromBody] PersonalKortAddModel model)
         {
             var entity = model.ToEntity();
 
             // Add entity and check for failure
             _context.personal_kort.Add(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok(entity.id);
@@ -279,21 +269,19 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public Personal_Kort GetKort(int id)
-        {
-            return _context.personal_kort.Find(id);
-        }
+        public Personal_Kort GetKort(int id) =>
+            _context.personal_kort.Find(id);
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public List<Personal_Kort> GetAllKort(int personalId)
-        {
-            return _context.personal_kort.Where(entity => entity.id_personal == personalId).ToList();
-        }
+        public Task<List<Personal_Kort>> GetAllKort(int personalId) =>
+            _context.personal_kort
+                .Where(entity => entity.id_personal == personalId)
+                .ToListAsync();
 
         [HttpGet("{kortId:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult RemoveKort(int kortId)
+        public async Task<IActionResult> RemoveKort(int kortId)
         {
             var entity = GetKort(kortId);
 
@@ -302,7 +290,7 @@ namespace KvarteretBackend.Controllers.Database
 
             // Remove entity and check for failure
             _context.personal_kort.Remove(entity);
-            var result = _context.SaveChanges();
+            var result = await _context.SaveChangesAsync();
             if (result == 0) return BadRequest(UnknownError);
 
             return Ok();

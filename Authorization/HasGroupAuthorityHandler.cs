@@ -1,3 +1,5 @@
+#nullable enable
+using System;
 using KvarteretBackend.Data;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;

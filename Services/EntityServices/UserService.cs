@@ -1,7 +1,6 @@
 ﻿using KvarteretBackend.Authorization;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
-using Microsoft.AspNetCore.Http.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -18,10 +17,10 @@ namespace KvarteretBackend.Services
 {
     public class UserService : IUserService
     {
-        private UserManager<ApplicationUser> _userManager;
-        private SignInManager<ApplicationUser> _signInManager;
-        private IPasswordHasher<ApplicationUser> _passwordHasher;
-        private Tokens _tokens;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IPasswordHasher<ApplicationUser> _passwordHasher;
+        private readonly Tokens _tokens;
 
         public UserService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IPasswordHasher<ApplicationUser> hasher, IOptions<Tokens> options)
         {
@@ -65,7 +64,7 @@ namespace KvarteretBackend.Services
         {
             var roles = await _userManager.GetRolesAsync(user);
             var role = roles.FirstOrDefault();
-            return role != null ? role : AuthConstants.Tilskuer;
+            return role ?? AuthConstants.Tilskuer;
         }
 
         public Microsoft.AspNetCore.Authentication.AuthenticationProperties ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)
@@ -126,7 +125,6 @@ namespace KvarteretBackend.Services
 
         public bool ValidateRefreshToken(string refreshToken)
         {
-            SecurityToken validatedToken;
             var validationParams = new TokenValidationParameters()
             {
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_tokens.Key)),
@@ -138,7 +136,7 @@ namespace KvarteretBackend.Services
             };
             try
             {
-                new JwtSecurityTokenHandler().ValidateToken(refreshToken, validationParams, out validatedToken);
+                new JwtSecurityTokenHandler().ValidateToken(refreshToken, validationParams, out var validatedToken);
                 return true;
             }
             catch (Exception e)
@@ -146,11 +144,6 @@ namespace KvarteretBackend.Services
                 Console.WriteLine(e.Message);
                 return false;
             }
-        }
-
-        AuthenticationProperties IUserService.ConfigureExternalAuthenticationProperties(string provider, string redirectUrl)
-        {
-            throw new NotImplementedException();
         }
     }
 }
