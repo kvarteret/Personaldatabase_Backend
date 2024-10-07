@@ -9,6 +9,7 @@ using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Services;
+using KvarteretBackend.Services.MessageSender;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -80,7 +81,7 @@ builder.Services.AddCors(options =>
         .AllowCredentials());
 });
 
-builder.Services.Configure<Email>(builder.Configuration.GetSection("Email"));
+builder.Services.Configure<SmtpEmailSettings>(builder.Configuration.GetSection("Email"));
 builder.Services.Configure<Tokens>(builder.Configuration.GetSection("Tokens"));
 
 var skipSsl = builder.Configuration.GetValue<bool>("LocalTest:skipSSL");
@@ -98,8 +99,7 @@ builder.Services.AddControllers(config =>
     });
 
 // Add application builder.Services.
-builder.Services.AddTransient<IEmailSender, MessageSender>();
-builder.Services.AddTransient<ISmsSender, MessageSender>();
+builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
 
 builder.Services.AddAuthorization(options =>

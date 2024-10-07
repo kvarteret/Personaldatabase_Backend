@@ -27,15 +27,17 @@ namespace KvarteretBackend.Controllers.Database;
 public class DigitalInternkortController : DatabaseController
 {
     private readonly IEmailSender _emailSender;
+    private readonly PersonalBildeController _personalBildeController;
 
     public DigitalInternkortController(
         KvarteretDbContext context,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authService,
         ILoggerFactory loggerFactory,
-        IEmailSender emailSender) : base(context, userManager, authService, loggerFactory)
+        IEmailSender emailSender, PersonalBildeController personalBildeController) : base(context, userManager, authService, loggerFactory)
     {
         _emailSender = emailSender;
+        _personalBildeController = personalBildeController;
     }
     
     /// <summary>
@@ -108,16 +110,29 @@ Greetings from Kvarteret!
         }
         
         // Get pingvinPoengSum
-        var pingvinPoengSum = 0;
+        var pingvinPoengSum = await _context.historie
+            .Where(entity => entity.id_personal == personal.id && entity.signert_kontrakt)
+            .SumAsync(e => e.verv.pingvinpoeng);
+        
         // Get aktiveVerv
-        var aktiveVerv = new List<InternKortVerv>();
+        var aktiveVerv = await _context.historie
+            .Where(h => h.id_personal == personal.id && h.signert_kontrakt && h.semester == SemesterUtils.GetCurrentSemester())
+            .Include(h => h.verv)
+            .Include(h => h.gruppe)
+            .Select(h => new InternKortVerv()
+            {
+                Navn = h.verv.verv,
+                Gruppe = h.verv.gruppe.navn,
+                SignertKontrakt = h.signert_kontrakt,
+            })
+            .ToListAsync();
         // Get bildeUrl sasToken for blob storage
-        var bildeUrl = "WIP";
+        var bildeUrlResult = await _personalBildeController.GetBilde(personal.id, false);
         
         // Get gyldigTil based on the latest verv
         var gyldigTil = DateTime.Now;
         
-        return new InternKortInformation()
+        return new InternKortInformation
         {
             Id = personal.id,
             Fornavn = personal.fornavn,
@@ -125,7 +140,7 @@ Greetings from Kvarteret!
             Fodselsdato = personal.fodselsdato,
             Opprettet = personal.opprettet,
             GyldigTil = gyldigTil,
-            BildeUrl = bildeUrl,
+            BildeUrl = bildeUrlResult.Value.Url,
             PingvinPoengSum = pingvinPoengSum,
             AktiveVerv = aktiveVerv,
             DagensOrd = DagensOrd.GetDagensOrd(),
