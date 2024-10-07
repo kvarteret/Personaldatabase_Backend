@@ -103,6 +103,9 @@ builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(AuthConstants.Admin, policy => policy.RequireRole(AuthConstants.Admin));
@@ -136,6 +139,8 @@ app.UseCors("CorsPolicy");
 app.UseResponseCaching(); // Must be called after UseCors
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseSwagger();
+app.UseSwaggerUI();
 
 // Populate database with required data
 DbInitializer.Initialize(

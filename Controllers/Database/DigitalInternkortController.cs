@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,9 +45,7 @@ public class DigitalInternkortController : DatabaseController
     /// The first step in the process of setting up the internkort app, request an access token by email.
     /// This will look for personal with the email and send an email with the accessToken to the email.
     /// </summary>
-    /// <param name="email"></param>
-    /// api/DigitalInternkort/AccessToken
-    [HttpPost("AccessToken")]
+    [HttpPost]
     public async Task<IActionResult> RequestAccessTokenOnEmail(DigitalInternKortRequest req)
     {
         if (string.IsNullOrEmpty(req.Email))
@@ -109,9 +108,8 @@ Greetings from Kvarteret!
 
     /// <summary>
     /// Get the internkort information based on the accessToken and email.
-    /// api/DigitalInternkort
     /// </summary>
-    [HttpGet("")]
+    [HttpGet]
     public async Task<ActionResult<InternKortInformation>> GetInternkortInformation(DigitalInternKortRequest req)
     {
         var personal = await _context.personal.FirstOrDefaultAsync(p => p.epost == req.Email && p.InternKortAccessToken == req.AccessToken);
@@ -200,6 +198,6 @@ public class InternKortVerv
 
 public class DigitalInternKortRequest
 {
-    public string Email { get; set; }
-    public string AccessToken { get; set; }
+    public string Email { get; set; } = null!;
+    public string? AccessToken { get; set; }
 }
