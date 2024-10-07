@@ -27,17 +27,17 @@ namespace KvarteretBackend.Controllers.Database;
 public class DigitalInternkortController : DatabaseController
 {
     private readonly IEmailSender _emailSender;
-    private readonly PersonalBildeController _personalBildeController;
+    private readonly IPersonalBildeService _personalBildeService;
 
     public DigitalInternkortController(
         KvarteretDbContext context,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authService,
         ILoggerFactory loggerFactory,
-        IEmailSender emailSender, PersonalBildeController personalBildeController) : base(context, userManager, authService, loggerFactory)
+        IEmailSender emailSender, IPersonalBildeService personalBildeService) : base(context, userManager, authService, loggerFactory)
     {
         _emailSender = emailSender;
-        _personalBildeController = personalBildeController;
+        _personalBildeService = personalBildeService;
     }
     
     /// <summary>
@@ -127,7 +127,7 @@ Greetings from Kvarteret!
             })
             .ToListAsync();
         // Get bildeUrl sasToken for blob storage
-        var bildeUrlResult = await _personalBildeController.GetBilde(personal.id, false);
+        var bildeUrlResult = await _personalBildeService.GetImageSasFromPersonalId(personal.id);
         
         // Get gyldigTil based on the latest verv
         var gyldigTil = DateTime.Now;
@@ -140,7 +140,7 @@ Greetings from Kvarteret!
             Fodselsdato = personal.fodselsdato,
             Opprettet = personal.opprettet,
             GyldigTil = gyldigTil,
-            BildeUrl = bildeUrlResult.Value.Url,
+            BildeUrl = bildeUrlResult?.Url,
             PingvinPoengSum = pingvinPoengSum,
             AktiveVerv = aktiveVerv,
             DagensOrd = DagensOrd.GetDagensOrd(),

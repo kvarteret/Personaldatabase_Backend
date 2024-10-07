@@ -101,6 +101,7 @@ builder.Services.AddControllers(config =>
 // Add application builder.Services.
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
+builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
 
 builder.Services.AddAuthorization(options =>
 {
