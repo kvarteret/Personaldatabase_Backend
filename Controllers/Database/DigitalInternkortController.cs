@@ -45,11 +45,17 @@ public class DigitalInternkortController : DatabaseController
     /// This will look for personal with the email and send an email with the accessToken to the email.
     /// </summary>
     /// <param name="email"></param>
-    [HttpPost]
-    public async Task<IActionResult> RequestAccessTokenOnEmail([FromBody] string email)
+    /// api/DigitalInternkort/AccessToken
+    [HttpPost("AccessToken")]
+    public async Task<IActionResult> RequestAccessTokenOnEmail(DigitalInternKortRequest req)
     {
+        if (string.IsNullOrEmpty(req.Email))
+        {
+            return BadRequest("Email is required.");
+        }
+        
         // Could have used firstOrDefault, but we want to make sure that there is only one user with the email
-        var personal = await _context.personal.Where(p => p.epost == email).ToListAsync();
+        var personal = await _context.personal.Where(p => p.epost == req.Email).ToListAsync();
         if (personal.Count > 1)
         {
             return BadRequest("Multiple users with the same email, please contact your group leader to correct it.");
@@ -95,15 +101,20 @@ If the link does not work, copy and paste the following code into the Internkort
 
 Greetings from Kvarteret!
 ";
-        await _emailSender.SendEmailAsync(email, "Kvarteret Internkort is ready for you", body);
+        await _emailSender.SendEmailAsync(req.Email, "Kvarteret Internkort is ready for you", body);
 
         return Ok();
     }
-    
-    [HttpGet]
-    public async Task<ActionResult<InternKortInformation>> GetInternkortInformation([FromBody] string email, [FromBody] string accessToken)
+
+
+    /// <summary>
+    /// Get the internkort information based on the accessToken and email.
+    /// api/DigitalInternkort
+    /// </summary>
+    [HttpGet("")]
+    public async Task<ActionResult<InternKortInformation>> GetInternkortInformation(DigitalInternKortRequest req)
     {
-        var personal = await _context.personal.FirstOrDefaultAsync(p => p.epost == email && p.InternKortAccessToken == accessToken);
+        var personal = await _context.personal.FirstOrDefaultAsync(p => p.epost == req.Email && p.InternKortAccessToken == req.AccessToken);
         if (personal == null)
         {
             return BadRequest("Unable to find personal with this email and accessToken. Please try logging out and request a new accessToken by email. If the problem persists, contact your group leader.");
@@ -185,4 +196,10 @@ public class InternKortVerv
     /// A verv is not valid if contract is not signed
     /// </summary>
     public bool SignertKontrakt { get; set; }
+}
+
+public class DigitalInternKortRequest
+{
+    public string Email { get; set; }
+    public string AccessToken { get; set; }
 }
