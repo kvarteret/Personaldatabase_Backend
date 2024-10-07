@@ -46,7 +46,7 @@ public class DigitalInternkortController : DatabaseController
     /// This will look for personal with the email and send an email with the accessToken to the email.
     /// </summary>
     [HttpPost]
-    public async Task<IActionResult> RequestAccessTokenOnEmail(DigitalInternKortRequest req)
+    public async Task<IActionResult> RequestAccessTokenOnEmail([FromBody] DigitalInternKortRequest req)
     {
         if (string.IsNullOrEmpty(req.Email))
         {
@@ -110,7 +110,7 @@ Greetings from Kvarteret!
     /// Get the internkort information based on the accessToken and email.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<InternKortInformation>> GetInternkortInformation(DigitalInternKortRequest req)
+    public async Task<ActionResult<InternKortInformation>> GetInternkortInformation([FromBody] DigitalInternKortRequest req)
     {
         var personal = await _context.personal.FirstOrDefaultAsync(p => p.epost == req.Email && p.InternKortAccessToken == req.AccessToken);
         if (personal == null)
