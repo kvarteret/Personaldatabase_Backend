@@ -145,9 +145,6 @@ public class DigitalInternkortController : DatabaseController
         // Get bildeUrl sasToken for blob storage
         var bildeUrlResult = await _personalBildeService.GetImageSasFromPersonalId(personal.id);
         
-        // Get gyldigTil based on the latest verv
-        var gyldigTil = DateTime.Now;
-        
         return new InternKortInformation
         {
             Id = personal.id,
@@ -155,7 +152,7 @@ public class DigitalInternkortController : DatabaseController
             Etternavn = personal.etternavn,
             Fodselsdato = personal.fodselsdato,
             Opprettet = personal.opprettet,
-            GyldigTil = gyldigTil,
+            GyldigTil = DateTime.Now + TimeSpan.FromDays(7),
             BildeUrl = bildeUrlResult?.Url,
             PingvinPoengSum = pingvinPoengSum,
             AktiveVerv = aktiveVerv,
