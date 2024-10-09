@@ -19,12 +19,10 @@ public class EmailSenderTests
         var options = new SmtpEmailSettings()
         {
             Server = "smtp.gmail.com",
-            Port = 587,
             SenderName = "Kvarteret Internbevis",
             SenderEmail = "noreply@kvarteret.no",
             Account = "noreply@kvarteret.no",
-            Password = "PASSWORD",
-            UseSsl = true,
+            Password = "<PASSWORD>",
         };
 
         var optionsMock = new Mock<IOptions<SmtpEmailSettings>>();

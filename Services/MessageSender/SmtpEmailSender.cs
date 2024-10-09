@@ -30,7 +30,7 @@ namespace KvarteretBackend.Services.MessageSender
             };
 
             using var client = new SmtpClient();
-            await client.ConnectAsync(_options.Account, _options.Port, SecureSocketOptions.StartTls);
+            await client.ConnectAsync(_options.Server, 587, SecureSocketOptions.StartTls);
             await client.AuthenticateAsync(_options.Account, _options.Password);
 
             await client.SendAsync(mail);
