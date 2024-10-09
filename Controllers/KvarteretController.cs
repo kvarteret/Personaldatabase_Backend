@@ -31,6 +31,7 @@ namespace KvarteretBackend.Controllers
 
         #region Helpers
 
+        [NonAction]
         public async Task<bool> GroupAdminIsAuthorized(int groupId)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);

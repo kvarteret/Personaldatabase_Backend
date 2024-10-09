@@ -12,10 +12,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Azure.Storage;
-using Azure.Storage.Blobs;
-using Azure.Storage.Sas;
-using Microsoft.Extensions.Configuration;
+using KvarteretBackend.Services;
 
 namespace KvarteretBackend.Controllers.Database
 {
@@ -23,19 +20,18 @@ namespace KvarteretBackend.Controllers.Database
     public class PersonalBildeController : DatabaseController
     {
         private readonly DbSet<Personal_Bilde> _dbSet;
-        private readonly IConfiguration _configuration;
         private const string ImageDirectory = "img";
+        private readonly IPersonalBildeService _personalBildeService;
 
         public PersonalBildeController(
-            IConfiguration configuration,
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
+            ILoggerFactory loggerFactory, IPersonalBildeService personalBildeService) : base(context, userManager, authService, loggerFactory)
         {
+            _personalBildeService = personalBildeService;
             CreateDirectory();
             _dbSet = _context.personal_bilde;
-            _configuration = configuration;
         }
 
         private static void CreateDirectory()
@@ -98,59 +94,16 @@ namespace KvarteretBackend.Controllers.Database
             return BadRequest(UnknownError);
         }
 
-        [Obsolete("2024: I don't think this is used anywhere, cant find any references in frontend code.")]
-        [HttpGet("{imageName}")]
-        [Authorize]
-        public IActionResult ImageExists(string imageName)
-        {
-            return Ok(System.IO.File.Exists(ImageDirectory + "/" + imageName));
-        }
-
-        [Obsolete("2024: I don't think this is used anywhere, cant find any references in frontend code. GetBilde is used instead.")]
-        [HttpGet("{personalId:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult DownloadBilde(int personalId)
-        {
-            var bilde = _dbSet.Find(personalId);
-            if (bilde != null)
-            {
-                var imagePath = ImageDirectory + "/" + bilde.sha1 + "." + bilde.filetype;
-                if (System.IO.File.Exists(imagePath))
-                {
-                    // TODO: FIX THIS
-                    /*Configuration.Default.AddImageFormat(new JpegFormat());
-                    Configuration.Default.AddImageFormat(new PngFormat());
-                    Image<SixLabors.ImageSharp.Rgba32> image = Image.Load(imagePath);
-                    using (MemoryStream m = new MemoryStream())
-                    {
-                        image.Save(m, image.CurrentImageFormat);
-                        string typeOut = "image/jpeg";
-                        if (bilde.filetype == "png")
-                        {
-                            typeOut = "image/png";
-                        }
-                        string personalName = _context.personal.Find(bilde.id_personal).GetFullName();
-                        FileContentResult result = new FileContentResult(m.ToArray(), typeOut)
-                        {
-                            FileDownloadName = personalName + " - Profilbilde"
-                        };
-                        return result;
-                    }*/
-                }
-            }
-            return NoContent();
-        }
-
         [HttpGet("{personalId:int}/{thumb:bool}")]
         [Authorize]
         public async Task<ActionResult<Image>> GetBilde(int personalId, bool thumb)
         {
             try
             {
-                var bilde = await _dbSet.FindAsync(personalId);
-                if (bilde == null) return NotFound(EntityDoesNotExist);
+                var sasUrl = await _personalBildeService.GetImageSasFromPersonalId(personalId);
+                if (sasUrl == null) return NotFound(EntityDoesNotExist);
                 
-                return Ok(await GetImageSasFromAzureBlob(bilde.sha1 + "." + bilde.filetype));
+                return Ok(sasUrl);
             }
             catch (Exception e)
             {
@@ -180,62 +133,6 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        /// <summary>
-        /// Creates a shared access signature for the image in Azure Blob Storage
-        /// This SaS token is used to access the image from the frontend.
-        /// </summary>
-        /// <param name="blobId">The id of the image stored in azure blob storage</param>
-        /// <returns></returns>
-        private Task<Image> GetImageSasFromAzureBlob(string blobId)
-        {
-            var blobServiceClient = GetBlobServiceClient();
-            var containerClient = blobServiceClient.GetBlobContainerClient("images");
-
-            var blobClient = containerClient.GetBlobClient(blobId);
-
-            var sasBuilder = new BlobSasBuilder
-            {
-                BlobContainerName = blobClient.BlobContainerName,
-                BlobName = blobClient.Name,
-                Resource = "b",
-                StartsOn = DateTimeOffset.UtcNow,
-                ExpiresOn = DateTimeOffset.UtcNow.AddDays(1),
-            };
-            
-            sasBuilder.SetPermissions(BlobSasPermissions.Read);
-
-            var storageSharedKeyCredential = new StorageSharedKeyCredential(
-                blobClient.AccountName,
-                _configuration.GetSection("Keys")
-                    .GetValue<string>("AzureBlobStorage")
-            );
-            
-            var uriBuilder = new BlobUriBuilder(blobClient.Uri)
-            {
-                Sas = sasBuilder.ToSasQueryParameters(
-                    storageSharedKeyCredential
-                ),
-            };
-            
-            return Task.FromResult(new Image(uriBuilder.ToUri().ToString()));
-        }
-
-
-        /// <summary>
-        /// Class used to represent an image in the frontend
-        /// Tells the frontend where to find the image
-        /// </summary>
-        public class Image
-        {
-            public string Filetype { get; set; }
-            public string Url { get; set; }
-
-            public Image(string sasUri)
-            {
-                Filetype = "azure";
-                Url = sasUri;
-            }
-        }
 
         /// <summary>
         /// Uploads to Azure Blob Storage and returns the file extension of the uploaded file.
@@ -245,21 +142,16 @@ namespace KvarteretBackend.Controllers.Database
         /// <returns>".png" or ".jpg" for example</returns>
         private async Task<string?> UploadHttpFormFileToAzure(string fileName)
         {
-            var blobServiceClient = GetBlobServiceClient();
-            var containerClient = blobServiceClient.GetBlobContainerClient("images");
-
             string? fileExtension = null;
             if (ModelState.IsValid)
             {
-                var files = HttpContext.Request.Form.Files;
-
-                var image = files.FirstOrDefault();
+                var image = HttpContext.Request.Form.Files.FirstOrDefault();
                 if (image != null && image.Length > 0)
                 {
                     fileExtension = Path.GetExtension(image.FileName);
                     var imageName = fileName + fileExtension;
                     
-                    await containerClient.UploadBlobAsync(imageName, image.OpenReadStream());
+                    await _personalBildeService.UploadImage(imageName, image);
                 }
             }
             else
@@ -272,28 +164,6 @@ namespace KvarteretBackend.Controllers.Database
             }
 
             return fileExtension;
-        }
-
-        private BlobServiceClient GetBlobServiceClient()
-        {
-            var connectionString = _configuration.GetConnectionString("AzureBlobStorage");
-            if (connectionString == null)
-            {
-                throw new NullReferenceException("AzureBlobStorage connection string is null");
-            }
-            try
-            {
-                return new BlobServiceClient(connectionString);
-            }
-            catch (Exception e)
-            {
-                _logger.LogCritical(e,
-                    "Failed to get BlobServiceClient using connection string: \'{ConnectionStringStart}\'...\'{ConnectionStringEnd}\'",
-                    connectionString[..5],
-                    connectionString[^5..]
-                );
-                throw;
-            }
         }
     }
 }
