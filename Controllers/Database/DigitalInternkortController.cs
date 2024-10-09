@@ -77,29 +77,36 @@ public class DigitalInternkortController : DatabaseController
         }
         var accessToken = person.InternKortAccessToken;
         // Send the accessToken to the email with link directly into the internkort app
-        var body = @$"
-Ditt Internkort er klart til bruk.
-Klikk på lenken under for å gå direkte til Internkort-appen og logge inn.
-
-<a href='https://internkort.kvarteret.no/?accessToken={accessToken}'>https://internkort.kvarteret.no/?accessToken={accessToken}</a>
-
-Virker ikke lenken, kopier og lim inn følgende kode i Internkort-appen.
-
-{accessToken}
-
-English:
-
-Your digital interncard is ready for use.
-Click the link below to go directly to the Internkort app and log in.
-
-<a href='https://internkort.kvarteret.no/?accessToken={accessToken}'>https://internkort.kvarteret.no/?accessToken={accessToken}</a>
-
-If the link does not work, copy and paste the following code into the Internkort app.
-
-{accessToken}
-
-Greetings from Kvarteret!
-";
+        var body = $"""
+                    Ditt Internkort er klart til bruk.
+                    <br>
+                    Klikk på lenken under for å gå direkte til Internkort-appen og logge inn.
+                    <br>
+                    <a href='https://internkort.kvarteret.no/?accessToken={accessToken}'>https://internkort.kvarteret.no/?accessToken={accessToken}</a>
+                    <br>
+                    <br>
+                    Virker ikke lenken, kopier og lim inn følgende kode i Internkort-appen.
+                    <br>
+                    {accessToken}
+                    <br>
+                    <br>
+                    English:
+                    <br>
+                    Your digital interncard is ready for use.
+                    <br>
+                    Click the link below to go directly to the Internkort app and log in.
+                    <br>
+                    <a href='https://internkort.kvarteret.no/?accessToken={accessToken}'>https://internkort.kvarteret.no/?accessToken={accessToken}</a>
+                    <br>
+                    <br>
+                    If the link does not work, copy and paste the following code into the Internkort app.
+                    <br>
+                    {accessToken}
+                    <br>
+                    <br>
+                    <br>
+                    Looking forward to see you at Kvarteret!
+                    """;
         await _emailSender.SendEmailAsync(req.Email, "Kvarteret Internkort is ready for you", body);
 
         return Ok();
