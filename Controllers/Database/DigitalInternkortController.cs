@@ -109,7 +109,7 @@ Greetings from Kvarteret!
     /// <summary>
     /// Get the internkort information based on the accessToken and email.
     /// </summary>
-    [HttpGet]
+    [HttpPost]
     public async Task<ActionResult<InternKortInformation>> GetInternkortInformation([FromBody] DigitalInternKortRequest req)
     {
         var personal = await _context.personal.FirstOrDefaultAsync(p => p.epost == req.Email && p.InternKortAccessToken == req.AccessToken);
