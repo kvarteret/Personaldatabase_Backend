@@ -30,8 +30,8 @@ jobs:
         uses: docker/build-push-action@v4
         with:
           context: .
-          #   push: ${{ github.ref == 'refs/heads/main' }} # Only push if the branch is main
-          push: true # Remove this line if you want to push only on main branch
+          push: ${{ github.ref == 'refs/heads/master' }} # Only push if the branch is main
+          # push: true # Remove this line if you want to push only on main branch
           tags: dakit/personaldatabase-backend:latest
           build-args: |
             APP_BUILD_DATE=${{ github.event.repository.updated_at }}
