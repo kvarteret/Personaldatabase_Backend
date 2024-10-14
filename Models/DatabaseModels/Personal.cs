@@ -52,7 +52,7 @@ namespace KvarteretBackend.Models.Database
 
         public string gateadresse { get; set; }
 
-        public string postnummerid { get; set; }
+        public int? postnummerid { get; set; }
 
         public string telefon { get; set; }
     }
@@ -74,7 +74,7 @@ namespace KvarteretBackend.Models.Database
 
         public string gateadresse { get; set; }
 
-        public string postnummerid { get; set; }
+        public int? postnummerid { get; set; }
 
         public string telefon { get; set; }
 
@@ -87,7 +87,7 @@ namespace KvarteretBackend.Models.Database
             entity.fodselsdato = DateTime.Parse(fodselsdato);
             entity.gateadresse = gateadresse;
             entity.telefon = telefon;
-            entity.postnummerid = int.TryParse(postnummerid, out var num) ? num : 0000;
+            entity.postnummerid = postnummerid;
             
             return entity;
         }
