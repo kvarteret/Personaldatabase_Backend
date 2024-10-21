@@ -238,7 +238,7 @@ namespace KvarteretBackend.Controllers.Identity
                        Click the link to reset password:
                        <br>
                        <br>
-                       <a href='https://personal.kvarteret.no/#/reset-passord?kode={code}' target='_blank'>https://personal.kvarteret.no/#/reset-passord?kode={code}</a>
+                       <a href='https://personal.kvarteret.no/#/reset-passord?username={user.UserName}&kode={code}' target='_blank'>https://personal.kvarteret.no/#/reset-passord?username={user.UserName}&kode={code}</a>
                        <br>
                        <br>
                        If the link does not work; copy the following code into the reset password form:
