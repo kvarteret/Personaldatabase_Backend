@@ -21,7 +21,7 @@ namespace KvarteretBackend.Models.Database
         public string telefon { get; set; }
         
         /// <summary>
-        /// Used for digital internkort in order to let the user access name, picture, active verv and pingvinPoengSum
+        /// Used for digital internbevis in order to let the user access name, picture, active verv and pingvinPoengSum
         /// from the frontend without having to setup manual username and password.
         /// </summary>
         public string? InternKortAccessToken { get; set; }
