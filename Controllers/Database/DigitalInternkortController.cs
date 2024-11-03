@@ -140,6 +140,7 @@ public class DigitalInternkortController : DatabaseController
                 Navn = h.verv.verv,
                 Gruppe = h.verv.gruppe.navn,
                 SignertKontrakt = h.signert_kontrakt,
+                Trinn = TrinnManager.GetTrinnForGruppe(h.verv.gruppe.navn)
             })
             .ToListAsync();
         // Get bildeUrl sasToken for blob storage
@@ -194,6 +195,7 @@ public class InternKortVerv
 {
     public string Navn { get; set; }
     public string Gruppe { get; set; }
+    public int Trinn { get; set; }
     /// <summary>
     /// A verv is not valid if contract is not signed
     /// </summary>
