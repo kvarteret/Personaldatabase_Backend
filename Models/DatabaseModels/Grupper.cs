@@ -12,10 +12,19 @@ namespace KvarteretBackend.Models.Database
         public int aktiv_til_og_med { get; set; }
         public int? id_overgruppe { get; set; }
 
-        public Grupper() : base()
+        /// <summary>
+        /// 4 levels of discount for the different groups
+        /// 3 -> Internal groups in Kvarteret. Ex: Vakt, PR-Etaten, Kraftetaten
+        /// 2 -> BORG-medlemmer. Ex: Studentkoret Blandede Akademikere, Arme Riddere, Sirenene
+        /// 1 -> Student discount
+        /// 4 -> External groups with discount. Ex: friByte, BSTV, SRIB
+        /// </summary>
+        public int? rabatt_trinn { get; set; } = 1;
+
+        public Grupper()
         {
-            this.aktiv = true;
-            this.aktiv_til_og_med = 0;
+            aktiv = true;
+            aktiv_til_og_med = 0;
         }
     }
 
@@ -41,6 +50,8 @@ namespace KvarteretBackend.Models.Database
         public int aktiv_til_og_med { get; set; }
 
         public int? id_overgruppe { get; set; }
+        /// <inheritdoc cref="KvarteretBackend.Models.Database.Grupper.rabatt_trinn"/>
+        public int? rabatt_trinn { get; set; }
 
         public override Grupper UpdateEntityFromModel(Grupper entity)
         {
@@ -50,6 +61,7 @@ namespace KvarteretBackend.Models.Database
             entity.aktiv_til_og_med = aktiv_til_og_med;
             entity.id_overgruppe = id_overgruppe;
             entity.opprettet = DateTime.Now;
+            entity.rabatt_trinn = rabatt_trinn;
             return entity;
         }
     }

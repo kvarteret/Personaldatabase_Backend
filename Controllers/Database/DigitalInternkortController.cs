@@ -140,6 +140,7 @@ public class DigitalInternkortController : DatabaseController
                 Navn = h.verv.verv,
                 Gruppe = h.verv.gruppe.navn,
                 SignertKontrakt = h.signert_kontrakt,
+                RabattTrinn = h.verv.gruppe.rabatt_trinn ?? 1,
             })
             .ToListAsync();
         // Get bildeUrl sasToken for blob storage
@@ -178,7 +179,7 @@ public class InternKortInformation
     public DateTime Opprettet { get; set; }
     
     public DateTime GyldigTil { get; set; }
-    public string BildeUrl { get; set; }
+    public string? BildeUrl { get; set; }
     /// <summary>
     /// Total sum of pingvinPoeng from all active and historical verv
     /// </summary>
@@ -194,6 +195,14 @@ public class InternKortVerv
 {
     public string Navn { get; set; }
     public string Gruppe { get; set; }
+    /// <summary>
+    /// 4 levels of discount for the different groups
+    /// 3 -> Internal groups in Kvarteret. Ex: Vakt, PR-Etaten, Kraftetaten
+    /// 2 -> BORG-medlemmer. Ex: Studentkoret Blandede Akademikere, Arme Riddere, Sirenene
+    /// 1 -> Student discount
+    /// 4 -> External groups with discount. Ex: friByte, BSTV, SRIB
+    /// </summary>
+    public int RabattTrinn { get; set; }
     /// <summary>
     /// A verv is not valid if contract is not signed
     /// </summary>
