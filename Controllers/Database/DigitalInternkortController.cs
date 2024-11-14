@@ -140,7 +140,7 @@ public class DigitalInternkortController : DatabaseController
                 Navn = h.verv.verv,
                 Gruppe = h.verv.gruppe.navn,
                 SignertKontrakt = h.signert_kontrakt,
-                RabattTrinn = h.verv.gruppe.rabatt_trinn ?? 1,
+                RabattTrinn = h.verv.gruppe.rabatt_trinn,
             })
             .ToListAsync();
         // Get bildeUrl sasToken for blob storage
@@ -202,7 +202,7 @@ public class InternKortVerv
     /// 1 -> Student discount
     /// 4 -> External groups with discount. Ex: friByte, BSTV, SRIB
     /// </summary>
-    public int RabattTrinn { get; set; }
+    public int? RabattTrinn { get; set; }
     /// <summary>
     /// A verv is not valid if contract is not signed
     /// </summary>

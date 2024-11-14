@@ -16,10 +16,11 @@ namespace KvarteretBackend.Models.Database
         /// 4 levels of discount for the different groups
         /// 3 -> Internal groups in Kvarteret. Ex: Vakt, PR-Etaten, Kraftetaten
         /// 2 -> BORG-medlemmer. Ex: Studentkoret Blandede Akademikere, Arme Riddere, Sirenene
-        /// 1 -> Student discount
-        /// 4 -> External groups with discount. Ex: friByte, BSTV, SRIB
+        /// 0 -> External groups with discount. Ex: friByte, BSTV, SRIB
+        /// 1 -> Student discount & DORG-medlemmer
+        /// null -> No discount
         /// </summary>
-        public int? rabatt_trinn { get; set; } = 1;
+        public int? rabatt_trinn { get; set; } = null;
 
         public Grupper()
         {
