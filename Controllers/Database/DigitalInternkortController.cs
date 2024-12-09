@@ -132,7 +132,7 @@ public class DigitalInternkortController : DatabaseController
         
         // Get aktiveVerv
         var aktiveVerv = await _context.historie
-            .Where(h => h.id_personal == personal.id && h.signert_kontrakt && h.semester == SemesterUtils.GetCurrentSemester())
+            .Where(h => h.id_personal == personal.id && h.signert_kontrakt && h.semester == SemesterUtils.GetCurrentSemester(null))
             .Include(h => h.verv)
             .Include(h => h.gruppe)
             .Select(h => new InternKortVerv()

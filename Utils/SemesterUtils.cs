@@ -4,22 +4,33 @@ namespace KvarteretBackend.Utils
 {
     public static class SemesterUtils
     {
-        // Semester = Year * 10 + (1 if spring, 2 if fall)
-        // Spring goes from 1/12 to 31/5
-        // Fall goes from 1/6 to 30/11
-        public static int GetCurrentSemester()
+        
+        /// <summary>
+        /// Semester = Year * 10 + (1 if spring, 2 if fall)
+        /// Spring goes from 01/01 to 30/06
+        /// Fall goes from 01/07 to 31/12
+        /// </summary>
+        /// <param name="dateTime"></param>
+        /// <returns>"[YEAR][SEMESTER]" ex: "20251"</returns>
+        public static int GetCurrentSemester(DateTime? dateTime = null)
         {
-            var result = DateTime.Now.Year * 10 + 1;
-            if (DateTime.Now.Month > 5) result++;
-            if (DateTime.Now.Month > 11) result += 9;
-            return result;
+            var (year, month, _) = dateTime ?? DateTime.Now;
+            var semester = month <= 6 ? 1 : 2;
+            return year * 10 + semester;
         }
 
-        public static bool IsValidSemester(int semester)
-        {
-            return semester > 19900 && semester < GetCurrentSemester() + 1;
-        }
+        /// <summary>
+        /// Not sure why this is needed.
+        /// I think the intention is to not set semester to a future date.
+        /// </summary>
+        public static bool IsValidSemester(int semester) =>
+            semester > 19900 && semester < GetCurrentSemester() + 1;
 
+        /// <summary>
+        /// Converts semester in to string
+        /// </summary>
+        /// <param name="semester"></param>
+        /// <returns>Ex: `2025 Vår` or `2024 Høst`</returns>
         public static string GetSemesterString(int semester)
         {
             if (semester == 0)
@@ -36,8 +47,6 @@ namespace KvarteretBackend.Utils
                     break;
                 case 2:
                     season = "Høst";
-                    break;
-                default:
                     break;
             }
             return year + " " + season;
