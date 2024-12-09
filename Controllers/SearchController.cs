@@ -127,7 +127,7 @@ namespace KvarteretBackend.Controllers
             {
                 historie = _context.historie.Where(entity =>
                         ids.Contains(entity.id_personal) &&
-                        entity.semester == SemesterUtils.GetCurrentSemester())
+                        entity.semester == SemesterUtils.GetCurrentSemester(null))
                     .ToList();
             }
             else
@@ -169,7 +169,7 @@ namespace KvarteretBackend.Controllers
             var historie = new List<Historie>();
             if (onlyCurrent)
             {
-                historie = _context.historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester()).ToList();
+                historie = _context.historie.Where(entity => ids.Contains(entity.id_personal) && entity.semester == SemesterUtils.GetCurrentSemester(null)).ToList();
             }
             else
             {

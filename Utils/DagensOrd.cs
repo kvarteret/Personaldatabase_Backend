@@ -1,23 +1,14 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace KvarteretBackend.Utils
 {
     /// <summary>
     /// Small utility class to get a random word for the day.
-    /// NB: It will change at 00:00 UTC every day.
-    /// TODO: Ensure it does not change before 04:00 norwegian time.
-    /// TODO: Add more words.
-    /// TODO: Unit test it.
     /// </summary>
     public static class DagensOrd
     {
-        public static string GetDagensOrd()
-        {
-            string[] art =
-            {
+        private static readonly string[] species =
+            [
                 "bug",
                 "mordi",
                 "adelie",
@@ -47,15 +38,50 @@ namespace KvarteretBackend.Utils
                 "øl",
                 "vin",
                 "løpe",
-                "steke",
                 "party",
                 "intern",
-            };
-            var date = DateTime.Today;
-            var seed = date.GetHashCode();
-            var i = Math.Abs(seed % art.Length);
+                "kaffe",
+                "te",
+                "kake",
+                "pizza",
+                "burger",
+                "pasta",
+                "taco",
+                "sushi",
+                "standup",
+                "konsert",
+                "quiz",
+                "mikro",
+                "økonomi",
+                "fysikk",
+                "matte",
+                "kjemi",
+                "biologi",
+                "informatikk",
+                "humaniora",
+                "kor",
+            ];
 
-            return art[i] + "pingvin";
+        /// <summary>
+        /// Get a random penguin word for the day.
+        /// </summary>
+        /// <returns>Ex: `bøylepingvin`</returns>
+        public static string GetDagensOrd()
+        {
+            DateTime utcNow = DateTime.UtcNow;
+            DateTime today = utcNow.Date;
+
+            // Ensure the word does not change before 05:00 UTC
+            if (utcNow < today.AddHours(5))
+            {
+                today = today.AddDays(-1);
+            }
+
+            Random random = new(today.GetHashCode());
+            int index = random.Next(species.Length);
+
+
+            return species[index] + "pingvin";
         }
     }
 }
