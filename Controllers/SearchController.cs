@@ -37,6 +37,7 @@ namespace KvarteretBackend.Controllers
         [Authorize]
         public async Task<List<PersonalListItemModel>> GetSearchResults(AdvancedSearch query)
         {
+            _logger.LogInformation("Searching for personal with query: {@Query}", query);
             var ids = _context.personal
                 .Where(p => query.fodselFor == null || p.fodselsdato < query.fodselFor)
                 .Where(p => query.fodselEtter == null || p.fodselsdato > query.fodselEtter)
@@ -68,40 +69,15 @@ namespace KvarteretBackend.Controllers
                 ids = GetEkskluderKursIds(query.ekskluderKurs, ids);
             }
 
-            var pingvinpoeng = AggregateCalculations.GetPingvinSummer(ids, _context);
-            var sisteSemester = AggregateCalculations.GetSisteSemester(ids, _context);
-            if (query.pingvinPoengUnder.HasValue || query.pingvinPoengOver.HasValue)
+            var pingvinPoeng = await AggregateCalculations.GetPingvinSummer(ids, _context);
+            var sisteSemester = await AggregateCalculations.GetSisteSemester(ids, _context);
+            if (query.pingvinPoengUnder.HasValue)
             {
-                if (query.pingvinPoengUnder.HasValue)
-                {
-                    var idsToRemove = new List<int>();
-                    foreach (var id in ids)
-                    {
-                        if (pingvinpoeng[id] >= query.pingvinPoengUnder)
-                        {
-                            idsToRemove.Add(id);
-                        }
-                    }
-                    foreach (var id in idsToRemove)
-                    {
-                        ids.Remove(id);
-                    }
-                }
-                if (query.pingvinPoengOver.HasValue)
-                {
-                    var idsToRemove = new List<int>();
-                    foreach (var id in ids)
-                    {
-                        if (pingvinpoeng[id] <= query.pingvinPoengOver)
-                        {
-                            idsToRemove.Add(id);
-                        }
-                    }
-                    foreach (var id in idsToRemove)
-                    {
-                        ids.Remove(id);
-                    }
-                }
+                ids.RemoveWhere(id => pingvinPoeng[id] >= query.pingvinPoengUnder);
+            }
+            if (query.pingvinPoengOver.HasValue)
+            {
+                ids.RemoveWhere(id => pingvinPoeng[id] <= query.pingvinPoengOver);
             }
 
             return await _context.personal
@@ -111,7 +87,7 @@ namespace KvarteretBackend.Controllers
                     x.id,
                     x.fornavn,
                     x.etternavn,
-                    pingvinpoeng[x.id],
+                    pingvinPoeng[x.id],
                     sisteSemester[x.id],
                     x.fodselsdato,
                     x.telefon
@@ -122,7 +98,7 @@ namespace KvarteretBackend.Controllers
         private HashSet<int> GetInkluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)
         {
             var juncts = new List<HashSet<int>>();
-            var historie = new List<Historie>();
+            List<Historie> historie;
             if (onlyCurrent)
             {
                 historie = _context.historie.Where(entity =>

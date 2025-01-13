@@ -1,49 +1,35 @@
 ﻿using KvarteretBackend.Data;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Utils
 {
     public static class AggregateCalculations
     {
-        public static Dictionary<int, int> GetPingvinSummer(HashSet<int> ids, KvarteretDbContext context)
+        public static async Task<Dictionary<int, int>> GetPingvinSummer(HashSet<int> ids, KvarteretDbContext context)
         {
-            var result = new Dictionary<int, int>();
-            foreach (var id in ids)
+            var result = ids.ToDictionary(id => id, id => 0);
+            var allSignedHistory = await context.historie
+                .Where(entity => ids.Contains(entity.id_personal))
+                .Where(entity => entity.signert_kontrakt && entity.id_verv != null)
+                .ToListAsync();
+            var vervsummer = await context.verv.ToDictionaryAsync(verv => verv.id, verv => verv.pingvinpoeng);
+            foreach (var historie in allSignedHistory)
             {
-                result.Add(id, 0);
-            }
-            var allHistorie = context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
-            var vervsummer = new Dictionary<int, int>();
-            var alleVerv = context.verv.ToList();
-            foreach (var verv in alleVerv)
-            {
-                vervsummer.Add(verv.id, verv.pingvinpoeng);
-            }
-            foreach (var historie in allHistorie)
-            {
-                if (historie.signert_kontrakt && historie.id_verv.HasValue)
-                {
-                    result[historie.id_personal] += vervsummer[historie.id_verv.Value];
-                }
+                result[historie.id_personal] += vervsummer[historie.id_verv.Value];
             }
             return result;
         }
 
-        public static Dictionary<int, int> GetSisteSemester(HashSet<int> ids, KvarteretDbContext context)
+        public static async Task<Dictionary<int, int>> GetSisteSemester(HashSet<int> ids, KvarteretDbContext context)
         {
-            var result = new Dictionary<int, int>();
-            foreach (var id in ids)
+            var result = ids.ToDictionary(id => id, id => 0);
+            var allHistorie = await context.historie.Where(entity => ids.Contains(entity.id_personal)).ToListAsync();
+            foreach (var historie in allHistorie.Where(historie => historie.semester > result[historie.id_personal]))
             {
-                result.Add(id, 0);
-            }
-            var allHistorie = context.historie.Where(entity => ids.Contains(entity.id_personal)).ToList();
-            foreach (var historie in allHistorie)
-            {
-                if (historie.semester > result[historie.id_personal])
-                {
-                    result[historie.id_personal] = historie.semester;
-                }
+                result[historie.id_personal] = historie.semester;
             }
             return result;
         }
