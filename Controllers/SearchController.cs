@@ -12,6 +12,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Text.Json;
 
 namespace KvarteretBackend.Controllers
 {
@@ -35,15 +37,18 @@ namespace KvarteretBackend.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<List<PersonalListItemModel>> GetSearchResults(AdvancedSearch query)
+        public async Task<List<PersonalListItemModel>> GetSearchResults([FromBody] AdvancedSearch query)
         {
             _logger.LogInformation("Searching for personal with query: {@Query}", query);
+
+            // Lager et hashset med alle personer innenfor fodselsperioden
             var ids = _context.personal
                 .Where(p => query.fodselFor == null || p.fodselsdato < query.fodselFor)
                 .Where(p => query.fodselEtter == null || p.fodselsdato > query.fodselEtter)
                 .Select(x => x.id)
                 .ToHashSet();
 
+            // Filtrerer etter grupper spesifisert til å enten ekskluderes eller inkluderes
             if (query.inkluderGrupper != null && query.inkluderGrupper.ids.Count > 0)
             {
                 ids = GetInkluderGrupperIds(query.inkluderGrupper, ids, false);
@@ -69,8 +74,11 @@ namespace KvarteretBackend.Controllers
                 ids = GetEkskluderKursIds(query.ekskluderKurs, ids);
             }
 
+            // Kalkulerer pingvinPoengSum for alle personer
             var pingvinPoeng = await AggregateCalculations.GetPingvinSummer(ids, _context);
             var sisteSemester = await AggregateCalculations.GetSisteSemester(ids, _context);
+
+            // Filtrerer etter pingvinPoengSum
             if (query.pingvinPoengUnder.HasValue)
             {
                 ids.RemoveWhere(id => pingvinPoeng[id] >= query.pingvinPoengUnder);
@@ -80,7 +88,8 @@ namespace KvarteretBackend.Controllers
                 ids.RemoveWhere(id => pingvinPoeng[id] <= query.pingvinPoengOver);
             }
 
-            return await _context.personal
+            // Bygger og returnerer objektet med alle personer som passer kriteriene
+            var result = await _context.personal
                 .Where(y => ids.Contains(y.id))
                 .OrderByDescending(x => x.id)
                 .Select(x => new PersonalListItemModel(
@@ -93,6 +102,7 @@ namespace KvarteretBackend.Controllers
                     x.telefon
                 ))
                 .ToListAsync();
+            return result;
         }
 
         private HashSet<int> GetInkluderGrupperIds(FilterList list, HashSet<int> ids, bool onlyCurrent)
