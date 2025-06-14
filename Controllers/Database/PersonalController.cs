@@ -41,6 +41,10 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = model.ToEntity();
 
+            // Check if entity email already exists
+            if (_dbSet.Where(x => x.epost == entity.epost).Count() > 0)
+                return Conflict("The email " + entity.epost + " already exists");
+
             // Add entity and check for failure
             _dbSet.Add(entity);
             var result = _context.SaveChanges();

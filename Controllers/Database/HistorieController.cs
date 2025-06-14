@@ -40,8 +40,6 @@ namespace KvarteretBackend.Controllers.Database
             if (!await GroupAdminIsAuthorized(model.id_gruppe)) return Forbidden();
 
             var entity = model.ToEntity();
-
-            if (!IsValid(entity)) return BadRequest();
             
             // Add entity and check for failure
             _dbSet.Add(entity);
