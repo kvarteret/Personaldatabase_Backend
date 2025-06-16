@@ -34,3 +34,11 @@ We will be using the git-flow idea to the structure of our repository. This mean
 
 To push something, you should create it first in your own branch, then make a pull request to merge it. If it is a hotfix, then just push it directly to develop. NEVER FORCE PUSH!
 
+
+## Tilkobling til Azure Database
+
+For å koble seg til databasen brukes linjen: `var connString = builder.Configuration.GetConnectionString("KvarteretConnection");` i `Program.cs`.
+
+Den importerer stringen fra `appsettings.json` eller fra en connection string listing i App Servicen som kjører koden. I Azure, burde den være tilgjengelig under **personaldatabasen-api** > **Settings** >**Environment variables**. Her er det en fane som heter "Connection strings".
+
+Det som står i `appsettings.json` brukes bare for lokal utvikling. 

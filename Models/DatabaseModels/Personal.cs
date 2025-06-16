@@ -17,7 +17,7 @@ namespace KvarteretBackend.Models.Database
         public string kjonn { get; set; }
         public DateTime? fodselsdato { get; set; }
         public string gateadresse { get; set; }
-        public int? postnummerid { get; set; }
+        public string? postnummerid { get; set; }
         public string telefon { get; set; }
         
         /// <summary>
@@ -52,7 +52,7 @@ namespace KvarteretBackend.Models.Database
 
         public string gateadresse { get; set; }
 
-        public int? postnummerid { get; set; }
+        public string? postnummerid { get; set; }
 
         public string telefon { get; set; }
     }
@@ -74,7 +74,7 @@ namespace KvarteretBackend.Models.Database
 
         public string gateadresse { get; set; }
 
-        public int? postnummerid { get; set; }
+        public string? postnummerid { get; set; }
 
         public string telefon { get; set; }
 
