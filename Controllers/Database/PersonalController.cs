@@ -204,6 +204,58 @@ namespace KvarteretBackend.Controllers.Database
             // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
 
+            // Remove related rows that reference this personal record to avoid FK constraint violations
+            var historieKurs = await _context.historie_kurs
+                .Where(x => x.id_personal == id)
+                .ToListAsync();
+            if (historieKurs.Any())
+            {
+                _context.historie_kurs.RemoveRange(historieKurs);
+            }
+
+            var historie = await _context.historie
+                .Where(x => x.id_personal == id)
+                .ToListAsync();
+            if (historie.Any())
+            {
+                _context.historie.RemoveRange(historie);
+            }
+
+            var personalKort = await _context.personal_kort
+                .Where(x => x.id_personal == id)
+                .ToListAsync();
+            if (personalKort.Any())
+            {
+                _context.personal_kort.RemoveRange(personalKort);
+            }
+
+            var personalFil = await _context.personal_fil
+                .Where(x => x.id_personal == id)
+                .ToListAsync();
+            if (personalFil.Any())
+            {
+                _context.personal_fil.RemoveRange(personalFil);
+            }
+
+            var personalBilde = await _context.personal_bilde
+                .Where(x => x.id_personal == id)
+                .ToListAsync();
+            if (personalBilde.Any())
+            {
+                _context.personal_bilde.RemoveRange(personalBilde);
+            }
+
+            var paarorende = await _context.paarorende
+                .Where(x => x.id_personal == id)
+                .ToListAsync();
+            if (paarorende.Any())
+            {
+                _context.paarorende.RemoveRange(paarorende);
+            }
+
+            // Persist deletions of dependent rows first
+            await _context.SaveChangesAsync();
+
             // Remove entity and check for failure
             _dbSet.Remove(entity);
             var result = await _context.SaveChangesAsync();
