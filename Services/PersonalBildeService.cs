@@ -31,10 +31,14 @@ public class PersonalBildeService(KvarteretDbContext context, IConfiguration con
         return await GetImageSasFromAzureBlob(bilde.sha1 + "." + bilde.filetype);
     }
 
-    public Task UploadImage(string imageName, IFormFile image) =>
-        GetBlobServiceClient()
-            .GetBlobContainerClient("images")
-            .UploadBlobAsync(imageName, image.OpenReadStream());
+    public async Task UploadImage(string imageName, IFormFile image)
+    {
+        var containerClient = GetBlobServiceClient().GetBlobContainerClient("images");
+        var blobClient = containerClient.GetBlobClient(imageName);
+        
+        // Upload with overwrite option to replace existing blobs
+        await blobClient.UploadAsync(image.OpenReadStream(), overwrite: true);
+    }
 
     /// <summary>
         /// Creates a shared access signature for the image in Azure Blob Storage
