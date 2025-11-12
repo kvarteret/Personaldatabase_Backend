@@ -34,6 +34,10 @@ public class PersonalBildeService(KvarteretDbContext context, IConfiguration con
     public async Task UploadImage(string imageName, IFormFile image)
     {
         var containerClient = GetBlobServiceClient().GetBlobContainerClient("images");
+        
+        // Create the container if it doesn't exist
+        await containerClient.CreateIfNotExistsAsync();
+        
         var blobClient = containerClient.GetBlobClient(imageName);
         
         // Upload with overwrite option to replace existing blobs
@@ -46,10 +50,13 @@ public class PersonalBildeService(KvarteretDbContext context, IConfiguration con
         /// </summary>
         /// <param name="blobId">The id of the image stored in azure blob storage</param>
         /// <returns></returns>
-        private Task<Image> GetImageSasFromAzureBlob(string blobId)
+        private async Task<Image> GetImageSasFromAzureBlob(string blobId)
         {
             var blobServiceClient = GetBlobServiceClient();
             var containerClient = blobServiceClient.GetBlobContainerClient("images");
+
+            // Ensure container exists
+            await containerClient.CreateIfNotExistsAsync();
 
             var blobClient = containerClient.GetBlobClient(blobId);
 
@@ -77,7 +84,7 @@ public class PersonalBildeService(KvarteretDbContext context, IConfiguration con
                 ),
             };
             
-            return Task.FromResult(new Image(uriBuilder.ToUri().ToString()));
+            return new Image(uriBuilder.ToUri().ToString());
         }
 
         private BlobServiceClient GetBlobServiceClient()
@@ -87,6 +94,11 @@ public class PersonalBildeService(KvarteretDbContext context, IConfiguration con
             {
                 throw new NullReferenceException("AzureBlobStorage connection string is null");
             }
+
+            // Debug logging to see what connection string is being used
+            _logger.LogInformation("Using AzureBlobStorage connection string: {ConnectionStringStart}...{ConnectionStringEnd}", 
+                connectionString[..Math.Min(20, connectionString.Length)], 
+                connectionString[^Math.Min(10, connectionString.Length)..]);
 
             try
             {

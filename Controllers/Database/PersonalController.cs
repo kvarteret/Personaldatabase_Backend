@@ -22,16 +22,19 @@ namespace KvarteretBackend.Controllers.Database
     {
         private readonly DbSet<Personal> _dbSet;
         private readonly IEmailSender _emailSender;
+        private readonly IUserGroupsService _userGroupsService;
 
         public PersonalController(
             IEmailSender emailSender,
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
+            ILoggerFactory loggerFactory,
+            IUserGroupsService userGroupsService) : base(context, userManager, authService, loggerFactory)
         {
             this._dbSet = _context.personal;
             this._emailSender = emailSender;
+            this._userGroupsService = userGroupsService;
         }
 
         [HttpPost]
@@ -183,26 +186,65 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public Personal Get(int id) => _dbSet.Find(id);
+        public async Task<IActionResult> Get(int id)
+        {
+            var person = _dbSet.Find(id);
+            if (person == null)
+            {
+                return NotFound();
+            }
+
+            // Check if user has access to this person
+            if (!User.IsInRole(AuthConstants.Admin))
+            {
+                var currentUserId = await GetCurrentUserIdAsync();
+                var groupIds = await _userGroupsService.GetAdminGroupIdsAsync(currentUserId);
+                var allowedPersonIds = await _userGroupsService.GetAllowedPersonIdsForGroupsAsync(groupIds, false);
+                
+                if (!allowedPersonIds.Contains(id))
+                {
+                    _logger.LogWarning("User {UserId} attempted to access person {PersonId} without authorization", currentUserId, id);
+                    return Forbid();
+                }
+            }
+
+            return Ok(person);
+        }
 
         [HttpGet]
         [Authorize]
-        public Task<List<PersonalListItemModel>> GetAll() =>
-            _dbSet
+        public async Task<List<PersonalListItemModel>> GetAll()
+        {
+            var query = _dbSet.AsQueryable();
+
+            // Apply group filtering for non-admin users
+            if (!User.IsInRole(AuthConstants.Admin))
+            {
+                var currentUserId = await GetCurrentUserIdAsync();
+                var groupIds = await _userGroupsService.GetAdminGroupIdsAsync(currentUserId);
+                var allowedPersonIds = await _userGroupsService.GetAllowedPersonIdsForGroupsAsync(groupIds, false);
+                query = query.Where(p => allowedPersonIds.Contains(p.id));
+            }
+
+            return await query
                 .OrderByDescending(x => x.opprettet)
                 .Select(entity =>
                     new PersonalListItemModel(entity.id, entity.fornavn, entity.etternavn, entity.fodselsdato,
                         entity.telefon))
                 .ToListAsync();
+        }
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Remove(int id)
         {
-            var entity = Get(id);
+            var getResult = await Get(id);
+            if (getResult is NotFoundResult || getResult is ForbidResult)
+            {
+                return getResult;
+            }
 
-            // Check if entity exists
-            if (entity == null) return NotFound(EntityDoesNotExist);
+            var entity = ((OkObjectResult)getResult).Value as Personal;
 
             // Remove entity and check for failure
             _dbSet.Remove(entity);
@@ -221,8 +263,22 @@ namespace KvarteretBackend.Controllers.Database
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public async Task<List<HistorieListItemForPersonal>> GetAllGrupper(int id)
+        public async Task<IActionResult> GetAllGrupper(int id)
         {
+            // Check if user has access to this person
+            if (!User.IsInRole(AuthConstants.Admin))
+            {
+                var currentUserId = await GetCurrentUserIdAsync();
+                var groupIds = await _userGroupsService.GetAdminGroupIdsAsync(currentUserId);
+                var allowedPersonIds = await _userGroupsService.GetAllowedPersonIdsForGroupsAsync(groupIds, false);
+                
+                if (!allowedPersonIds.Contains(id))
+                {
+                    _logger.LogWarning("User {UserId} attempted to access groups for person {PersonId} without authorization", currentUserId, id);
+                    return Forbid();
+                }
+            }
+
             var historie = await _context.historie
                 .Where(entity => entity.id_personal == id)
                 .OrderByDescending(x => x.semester)
@@ -236,7 +292,7 @@ namespace KvarteretBackend.Controllers.Database
                     result.Add(record);
                 }
             }
-            return result.Select(GetForPersonModel).ToList();
+            return Ok(result.Select(GetForPersonModel).ToList());
         }
 
         private HistorieListItemForPersonal GetForPersonModel(Historie historie)

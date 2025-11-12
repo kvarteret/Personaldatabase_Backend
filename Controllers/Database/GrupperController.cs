@@ -123,13 +123,17 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize]
         public async Task<List<GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId)
         {
-            var connections = await _context.grupper_admin_kobling.Where(x => x.id_user == userId).ToListAsync();
-            var groups = new List<GrupperListItemForAssociatedGroups>();
-            foreach (var connection in connections)
-            {
-                var group = await Get(connection.id_gruppe);
-                groups.Add(new GrupperListItemForAssociatedGroups(group.id, group.navn));
-            }
+            var groupIds = await _context.grupper_admin_kobling
+                .Where(x => x.id_user == userId)
+                .Select(x => x.id_gruppe)
+                .ToListAsync();
+
+            // Fetch groups in one query and skip any missing/null
+            var groups = await _dbSet
+                .Where(g => groupIds.Contains(g.id))
+                .Select(g => new GrupperListItemForAssociatedGroups(g.id, g.navn))
+                .ToListAsync();
+
             return groups;
         }
 

@@ -1,8 +1,10 @@
 #nullable enable
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Models.Search;
+using KvarteretBackend.Services;
 using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -21,14 +23,17 @@ namespace KvarteretBackend.Controllers
     public class SearchController : KvarteretController
     {
         private readonly KvarteretDbContext _context;
+        private readonly IUserGroupsService _userGroupsService;
 
         public SearchController(
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
+            ILoggerFactory loggerFactory,
+            IUserGroupsService userGroupsService) : base(userManager, authService, loggerFactory)
         {
             _context = context;
+            _userGroupsService = userGroupsService;
         }
 
         [HttpGet]
@@ -72,6 +77,15 @@ namespace KvarteretBackend.Controllers
             if (query.ekskluderKurs != null && query.ekskluderKurs.ids.Count > 0)
             {
                 ids = GetEkskluderKursIds(query.ekskluderKurs, ids);
+            }
+
+            // Apply group filtering for non-admin users
+            if (!User.IsInRole(AuthConstants.Admin))
+            {
+                var currentUserId = await GetCurrentUserIdAsync();
+                var groupIds = await _userGroupsService.GetAdminGroupIdsAsync(currentUserId);
+                var allowedPersonIds = await _userGroupsService.GetAllowedPersonIdsForGroupsAsync(groupIds, false);
+                ids.IntersectWith(allowedPersonIds);
             }
 
             // Kalkulerer pingvinPoengSum for alle personer

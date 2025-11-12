@@ -41,6 +41,26 @@ namespace KvarteretBackend.Controllers
             return isAuthorized.Succeeded;
         }
 
+        [NonAction]
+        public async Task<int> GetCurrentUserIdAsync()
+        {
+            // Preferred: resolve from current principal's username to numeric id
+            var username = User?.Identity?.Name;
+            if (!string.IsNullOrEmpty(username))
+            {
+                var user = await _userManager.FindByNameAsync(username);
+                if (user != null) return user.Id;
+            }
+
+            // Fallback: try nameidentifier claim if present and numeric
+            var userIdClaim = User?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier");
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return userId;
+            }
+            return 0;
+        }
+
         protected void AddErrors(IdentityResult result)
         {
             foreach (var error in result.Errors)

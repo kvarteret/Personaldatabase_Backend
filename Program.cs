@@ -102,6 +102,7 @@ builder.Services.AddControllers(config =>
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
+builder.Services.AddScoped<IUserGroupsService, UserGroupsService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -143,11 +144,15 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 // Populate database with required data
-DbInitializer.Initialize(
-    app.Services.GetRequiredService<KvarteretDbContext>(),
-    app.Services.GetRequiredService<UserManager<ApplicationUser>>(),
-    app.Services.GetRequiredService<RoleManager<ApplicationRole>>()
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    DbInitializer.Initialize(
+        services.GetRequiredService<KvarteretDbContext>(),
+        services.GetRequiredService<UserManager<ApplicationUser>>(),
+        services.GetRequiredService<RoleManager<ApplicationRole>>()
     ).Wait();
+}
 
 Console.WriteLine("Application starting");
 await app.RunAsync();
