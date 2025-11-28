@@ -19,6 +19,7 @@ namespace KvarteretBackend.Controllers.Identity
     [Route("api/[controller]/[action]")]
     public class AccountController : KvarteretController
     {
+        private readonly KvarteretDbContext _context;
         private readonly DbSet<ApplicationUser> _dbSet;
         private readonly IUserService _userService;
         private readonly SignInManager<ApplicationUser> _signInManager;
@@ -33,6 +34,7 @@ namespace KvarteretBackend.Controllers.Identity
             IEmailSender emailSender,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
+            _context = context;
             _dbSet = context.Users;
             _userService = userService;
             _signInManager = signInManager;
@@ -102,15 +104,73 @@ namespace KvarteretBackend.Controllers.Identity
             {
                 model.Username = model.Email;
             }
-            if (string.IsNullOrEmpty(model.Name))
+            
+            // Sjekk om e-post allerede finnes i Identity-databasen FØRST
+            var existingUser = await _userManager.FindByEmailAsync(model.Email);
+            if (existingUser != null)
             {
-                model.Name = model.Email;
+                // Sjekk om denne brukeren er koblet til Personal-databasen
+                var linkedPersonal = await _context.personal
+                    .FirstOrDefaultAsync(p => p.brukerkonto == existingUser.Id);
+                
+                // Sjekk om e-post finnes i Personal-databasen (selv om den ikke er koblet)
+                var personalWithEmail = await _context.personal
+                    .FirstOrDefaultAsync(p => p.epost == model.Email);
+                
+                string message = $"Denne e-posten er allerede registrert i systemet.";
+                
+                if (linkedPersonal != null)
+                {
+                    message += $" E-posten tilhører {linkedPersonal.GetFullName()}.";
+                }
+                else if (personalWithEmail != null)
+                {
+                    message += $" Det finnes informasjon om {personalWithEmail.GetFullName()} med denne e-posten.";
+                }
+                
+                message += " Du kan logge inn med denne e-posten i stedet for å registrere deg på nytt.";
+                
+                return BadRequest(message);
+            }
+            
+            // Sjekk om brukernavn allerede er i bruk
+            var existingUsername = await _userManager.FindByNameAsync(model.Username);
+            if (existingUsername != null)
+            {
+                return BadRequest($"Brukernavnet '{model.Username}' er allerede tatt. Velg et annet brukernavn.");
+            }
+            
+            // Sjekk om e-post finnes i Personal-databasen og gjenbruk data hvis funnet
+            var existingPersonal = await _context.personal
+                .FirstOrDefaultAsync(p => p.epost == model.Email);
+            
+            string nameToUse;
+            if (existingPersonal != null)
+            {
+                // Gjenbruk navn fra Personal-databasen
+                nameToUse = existingPersonal.GetFullName();
+                _logger.LogInformation("Found existing Personal record for email '{Email}', reusing name: '{Name}'", 
+                    model.Email, nameToUse);
+            }
+            else
+            {
+                // Bruk oppgitt navn eller standard til e-post
+                nameToUse = string.IsNullOrEmpty(model.Name) ? model.Email : model.Name;
             }
 
-            var user = new ApplicationUser { UserName = model.Username, Name = model.Name, Email = model.Email };
+            var user = new ApplicationUser { UserName = model.Username, Name = nameToUse, Email = model.Email };
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
+                // Koble Personal-record til den nye brukerkontoen hvis den finnes
+                if (existingPersonal != null)
+                {
+                    existingPersonal.brukerkonto = user.Id;
+                    await _context.SaveChangesAsync();
+                    _logger.LogInformation("Linked Personal record (ID: {PersonalId}) to new user account (ID: {UserId})", 
+                        existingPersonal.id, user.Id);
+                }
+
                 // Implement to enable email-verification
                 // Send an email with this link 
                 /*
@@ -129,14 +189,29 @@ namespace KvarteretBackend.Controllers.Identity
                 return Ok();
             }
 
+            // Håndter andre valideringsfeil med enkle, forståelige meldinger
             var errorString = "";
             var errors = result.Errors;
             foreach (var err in errors)
             {
-                errorString += err.Description + " ";
+                // Gi enkle, forståelige norske meldinger basert på feiltype
+                string norskMelding = err.Code switch
+                {
+                    "DuplicateUserName" => "Brukernavnet er allerede tatt. Prøv et annet brukernavn.",
+                    "DuplicateEmail" => "E-posten er allerede registrert. Prøv å logge inn i stedet.",
+                    "PasswordTooShort" => "Passordet er for kort. Det må være minst 6 tegn langt.",
+                    "PasswordRequiresDigit" => "Passordet må inneholde minst ett tall (0-9).",
+                    "PasswordRequiresUpper" => "Passordet må inneholde minst én stor bokstav (A-Z).",
+                    "PasswordRequiresLower" => "Passordet må inneholde minst én liten bokstav (a-z).",
+                    "PasswordRequiresNonAlphanumeric" => "Passordet må inneholde minst ett spesialtegn (f.eks. !, @, #).",
+                    _ => err.Description
+                };
+                
+                errorString += norskMelding + " ";
             }
-            ModelState.AddModelError(string.Empty, "Invalid register attempt.");
-            return BadRequest("Registration failed.\nError: " + errorString.TrimEnd());
+            
+            ModelState.AddModelError(string.Empty, "Registrering feilet.");
+            return BadRequest("Kunne ikke registrere deg.\n\n" + errorString.TrimEnd());
         }
 
         [HttpPost]
