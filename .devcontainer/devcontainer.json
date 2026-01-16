@@ -1,0 +1,40 @@
+{
+  "name": "Personaldatabase Backend (.NET 8.0)",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:8.0",
+
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "installOhMyZsh": true,
+      "upgradePackages": true
+    },
+    "ghcr.io/devcontainers/features/git:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers-contrib/features/mysql-homebrew:1": {}
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.vscode-dotnet-runtime",
+        "jchannon.csharpextensions",
+        "kreativ-software.csharpextensions",
+        "patcx.vscode-nuget-gallery"
+      ],
+      "settings": {
+        "dotnet.defaultSolution": "disable",
+        "omnisharp.enableRoslynAnalyzers": true,
+        "omnisharp.enableEditorConfigSupport": true
+      }
+    }
+  },
+
+  "forwardPorts": [5000, 3306],
+
+  "postCreateCommand": "dotnet restore",
+
+  "remoteUser": "vscode"
+}
