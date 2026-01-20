@@ -35,10 +35,6 @@ public class HistorieKursControllerTests
             ["KvarteretBackend.Application.Services.IHistorieKursService"] = new()
             {
                 ["Get"] = getResult
-            },
-            ["KvarteretBackend.Services.IHistorieKursService"] = new()
-            {
-                ["Get"] = getResult
             }
         };
     }

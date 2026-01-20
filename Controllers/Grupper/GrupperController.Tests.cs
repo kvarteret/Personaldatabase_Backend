@@ -56,12 +56,6 @@ public class GrupperControllerTests
                 ["NameExists"] = nameExists,
                 ["Add"] = addResult,
                 ["Get"] = getResult
-            },
-            ["KvarteretBackend.Services.IGrupperService"] = new()
-            {
-                ["NameExists"] = nameExists,
-                ["Add"] = addResult,
-                ["Get"] = getResult
             }
         };
     }

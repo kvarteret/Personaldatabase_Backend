@@ -55,12 +55,6 @@ public class KursControllerTests
                 ["NameExists"] = nameExists,
                 ["Add"] = addResult,
                 ["Get"] = getResult
-            },
-            ["KvarteretBackend.Services.IKursService"] = new()
-            {
-                ["NameExists"] = nameExists,
-                ["Add"] = addResult,
-                ["Get"] = getResult
             }
         };
     }

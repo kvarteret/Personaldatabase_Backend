@@ -30,10 +30,6 @@ public class VervControllerTests
             ["KvarteretBackend.Application.Services.IVervService"] = new()
             {
                 ["Get"] = getResult
-            },
-            ["KvarteretBackend.Services.IVervService"] = new()
-            {
-                ["Get"] = getResult
             }
         };
     }

@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.DTOs.Personal;
 using KvarteretBackend.Models.Database;
-using KvarteretBackend.Application.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using KvarteretBackend.Controllers.TestSupport;
@@ -118,27 +116,9 @@ public class PersonalControllerTests
                 ["CreateKort"] = Task.FromResult(99),
                 ["GetKortById"] = Task.FromResult<Db.Personal_Kort?>(null),
                 ["GetAllKortForPerson"] = Task.FromResult(new List<Db.Personal_Kort>())
-            },
-            ["KvarteretBackend.Services.IPersonalService"] = new()
-            {
-                ["AddAsync"] = Task.FromResult(CreateServiceResultOkInt(42)),
-                ["UpdateAsync"] = Task.FromResult(ServiceResult.Ok()),
-                ["GetAsync"] = Task.FromResult<Db.Personal?>(null),
-                ["RemoveAsync"] = Task.FromResult(ServiceResult.Ok()),
-                ["AddKortAsync"] = Task.FromResult(CreateServiceResultOkInt(99)),
-                ["GetPingvinSumAsync"] = Task.FromResult(0),
-                ["GetAllGrupperAsync"] = Task.FromResult(new List<Db.HistorieListItemForPersonal>()),
-                ["GetAllKortAsync"] = Task.FromResult(new List<Db.Personal_Kort>()),
-                ["GetKortAsync"] = Task.FromResult<Db.Personal_Kort?>(null)
             }
         };
     }
 
-    private static object CreateServiceResultOkInt(int value)
-    {
-        var resultType = typeof(ServiceResult<>).MakeGenericType(typeof(int));
-        var okMethod = resultType.GetMethod("Ok", BindingFlags.Public | BindingFlags.Static);
-        return okMethod!.Invoke(null, new object[] { value })!;
-    }
 }
 }

@@ -36,10 +36,6 @@ public class PaarorendeControllerTests
             ["KvarteretBackend.Application.Services.IPaarorendeService"] = new()
             {
                 ["Get"] = getResult
-            },
-            ["KvarteretBackend.Services.IPaarorendeService"] = new()
-            {
-                ["Get"] = getResult
             }
         };
     }

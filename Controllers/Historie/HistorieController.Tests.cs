@@ -30,10 +30,6 @@ public class HistorieControllerTests
             ["KvarteretBackend.Application.Services.IHistorieService"] = new()
             {
                 ["Get"] = getResult
-            },
-            ["KvarteretBackend.Services.IHistorieService"] = new()
-            {
-                ["Get"] = getResult
             }
         };
     }
