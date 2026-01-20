@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Azure.Storage;
 using Azure.Storage.Blobs;
 using Azure.Storage.Sas;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -17,13 +17,16 @@ public interface IPersonalBildeService
     Task UploadImage(string imageName, IFormFile image);
 }
 
-public class PersonalBildeService(KvarteretDbContext context, IConfiguration configuration, ILoggerFactory loggerFactory) : IPersonalBildeService
+public class PersonalBildeService(
+    IPersonalBildeRepository personalBildeRepository,
+    IConfiguration configuration,
+    ILoggerFactory loggerFactory) : IPersonalBildeService
 {
     private readonly ILogger _logger = loggerFactory.CreateLogger<PersonalBildeService>();
     
     public async Task<Image?> GetImageSasFromPersonalId(int personalId)
     {
-        var bilde = await context.personal_bilde.FindAsync(personalId);
+        var bilde = await personalBildeRepository.Get(personalId);
         if (bilde == null)
         {
             return null;

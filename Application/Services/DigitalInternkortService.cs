@@ -5,11 +5,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.DTOs.Internkort;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Services;
 using KvarteretBackend.Utils;
-using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Application.Services
 {
@@ -21,23 +20,26 @@ namespace KvarteretBackend.Application.Services
 
     public class DigitalInternkortService : IDigitalInternkortService
     {
-        private readonly KvarteretDbContext _context;
+        private readonly IPersonalRepository _personalRepository;
+        private readonly IHistorieRepository _historieRepository;
         private readonly IEmailSender _emailSender;
         private readonly IPersonalBildeService _personalBildeService;
 
         public DigitalInternkortService(
-            KvarteretDbContext context,
+            IPersonalRepository personalRepository,
+            IHistorieRepository historieRepository,
             IEmailSender emailSender,
             IPersonalBildeService personalBildeService)
         {
-            _context = context;
+            _personalRepository = personalRepository;
+            _historieRepository = historieRepository;
             _emailSender = emailSender;
             _personalBildeService = personalBildeService;
         }
 
         public async Task RequestAccessTokenOnEmail(string email)
         {
-            var personal = await _context.personal.Where(p => p.epost == email).ToListAsync();
+            var personal = await _personalRepository.GetByEmailList(email);
             if (personal.Count > 1)
             {
                 throw new BusinessRuleException("Multiple users with the same email, please contact your group leader to correct it.");
@@ -53,7 +55,7 @@ namespace KvarteretBackend.Application.Services
             {
                 var randomAccessToken = RandomString(32);
                 person.InternKortAccessToken = randomAccessToken;
-                await _context.SaveChangesAsync();
+                await _personalRepository.SaveChanges();
             }
 
             var accessToken = person.InternKortAccessToken;
@@ -92,21 +94,17 @@ namespace KvarteretBackend.Application.Services
 
         public async Task<InternKortInformation> GetInternkortInformation(string email, string accessToken)
         {
-            var personal = await _context.personal
-                .FirstOrDefaultAsync(p => p.epost == email && p.InternKortAccessToken == accessToken);
+            var personal = await _personalRepository.GetByEmailAndAccessToken(email, accessToken);
             if (personal == null)
             {
                 throw new BusinessRuleException("Unable to find personal with this email and accessToken. Please try logging out and request a new accessToken by email. If the problem persists, contact your group leader.");
             }
 
-            var pingvinPoengSum = await _context.historie
-                .Where(entity => entity.id_personal == personal.id && entity.signert_kontrakt)
-                .SumAsync(e => e.verv.pingvinpoeng);
+            var pingvinPoengSum = await _historieRepository.GetPingvinPoengSum(personal.id);
 
-            var aktiveVerv = await _context.historie
-                .Where(h => h.id_personal == personal.id && h.signert_kontrakt && h.semester == SemesterUtils.GetCurrentSemester(null))
-                .Include(h => h.verv)
-                .Include(h => h.gruppe)
+            var semester = SemesterUtils.GetCurrentSemester(null);
+            var aktiveHistorie = await _historieRepository.GetActiveHistorieForPerson(personal.id, semester);
+            var aktiveVerv = aktiveHistorie
                 .Select(h => new InternKortVerv
                 {
                     Navn = h.verv.verv,
@@ -114,7 +112,7 @@ namespace KvarteretBackend.Application.Services
                     SignertKontrakt = h.signert_kontrakt,
                     RabattTrinn = h.verv.gruppe.rabatt_trinn,
                 })
-                .ToListAsync();
+                .ToList();
 
             var bildeUrlResult = await _personalBildeService.GetImageSasFromPersonalId(personal.id);
 

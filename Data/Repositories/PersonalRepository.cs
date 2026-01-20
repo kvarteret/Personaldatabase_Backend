@@ -27,6 +27,9 @@ namespace KvarteretBackend.Data.Repositories
     {
         Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None);
         Task<Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None);
+        Task<List<Personal>> GetByEmailList(string email);
+        Task<Personal?> GetByEmailAndAccessToken(string email, string accessToken);
+        Task<List<Personal>> GetByIds(HashSet<int> ids);
         Task<List<Personal>> GetAll();
         Task<Personal> Create(Personal person);
         Task Update(Personal person);
@@ -59,6 +62,19 @@ namespace KvarteretBackend.Data.Repositories
             var query = ApplyIncludes(_dbSet.AsQueryable(), includes);
             return await query.FirstOrDefaultAsync(p => p.epost == email);
         }
+
+        public Task<List<Personal>> GetByEmailList(string email) =>
+            _dbSet.Where(p => p.epost == email).ToListAsync();
+
+        public Task<Personal?> GetByEmailAndAccessToken(string email, string accessToken)
+        {
+            return _dbSet.FirstOrDefaultAsync(p =>
+                p.epost == email &&
+                p.InternKortAccessToken == accessToken);
+        }
+
+        public Task<List<Personal>> GetByIds(HashSet<int> ids) =>
+            _dbSet.Where(p => ids.Contains(p.id)).ToListAsync();
 
         public override async Task<List<Personal>> GetAll()
         {

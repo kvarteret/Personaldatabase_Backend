@@ -20,6 +20,9 @@ namespace KvarteretBackend.Data.Repositories
         Task<Dictionary<int, List<Personal_Kort>>> GetPersonalKortByPersonalIds(HashSet<int> ids);
         Task<bool> Exists(int personalId, int gruppeId, int semester);
         Task<bool> HasHistoryInGroup(int personalId, int gruppeId);
+        Task<int> GetPingvinPoengSum(int personalId);
+        Task<List<Historie>> GetActiveHistorieForPerson(int personalId, int semester);
+        Task<List<Historie>> GetHistorieForPeople(HashSet<int> ids, int? semester = null);
         void Remove(Historie entity);
         Task<int> SaveChanges();
     }
@@ -87,6 +90,33 @@ namespace KvarteretBackend.Data.Repositories
 
         public Task<bool> HasHistoryInGroup(int personalId, int gruppeId) =>
             _context.historie.AnyAsync(h => h.id_personal == personalId && h.id_gruppe == gruppeId);
+
+        public Task<int> GetPingvinPoengSum(int personalId)
+        {
+            return _context.historie
+                .Where(entity => entity.id_personal == personalId && entity.signert_kontrakt)
+                .SumAsync(e => e.verv.pingvinpoeng);
+        }
+
+        public Task<List<Historie>> GetActiveHistorieForPerson(int personalId, int semester)
+        {
+            return _context.historie
+                .Where(h => h.id_personal == personalId && h.signert_kontrakt && h.semester == semester)
+                .Include(h => h.verv)
+                .Include(h => h.gruppe)
+                .ToListAsync();
+        }
+
+        public Task<List<Historie>> GetHistorieForPeople(HashSet<int> ids, int? semester = null)
+        {
+            var query = _context.historie.Where(entity => ids.Contains(entity.id_personal));
+            if (semester.HasValue)
+            {
+                query = query.Where(entity => entity.semester == semester.Value);
+            }
+
+            return query.ToListAsync();
+        }
 
         public void Remove(Historie entity) => _context.historie.Remove(entity);
     }
