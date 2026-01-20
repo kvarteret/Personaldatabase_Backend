@@ -1,5 +1,5 @@
 #nullable enable
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Personal;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;

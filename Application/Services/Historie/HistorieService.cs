@@ -6,19 +6,20 @@ using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Data.Repositories.Historie;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Utils;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Historie
 {
     public interface IHistorieService
     {
-        Task<int> Add(Historie entity);
-        Task<List<int>> AddAll(IEnumerable<Historie> entities);
-        Task Update(Historie entity);
-        Task<Historie?> Get(int id);
-        Task<List<Historie>> GetAllForPerson(int personalId);
-        Task<List<HistorieListItemForPersonal>> GetAllForPersonalView(int personalId);
-        Task<List<HistorieListItemForGruppe>> GetAllForGroupView(int gruppeId);
-        Task Remove(Historie entity);
+        Task<int> Add(Db.Historie entity);
+        Task<List<int>> AddAll(IEnumerable<Db.Historie> entities);
+        Task Update(Db.Historie entity);
+        Task<Db.Historie?> Get(int id);
+        Task<List<Db.Historie>> GetAllForPerson(int personalId);
+        Task<List<Db.HistorieListItemForPersonal>> GetAllForPersonalView(int personalId);
+        Task<List<Db.HistorieListItemForGruppe>> GetAllForGroupView(int gruppeId);
+        Task Remove(Db.Historie entity);
     }
 
     public class HistorieService : IHistorieService
@@ -30,7 +31,7 @@ namespace KvarteretBackend.Application.Services
             _historieRepository = historieRepository;
         }
 
-        public async Task<int> Add(Historie entity)
+        public async Task<int> Add(Db.Historie entity)
         {
             _historieRepository.Add(entity);
             var result = await _historieRepository.SaveChanges();
@@ -42,7 +43,7 @@ namespace KvarteretBackend.Application.Services
             return entity.id;
         }
 
-        public async Task<List<int>> AddAll(IEnumerable<Historie> entities)
+        public async Task<List<int>> AddAll(IEnumerable<Db.Historie> entities)
         {
             var ids = new List<int>();
             foreach (var entity in entities)
@@ -63,7 +64,7 @@ namespace KvarteretBackend.Application.Services
             return ids;
         }
 
-        public async Task Update(Historie entity)
+        public async Task Update(Db.Historie entity)
         {
             _historieRepository.Update(entity);
             var result = await _historieRepository.SaveChanges();
@@ -73,12 +74,12 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        public Task<Historie?> Get(int id) => _historieRepository.Get(id);
+        public Task<Db.Historie?> Get(int id) => _historieRepository.Get(id);
 
-        public Task<List<Historie>> GetAllForPerson(int personalId) =>
+        public Task<List<Db.Historie>> GetAllForPerson(int personalId) =>
             _historieRepository.GetAllForPerson(personalId);
 
-        public async Task<List<HistorieListItemForPersonal>> GetAllForPersonalView(int personalId)
+        public async Task<List<Db.HistorieListItemForPersonal>> GetAllForPersonalView(int personalId)
         {
             var historie = await GetAllForPerson(personalId);
 
@@ -91,18 +92,18 @@ namespace KvarteretBackend.Application.Services
             var groupIds = historie.Select(h => h.id_gruppe).ToHashSet();
             var groupIdToGroupInfo = await _historieRepository.GetGrupperByIds(groupIds);
 
-            var output = new List<HistorieListItemForPersonal>();
+            var output = new List<Db.HistorieListItemForPersonal>();
             foreach (var historyEntity in historie)
             {
                 var group = groupIdToGroupInfo[historyEntity.id_gruppe];
-                Verv? verv = null;
+                Db.Verv? verv = null;
                 if (historyEntity.id_verv != null)
                 {
                     vervIdToVervInfo.TryGetValue(historyEntity.id_verv.Value, out verv);
                 }
                 var pingvinPoeng = historyEntity.signert_kontrakt ? verv?.pingvinpoeng ?? 0 : 0;
 
-                output.Add(new HistorieListItemForPersonal(
+                output.Add(new Db.HistorieListItemForPersonal(
                     historyEntity.id,
                     group.id,
                     group.navn,
@@ -116,12 +117,12 @@ namespace KvarteretBackend.Application.Services
             return output;
         }
 
-        public async Task<List<HistorieListItemForGruppe>> GetAllForGroupView(int gruppeId)
+        public async Task<List<Db.HistorieListItemForGruppe>> GetAllForGroupView(int gruppeId)
         {
             var historie = await _historieRepository.GetAllForGroup(gruppeId);
             if (historie.Count == 0)
             {
-                return new List<HistorieListItemForGruppe>();
+                return new List<Db.HistorieListItemForGruppe>();
             }
 
             var personalIds = historie.Select(x => x.id_personal).ToHashSet();
@@ -143,7 +144,7 @@ namespace KvarteretBackend.Application.Services
                 .ToHashSet();
             var vervIdToVervInformation = await _historieRepository.GetVervByIds(vervIdsToFetch);
 
-            var output = new List<HistorieListItemForGruppe>();
+            var output = new List<Db.HistorieListItemForGruppe>();
             foreach (var p in resultList)
             {
                 int? vervId = null;
@@ -156,7 +157,7 @@ namespace KvarteretBackend.Application.Services
                     vervName = verv?.verv;
                 }
 
-                output.Add(new HistorieListItemForGruppe(
+                output.Add(new Db.HistorieListItemForGruppe(
                     p.historie.id,
                     p.personal.id,
                     p.personal.GetFullName(),
@@ -171,7 +172,7 @@ namespace KvarteretBackend.Application.Services
             return output;
         }
 
-        public async Task Remove(Historie entity)
+        public async Task Remove(Db.Historie entity)
         {
             _historieRepository.Remove(entity);
             var result = await _historieRepository.SaveChanges();
@@ -181,7 +182,7 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        private async Task<bool> IsValid(Historie historie)
+        private async Task<bool> IsValid(Db.Historie historie)
         {
             if (!SemesterUtils.IsValidSemester(historie.semester))
             {
@@ -195,9 +196,9 @@ namespace KvarteretBackend.Application.Services
         }
 
         private static PersonalGruppeKort? CreatePersonalGruppeKort(
-            Historie historie,
-            Dictionary<int, Personal> personalById,
-            Dictionary<int, List<Personal_Kort>> kortByPerson)
+            Db.Historie historie,
+            Dictionary<int, Db.Personal> personalById,
+            Dictionary<int, List<Db.Personal_Kort>> kortByPerson)
         {
             if (!personalById.TryGetValue(historie.id_personal, out var personal))
             {
@@ -206,7 +207,7 @@ namespace KvarteretBackend.Application.Services
 
             var kort = kortByPerson.TryGetValue(historie.id_personal, out var personKort)
                 ? personKort
-                : new List<Personal_Kort>();
+                : new List<Db.Personal_Kort>();
 
             return new PersonalGruppeKort
             {
@@ -218,9 +219,9 @@ namespace KvarteretBackend.Application.Services
 
         private class PersonalGruppeKort
         {
-            public Personal personal { get; set; } = null!;
-            public Historie historie { get; set; } = null!;
-            public IEnumerable<Personal_Kort> kort { get; set; } = new List<Personal_Kort>();
+            public Db.Personal personal { get; set; } = null!;
+            public Db.Historie historie { get; set; } = null!;
+            public IEnumerable<Db.Personal_Kort> kort { get; set; } = new List<Db.Personal_Kort>();
         }
     }
 }

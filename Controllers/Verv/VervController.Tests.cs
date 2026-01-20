@@ -27,7 +27,7 @@ public class VervControllerTests
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IVervService"] = new()
+            ["KvarteretBackend.Application.Services.Verv.IVervService"] = new()
             {
                 ["Get"] = getResult
             }

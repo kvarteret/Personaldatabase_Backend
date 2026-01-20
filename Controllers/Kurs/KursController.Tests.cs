@@ -50,7 +50,7 @@ public class KursControllerTests
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IKursService"] = new()
+            ["KvarteretBackend.Application.Services.Kurs.IKursService"] = new()
             {
                 ["NameExists"] = nameExists,
                 ["Add"] = addResult,

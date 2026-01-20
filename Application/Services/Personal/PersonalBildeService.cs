@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace KvarteretBackend.Application.Services;
+namespace KvarteretBackend.Application.Services.Personal;
 
 public interface IPersonalBildeService
 {

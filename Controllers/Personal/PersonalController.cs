@@ -1,5 +1,5 @@
 using KvarteretBackend.Application.DTOs.Personal;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Personal;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;

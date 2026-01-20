@@ -1,5 +1,5 @@
 using System.Threading.Tasks;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Personal;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -20,7 +20,7 @@ public class PersonalBildeControllerTests
     {
         var bildeService = new Mock<IBildeManagementService>();
         bildeService.Setup(s => s.GetPhoto(It.IsAny<int>()))
-            .ReturnsAsync((Application.Services.Image?)null);
+            .ReturnsAsync((Image?)null);
 
         var controller = CreateController(bildeService.Object);
 

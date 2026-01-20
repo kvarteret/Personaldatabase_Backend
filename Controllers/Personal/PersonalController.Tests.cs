@@ -102,7 +102,7 @@ public class PersonalControllerTests
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IPersonalService"] = new()
+            ["KvarteretBackend.Application.Services.Personal.IPersonalService"] = new()
             {
                 ["CreatePerson"] = Task.FromResult(42),
                 ["UpdatePerson"] = Task.CompletedTask,
@@ -111,7 +111,7 @@ public class PersonalControllerTests
                 ["GetPingvinSum"] = Task.FromResult(0),
                 ["GetAllGrupper"] = Task.FromResult(new List<Db.HistorieListItemForPersonal>())
             },
-            ["KvarteretBackend.Application.Services.IPersonalKortService"] = new()
+            ["KvarteretBackend.Application.Services.Personal.IPersonalKortService"] = new()
             {
                 ["CreateKort"] = Task.FromResult(99),
                 ["GetKortById"] = Task.FromResult<Db.Personal_Kort?>(null),

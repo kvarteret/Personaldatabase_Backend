@@ -1,4 +1,4 @@
-﻿using KvarteretBackend.Application.Services;
+﻿using KvarteretBackend.Application.Services.Personal;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;

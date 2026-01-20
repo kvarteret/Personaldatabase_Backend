@@ -8,11 +8,11 @@ using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Data.Repositories.Personal;
 using KvarteretBackend.Data.Repositories.Historie;
 using KvarteretBackend.Models.Database;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Personal;
 using KvarteretBackend.Utils;
 using KvarteretBackend.Application.Services.Messaging;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Internkort
 {
     public interface IDigitalInternkortService
     {

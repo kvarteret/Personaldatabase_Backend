@@ -1,5 +1,5 @@
 #nullable enable
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Search;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Models.Search;

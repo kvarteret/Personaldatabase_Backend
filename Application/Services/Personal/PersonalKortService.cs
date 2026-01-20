@@ -7,17 +7,18 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Personal
 {
     /// <summary>
-    /// Service for managing Personal Kort (identity cards) business logic
+    /// Service for managing Db.Personal Kort (identity cards) business logic
     /// </summary>
     public interface IPersonalKortService
     {
         Task<int> CreateKort(int personalId, string kortnummer);
-        Task<Personal_Kort?> GetKortById(int kortId);
-        Task<List<Personal_Kort>> GetAllKortForPerson(int personalId);
+        Task<Db.Personal_Kort?> GetKortById(int kortId);
+        Task<List<Db.Personal_Kort>> GetAllKortForPerson(int personalId);
         Task DeleteKort(int kortId);
         Task<PersonalKortInfo?> GetKortInfoForUser(string userEmail);
     }
@@ -40,7 +41,7 @@ namespace KvarteretBackend.Application.Services
 
         public async Task<int> CreateKort(int personalId, string kortnummer)
         {
-            var kort = new Personal_Kort
+            var kort = new Db.Personal_Kort
             {
                 id_personal = personalId,
                 kortnummer = kortnummer
@@ -53,12 +54,12 @@ namespace KvarteretBackend.Application.Services
             return kort.id;
         }
 
-        public async Task<Personal_Kort?> GetKortById(int kortId)
+        public async Task<Db.Personal_Kort?> GetKortById(int kortId)
         {
             return await _personalKortRepository.GetById(kortId);
         }
 
-        public async Task<List<Personal_Kort>> GetAllKortForPerson(int personalId)
+        public async Task<List<Db.Personal_Kort>> GetAllKortForPerson(int personalId)
         {
             return await _personalKortRepository.GetAllForPerson(personalId);
         }
@@ -69,7 +70,7 @@ namespace KvarteretBackend.Application.Services
             if (kort == null)
             {
                 _logger.LogWarning("Attempted to delete non-existent kort {KortId}", kortId);
-                throw new NotFoundException("Personal_Kort", kortId);
+                throw new NotFoundException("Db.Personal_Kort", kortId);
             }
 
             _personalKortRepository.Remove(kort);

@@ -33,7 +33,7 @@ public class PaarorendeControllerTests
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IPaarorendeService"] = new()
+            ["KvarteretBackend.Application.Services.Paarorende.IPaarorendeService"] = new()
             {
                 ["Get"] = getResult
             }

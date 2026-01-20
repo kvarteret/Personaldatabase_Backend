@@ -32,7 +32,7 @@ public class HistorieKursControllerTests
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IHistorieKursService"] = new()
+            ["KvarteretBackend.Application.Services.Historie.IHistorieKursService"] = new()
             {
                 ["Get"] = getResult
             }

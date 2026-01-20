@@ -5,17 +5,18 @@ using System.Threading.Tasks;
 using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Data.Repositories.Verv;
 using KvarteretBackend.Models.Database;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Verv
 {
     public interface IVervService
     {
-        Task<int> Add(Verv entity);
-        Task Update(Verv entity);
-        Task<Verv?> Get(int id);
-        Task<List<Verv>> GetAll();
-        Task<List<Verv>> GetAllForGroup(int gruppeId);
-        Task Remove(Verv entity);
+        Task<int> Add(Db.Verv entity);
+        Task Update(Db.Verv entity);
+        Task<Db.Verv?> Get(int id);
+        Task<List<Db.Verv>> GetAll();
+        Task<List<Db.Verv>> GetAllForGroup(int gruppeId);
+        Task Remove(Db.Verv entity);
     }
 
     public class VervService : IVervService
@@ -27,7 +28,7 @@ namespace KvarteretBackend.Application.Services
             _vervRepository = vervRepository;
         }
 
-        public async Task<int> Add(Verv entity)
+        public async Task<int> Add(Db.Verv entity)
         {
             _vervRepository.Add(entity);
             var result = await _vervRepository.SaveChanges();
@@ -38,7 +39,7 @@ namespace KvarteretBackend.Application.Services
             return entity.id;
         }
 
-        public async Task Update(Verv entity)
+        public async Task Update(Db.Verv entity)
         {
             _vervRepository.Update(entity);
             var result = await _vervRepository.SaveChanges();
@@ -48,16 +49,16 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        public Task<Verv?> Get(int id) => _vervRepository.Get(id);
+        public Task<Db.Verv?> Get(int id) => _vervRepository.Get(id);
 
-        public Task<List<Verv>> GetAll() => _vervRepository.GetAll();
+        public Task<List<Db.Verv>> GetAll() => _vervRepository.GetAll();
 
-        public async Task<List<Verv>> GetAllForGroup(int gruppeId)
+        public async Task<List<Db.Verv>> GetAllForGroup(int gruppeId)
         {
             var verv = await _vervRepository.GetAllForGroup(gruppeId);
             if (!verv.Any())
             {
-                return new List<Verv>();
+                return new List<Db.Verv>();
             }
 
             var lastUsed = new Dictionary<int, int>();
@@ -72,7 +73,7 @@ namespace KvarteretBackend.Application.Services
                 .ToList();
         }
 
-        public async Task Remove(Verv entity)
+        public async Task Remove(Db.Verv entity)
         {
             _vervRepository.Remove(entity);
             var result = await _vervRepository.SaveChanges();

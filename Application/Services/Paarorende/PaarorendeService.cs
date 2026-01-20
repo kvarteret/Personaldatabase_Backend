@@ -3,16 +3,17 @@ using System.Collections.Generic;
 using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Data.Repositories.Paarorende;
 using KvarteretBackend.Models.Database;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Paarorende
 {
     public interface IPaarorendeService
     {
-        int Add(Paarorende entity);
-        void Update(Paarorende entity);
-        Paarorende? Get(int id);
-        List<Paarorende> GetAllForPerson(int personalId);
-        void Remove(Paarorende entity);
+        int Add(Db.Paarorende entity);
+        void Update(Db.Paarorende entity);
+        Db.Paarorende? Get(int id);
+        List<Db.Paarorende> GetAllForPerson(int personalId);
+        void Remove(Db.Paarorende entity);
     }
 
     public class PaarorendeService : IPaarorendeService
@@ -24,7 +25,7 @@ namespace KvarteretBackend.Application.Services
             _paarorendeRepository = paarorendeRepository;
         }
 
-        public int Add(Paarorende entity)
+        public int Add(Db.Paarorende entity)
         {
             _paarorendeRepository.Add(entity);
             var result = _paarorendeRepository.SaveChanges();
@@ -35,7 +36,7 @@ namespace KvarteretBackend.Application.Services
             return entity.id;
         }
 
-        public void Update(Paarorende entity)
+        public void Update(Db.Paarorende entity)
         {
             _paarorendeRepository.Update(entity);
             var result = _paarorendeRepository.SaveChanges();
@@ -45,12 +46,12 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        public Paarorende? Get(int id) => _paarorendeRepository.Get(id);
+        public Db.Paarorende? Get(int id) => _paarorendeRepository.Get(id);
 
-        public List<Paarorende> GetAllForPerson(int personalId) =>
+        public List<Db.Paarorende> GetAllForPerson(int personalId) =>
             _paarorendeRepository.GetAllForPerson(personalId);
 
-        public void Remove(Paarorende entity)
+        public void Remove(Db.Paarorende entity)
         {
             _paarorendeRepository.Remove(entity);
             var result = _paarorendeRepository.SaveChanges();

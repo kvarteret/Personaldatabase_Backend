@@ -1,5 +1,5 @@
 using System.Threading.Tasks;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Personal;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;

@@ -8,8 +8,9 @@ using KvarteretBackend.Data.Repositories.Personal;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Personal
 {
     /// <summary>
     /// Service for managing person photos (bilde) business logic.
@@ -55,7 +56,7 @@ namespace KvarteretBackend.Application.Services
             var personExists = await _personalRepository.Exists(personalId);
             if (!personExists)
             {
-                throw new NotFoundException("Personal", personalId);
+                throw new NotFoundException("Db.Personal", personalId);
             }
 
             // Get existing bilde or generate new filename
@@ -80,7 +81,7 @@ namespace KvarteretBackend.Application.Services
             // Update or create database record
             if (existingBilde == null)
             {
-                var newBilde = new Personal_Bilde(personalId, filename, fileExtension.Substring(1));
+                var newBilde = new Db.Personal_Bilde(personalId, filename, fileExtension.Substring(1));
                 _personalBildeRepository.Add(newBilde);
             }
             else
@@ -105,7 +106,7 @@ namespace KvarteretBackend.Application.Services
 
             if (bilde == null)
             {
-                throw new NotFoundException("Personal_Bilde", personalId);
+                throw new NotFoundException("Db.Personal_Bilde", personalId);
             }
 
             // Delete files

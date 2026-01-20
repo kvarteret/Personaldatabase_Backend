@@ -8,11 +8,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Personal
 {
     /// <summary>
-    /// Service for managing personnel (Personal) business logic.
+    /// Service for managing personnel (Db.Personal) business logic.
     /// </summary>
     public interface IPersonalService
     {
@@ -23,10 +24,10 @@ namespace KvarteretBackend.Application.Services
         Task<PersonalDetails?> GetPersonDetails(int personId);
         Task<List<PersonalSummary>> GetAllPeople();
         Task<List<PersonalSummary>> SearchPeople(PersonalSearchCriteria criteria);
-        Task<Personal?> GetPerson(int personId);
-        Task<List<PersonalListItemModel>> GetAllListItems();
+        Task<Db.Personal?> GetPerson(int personId);
+        Task<List<Db.PersonalListItemModel>> GetAllListItems();
         Task<int> GetPingvinSum(int personId);
-        Task<List<HistorieListItemForPersonal>> GetAllGrupper(int personId);
+        Task<List<Db.HistorieListItemForPersonal>> GetAllGrupper(int personId);
 
         Task<bool> PersonExists(int personId);
         Task<bool> EmailExists(string email, int? excludePersonId = null);
@@ -58,10 +59,10 @@ namespace KvarteretBackend.Application.Services
             if (emailAlreadyExists)
             {
                 _logger.LogWarning("Attempted to create person with duplicate email: {Email}", request.Email);
-                throw new DuplicateException("Personal", request.Email);
+                throw new DuplicateException("Db.Personal", request.Email);
             }
 
-            var newPerson = new Personal
+            var newPerson = new Db.Personal
             {
                 fornavn = request.FirstName,
                 etternavn = request.LastName,
@@ -100,7 +101,7 @@ namespace KvarteretBackend.Application.Services
             if (person == null)
             {
                 _logger.LogWarning("Attempted to update non-existent person {PersonId}", request.Id);
-                throw new NotFoundException("Personal", request.Id);
+                throw new NotFoundException("Db.Personal", request.Id);
             }
 
             var emailTakenByAnotherPerson = await _personalRepo.EmailExists(request.Email, excludePersonId: request.Id);
@@ -141,7 +142,7 @@ namespace KvarteretBackend.Application.Services
             if (!personExists)
             {
                 _logger.LogWarning("Attempted to delete non-existent person {PersonId}", personId);
-                throw new NotFoundException("Personal", personId);
+                throw new NotFoundException("Db.Personal", personId);
             }
 
             await _personalRepo.Delete(personId);
@@ -277,7 +278,7 @@ namespace KvarteretBackend.Application.Services
         /// <summary>
         /// Gets a person entity by ID.
         /// </summary>
-        public async Task<Personal?> GetPerson(int personId)
+        public async Task<Db.Personal?> GetPerson(int personId)
         {
             return await _personalRepo.GetById(personId);
         }
@@ -285,17 +286,17 @@ namespace KvarteretBackend.Application.Services
         /// <summary>
         /// Gets basic list items for all people (legacy API shape).
         /// </summary>
-        public async Task<List<PersonalListItemModel>> GetAllListItems()
+        public async Task<List<Db.PersonalListItemModel>> GetAllListItems()
         {
             var allPeople = await _personalRepo.GetAll();
 
             if (!allPeople.Any())
             {
-                return new List<PersonalListItemModel>();
+                return new List<Db.PersonalListItemModel>();
             }
 
             return allPeople
-                .Select(person => new PersonalListItemModel(
+                .Select(person => new Db.PersonalListItemModel(
                     person.id,
                     person.fornavn,
                     person.etternavn,
@@ -315,7 +316,7 @@ namespace KvarteretBackend.Application.Services
         /// <summary>
         /// Gets unique group history entries for a person.
         /// </summary>
-        public async Task<List<HistorieListItemForPersonal>> GetAllGrupper(int personId)
+        public async Task<List<Db.HistorieListItemForPersonal>> GetAllGrupper(int personId)
         {
             var historie = await _personalRepo.GetHistorieForPerson(personId);
 
@@ -344,9 +345,9 @@ namespace KvarteretBackend.Application.Services
         }
 
         /// <summary>
-        /// Maps a Historie entity to a HistorySummary DTO.
+        /// Maps a Db.Historie entity to a HistorySummary DTO.
         /// </summary>
-        private HistorySummary MapToHistorySummary(Historie historie)
+        private HistorySummary MapToHistorySummary(Db.Historie historie)
         {
             return new HistorySummary
             {
@@ -361,9 +362,9 @@ namespace KvarteretBackend.Application.Services
             };
         }
 
-        private static HistorieListItemForPersonal MapToHistorieListItem(Historie historie)
+        private static Db.HistorieListItemForPersonal MapToHistorieListItem(Db.Historie historie)
         {
-            return new HistorieListItemForPersonal(
+            return new Db.HistorieListItemForPersonal(
                 historie.id,
                 historie.gruppe?.id ?? historie.id_gruppe,
                 historie.gruppe?.navn ?? "Unknown",

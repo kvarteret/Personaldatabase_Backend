@@ -9,7 +9,6 @@ using KvarteretBackend.Controllers;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Application.Services;
 using KvarteretBackend.Application.Services.Messaging;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -107,7 +106,7 @@ builder.Services.AddControllers(config =>
 
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
-builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
+builder.Services.AddTransient<KvarteretBackend.Application.Services.Personal.IPersonalBildeService, KvarteretBackend.Application.Services.Personal.PersonalBildeService>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Personal.IPersonalRepository, KvarteretBackend.Data.Repositories.Personal.PersonalRepository>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Grupper.IGrupperRepository, KvarteretBackend.Data.Repositories.Grupper.GrupperRepository>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Kurs.IKursRepository, KvarteretBackend.Data.Repositories.Kurs.KursRepository>();
@@ -118,18 +117,18 @@ builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Historie.IHistorie
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Personal.IPersonalKortRepository, KvarteretBackend.Data.Repositories.Personal.PersonalKortRepository>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Media.IPersonalBildeRepository, KvarteretBackend.Data.Repositories.Media.PersonalBildeRepository>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Media.IPersonalFilRepository, KvarteretBackend.Data.Repositories.Media.PersonalFilRepository>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.ISearchService, KvarteretBackend.Application.Services.SearchService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalService, KvarteretBackend.Application.Services.PersonalService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalKortService, KvarteretBackend.Application.Services.PersonalKortService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IBildeManagementService, KvarteretBackend.Application.Services.BildeManagementService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IFilManagementService, KvarteretBackend.Application.Services.FilManagementService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IHistorieService, KvarteretBackend.Application.Services.HistorieService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IHistorieKursService, KvarteretBackend.Application.Services.HistorieKursService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IGrupperService, KvarteretBackend.Application.Services.GrupperService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IKursService, KvarteretBackend.Application.Services.KursService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IVervService, KvarteretBackend.Application.Services.VervService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IPaarorendeService, KvarteretBackend.Application.Services.PaarorendeService>();
-builder.Services.AddScoped<KvarteretBackend.Application.Services.IDigitalInternkortService, KvarteretBackend.Application.Services.DigitalInternkortService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Search.ISearchService, KvarteretBackend.Application.Services.Search.SearchService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IPersonalService, KvarteretBackend.Application.Services.Personal.PersonalService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IPersonalKortService, KvarteretBackend.Application.Services.Personal.PersonalKortService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IBildeManagementService, KvarteretBackend.Application.Services.Personal.BildeManagementService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IFilManagementService, KvarteretBackend.Application.Services.Personal.FilManagementService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Historie.IHistorieService, KvarteretBackend.Application.Services.Historie.HistorieService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Historie.IHistorieKursService, KvarteretBackend.Application.Services.Historie.HistorieKursService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Grupper.IGrupperService, KvarteretBackend.Application.Services.Grupper.GrupperService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Kurs.IKursService, KvarteretBackend.Application.Services.Kurs.KursService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Verv.IVervService, KvarteretBackend.Application.Services.Verv.VervService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Paarorende.IPaarorendeService, KvarteretBackend.Application.Services.Paarorende.PaarorendeService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Internkort.IDigitalInternkortService, KvarteretBackend.Application.Services.Internkort.DigitalInternkortService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

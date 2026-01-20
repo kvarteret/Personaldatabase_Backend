@@ -7,28 +7,29 @@ using KvarteretBackend.Data.Repositories.Grupper;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Identity;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Grupper
 {
     public interface IGrupperService
     {
-        Task<int> Add(Grupper entity);
-        Task Update(Grupper entity);
-        ValueTask<Grupper?> Get(int id);
-        Task<List<Grupper>> GetAll();
-        Task Remove(Grupper entity);
+        Task<int> Add(Db.Grupper entity);
+        Task Update(Db.Grupper entity);
+        ValueTask<Db.Grupper?> Get(int id);
+        Task<List<Db.Grupper>> GetAll();
+        Task Remove(Db.Grupper entity);
         Task<bool> NameExists(string name, int? excludeId = null);
         Task<bool> GroupExists(int id);
         Task<bool> UserExists(int id);
         Task<bool> GroupAdminExists(int gruppeId, int userId);
         Task<bool> AnyGroupAdminForUser(int userId);
-        Task<List<Grupper_Admin_Kobling>> GetAssociatedGroupAdmins(int gruppeId);
-        Task<List<Verv>> GetAssociatedVerv(int gruppeId);
-        Task<List<GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId);
+        Task<List<Db.Grupper_Admin_Kobling>> GetAssociatedGroupAdmins(int gruppeId);
+        Task<List<Db.Verv>> GetAssociatedVerv(int gruppeId);
+        Task<List<Db.GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId);
         Task AddGroupAdmin(int gruppeId, int userId);
         Task RemoveGroupAdmin(int gruppeId, int userId);
         Task RemoveGroupsFromAdmin(int userId);
-        Task<List<Kurs>> GetAssociatedKurs(int gruppeId);
+        Task<List<Db.Kurs>> GetAssociatedKurs(int gruppeId);
         Task<bool> GroupKursExists(int gruppeId, int kursId);
         Task AddGroupKurs(int gruppeId, int kursId);
         Task RemoveGroupKurs(int gruppeId, int kursId);
@@ -45,7 +46,7 @@ namespace KvarteretBackend.Application.Services
             _userManager = userManager;
         }
 
-        public async Task<int> Add(Grupper entity)
+        public async Task<int> Add(Db.Grupper entity)
         {
             if (await NameExists(entity.navn))
             {
@@ -62,7 +63,7 @@ namespace KvarteretBackend.Application.Services
             return entity.id;
         }
 
-        public async Task Update(Grupper entity)
+        public async Task Update(Db.Grupper entity)
         {
             _grupperRepository.Update(entity);
             var result = await _grupperRepository.SaveChanges();
@@ -72,11 +73,11 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        public ValueTask<Grupper?> Get(int id) => _grupperRepository.Get(id);
+        public ValueTask<Db.Grupper?> Get(int id) => _grupperRepository.Get(id);
 
-        public Task<List<Grupper>> GetAll() => _grupperRepository.GetAll();
+        public Task<List<Db.Grupper>> GetAll() => _grupperRepository.GetAll();
 
-        public async Task Remove(Grupper entity)
+        public async Task Remove(Db.Grupper entity)
         {
             _grupperRepository.Remove(entity);
             var result = await _grupperRepository.SaveChanges();
@@ -100,13 +101,13 @@ namespace KvarteretBackend.Application.Services
         public Task<bool> AnyGroupAdminForUser(int userId) =>
             _grupperRepository.AnyGroupAdminForUser(userId);
 
-        public Task<List<Grupper_Admin_Kobling>> GetAssociatedGroupAdmins(int gruppeId) =>
+        public Task<List<Db.Grupper_Admin_Kobling>> GetAssociatedGroupAdmins(int gruppeId) =>
             _grupperRepository.GetAssociatedGroupAdmins(gruppeId);
 
-        public Task<List<Verv>> GetAssociatedVerv(int gruppeId) =>
+        public Task<List<Db.Verv>> GetAssociatedVerv(int gruppeId) =>
             _grupperRepository.GetAssociatedVerv(gruppeId);
 
-        public Task<List<GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId) =>
+        public Task<List<Db.GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId) =>
             _grupperRepository.GetAssociatedGrupper(userId);
 
         public async Task AddGroupAdmin(int gruppeId, int userId)
@@ -140,7 +141,7 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        public Task<List<Kurs>> GetAssociatedKurs(int gruppeId) =>
+        public Task<List<Db.Kurs>> GetAssociatedKurs(int gruppeId) =>
             _grupperRepository.GetAssociatedKurs(gruppeId);
 
         public Task<bool> GroupKursExists(int gruppeId, int kursId) =>

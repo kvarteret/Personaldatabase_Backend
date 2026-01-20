@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Grupper;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;

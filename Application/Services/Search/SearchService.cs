@@ -8,12 +8,13 @@ using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Search;
 using KvarteretBackend.Utils;
 using Microsoft.Extensions.Logging;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Search
 {
     public interface ISearchService
     {
-        Task<List<PersonalListItemModel>> GetSearchResults(AdvancedSearch query);
+        Task<List<Db.PersonalListItemModel>> GetSearchResults(AdvancedSearch query);
     }
 
     public class SearchService : ISearchService
@@ -35,7 +36,7 @@ namespace KvarteretBackend.Application.Services
             _logger = logger;
         }
 
-        public async Task<List<PersonalListItemModel>> GetSearchResults(AdvancedSearch query)
+        public async Task<List<Db.PersonalListItemModel>> GetSearchResults(AdvancedSearch query)
         {
             _logger.LogInformation("Searching for personal with query: {@Query}", query);
 
@@ -90,7 +91,7 @@ namespace KvarteretBackend.Application.Services
             var people = await _personalRepository.GetByIds(ids);
             return people
                 .OrderByDescending(x => x.id)
-                .Select(x => new PersonalListItemModel(
+                .Select(x => new Db.PersonalListItemModel(
                     x.id,
                     x.fornavn,
                     x.etternavn,
@@ -237,7 +238,7 @@ namespace KvarteretBackend.Application.Services
             return new HashSet<int>(ids.Except(result));
         }
 
-        private Task<List<Historie>> GetHistorieForPeople(HashSet<int> ids, bool onlyCurrent)
+        private Task<List<Db.Historie>> GetHistorieForPeople(HashSet<int> ids, bool onlyCurrent)
         {
             var semester = onlyCurrent ? SemesterUtils.GetCurrentSemester(null) : (int?)null;
             return _historieRepository.GetHistorieForPeople(ids, semester);

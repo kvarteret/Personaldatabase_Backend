@@ -27,7 +27,7 @@ public class HistorieControllerTests
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IHistorieService"] = new()
+            ["KvarteretBackend.Application.Services.Historie.IHistorieService"] = new()
             {
                 ["Get"] = getResult
             }

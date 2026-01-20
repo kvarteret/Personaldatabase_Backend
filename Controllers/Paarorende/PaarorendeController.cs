@@ -1,5 +1,5 @@
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Paarorende;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;

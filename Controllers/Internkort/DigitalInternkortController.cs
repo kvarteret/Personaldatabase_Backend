@@ -2,7 +2,7 @@
 using System;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.DTOs.Internkort;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Internkort;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;

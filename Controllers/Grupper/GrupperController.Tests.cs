@@ -51,7 +51,7 @@ public class GrupperControllerTests
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IGrupperService"] = new()
+            ["KvarteretBackend.Application.Services.Grupper.IGrupperService"] = new()
             {
                 ["NameExists"] = nameExists,
                 ["Add"] = addResult,

@@ -1,6 +1,6 @@
 #nullable enable
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Application.Services;
+using KvarteretBackend.Application.Services.Historie;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;

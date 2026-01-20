@@ -4,19 +4,20 @@ using System.Linq;
 using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Data.Repositories.Historie;
 using KvarteretBackend.Models.Database;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Historie
 {
     public interface IHistorieKursService
     {
-        int Add(Historie_Kurs entity);
-        List<int> AddAll(IEnumerable<Historie_Kurs> entities);
-        void Update(Historie_Kurs entity);
-        Historie_Kurs? Get(int id);
-        List<Historie_Kurs> GetAllForPerson(int personalId);
-        List<HistorieKursListItemForPersonal> GetAllForPersonalView(int personalId);
-        List<HistorieKursListItemForKurs> GetAllForKursView(int kursId);
-        void Remove(Historie_Kurs entity);
+        int Add(Db.Historie_Kurs entity);
+        List<int> AddAll(IEnumerable<Db.Historie_Kurs> entities);
+        void Update(Db.Historie_Kurs entity);
+        Db.Historie_Kurs? Get(int id);
+        List<Db.Historie_Kurs> GetAllForPerson(int personalId);
+        List<Db.HistorieKursListItemForPersonal> GetAllForPersonalView(int personalId);
+        List<Db.HistorieKursListItemForKurs> GetAllForKursView(int kursId);
+        void Remove(Db.Historie_Kurs entity);
     }
 
     public class HistorieKursService : IHistorieKursService
@@ -28,11 +29,11 @@ namespace KvarteretBackend.Application.Services
             _historieKursRepository = historieKursRepository;
         }
 
-        public int Add(Historie_Kurs entity)
+        public int Add(Db.Historie_Kurs entity)
         {
             if (_historieKursRepository.Exists(entity))
             {
-                throw new DuplicateException("Historie_Kurs", $"{entity.id_personal}:{entity.id_kurs}:{entity.gjennomfort_dato}");
+                throw new DuplicateException("Db.Historie_Kurs", $"{entity.id_personal}:{entity.id_kurs}:{entity.gjennomfort_dato}");
             }
 
             _historieKursRepository.Add(entity);
@@ -45,7 +46,7 @@ namespace KvarteretBackend.Application.Services
             return entity.id;
         }
 
-        public List<int> AddAll(IEnumerable<Historie_Kurs> entities)
+        public List<int> AddAll(IEnumerable<Db.Historie_Kurs> entities)
         {
             var ids = new List<int>();
             foreach (var entity in entities)
@@ -66,7 +67,7 @@ namespace KvarteretBackend.Application.Services
             return ids;
         }
 
-        public void Update(Historie_Kurs entity)
+        public void Update(Db.Historie_Kurs entity)
         {
             _historieKursRepository.Update(entity);
             var result = _historieKursRepository.SaveChanges();
@@ -76,12 +77,12 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        public Historie_Kurs? Get(int id) => _historieKursRepository.Get(id);
+        public Db.Historie_Kurs? Get(int id) => _historieKursRepository.Get(id);
 
-        public List<Historie_Kurs> GetAllForPerson(int personalId) =>
+        public List<Db.Historie_Kurs> GetAllForPerson(int personalId) =>
             _historieKursRepository.GetAllForPerson(personalId);
 
-        public List<HistorieKursListItemForPersonal> GetAllForPersonalView(int personalId)
+        public List<Db.HistorieKursListItemForPersonal> GetAllForPersonalView(int personalId)
         {
             var result = _historieKursRepository.GetAllForPerson(personalId)
                 .OrderByDescending(x => x.gjennomfort_dato)
@@ -93,11 +94,11 @@ namespace KvarteretBackend.Application.Services
             return result.Select(x =>
             {
                 var kurs = kursById[x.id_kurs];
-                return new HistorieKursListItemForPersonal(x.id, kurs.id, kurs.navn, x.gjennomfort_dato);
+                return new Db.HistorieKursListItemForPersonal(x.id, kurs.id, kurs.navn, x.gjennomfort_dato);
             }).ToList();
         }
 
-        public List<HistorieKursListItemForKurs> GetAllForKursView(int kursId)
+        public List<Db.HistorieKursListItemForKurs> GetAllForKursView(int kursId)
         {
             var result = _historieKursRepository.GetAllForKurs(kursId)
                 .OrderByDescending(x => x.gjennomfort_dato)
@@ -109,11 +110,11 @@ namespace KvarteretBackend.Application.Services
             return result.Select(x =>
             {
                 var person = personById[x.id_personal];
-                return new HistorieKursListItemForKurs(x.id, person.id, person.GetFullName(), x.gjennomfort_dato);
+                return new Db.HistorieKursListItemForKurs(x.id, person.id, person.GetFullName(), x.gjennomfort_dato);
             }).ToList();
         }
 
-        public void Remove(Historie_Kurs entity)
+        public void Remove(Db.Historie_Kurs entity)
         {
             _historieKursRepository.Remove(entity);
             var result = _historieKursRepository.SaveChanges();

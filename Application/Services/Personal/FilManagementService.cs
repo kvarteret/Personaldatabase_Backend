@@ -11,8 +11,9 @@ using KvarteretBackend.Data.Repositories.Historie;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Application.Services
+namespace KvarteretBackend.Application.Services.Personal
 {
     /// <summary>
     /// Service for managing person files (documents) business logic.
@@ -22,9 +23,9 @@ namespace KvarteretBackend.Application.Services
     {
         Task<int> UploadFile(int personalId, int? gruppeId, IFormFile? file);
         Task ReplaceFile(int fileId, IFormFile? file);
-        Task<List<PersonalFil>> GetAllFilesForPerson(int personalId);
-        Task<PersonalFil?> GetFileById(int id);
-        Task<FileStream?> GetFileStream(PersonalFil fil);
+        Task<List<Db.PersonalFil>> GetAllFilesForPerson(int personalId);
+        Task<Db.PersonalFil?> GetFileById(int id);
+        Task<FileStream?> GetFileStream(Db.PersonalFil fil);
         Task<bool> PersonHasHistoryInGroup(int personalId, int gruppeId);
         Task DeleteFile(int id);
         Task<int> RemoveUnusedFiles();
@@ -64,7 +65,7 @@ namespace KvarteretBackend.Application.Services
             var personExists = await _personalRepository.Exists(personalId);
             if (!personExists)
             {
-                throw new NotFoundException("Personal", personalId);
+                throw new NotFoundException("Db.Personal", personalId);
             }
 
             // Create personal file directory
@@ -76,7 +77,7 @@ namespace KvarteretBackend.Application.Services
 
             if (fileExists)
             {
-                throw new DuplicateException("PersonalFil",
+                throw new DuplicateException("Db.PersonalFil",
                     "Filnavn finnes allerede for person. Forsøk å laste opp en fil med et annet navn.");
             }
 
@@ -89,7 +90,7 @@ namespace KvarteretBackend.Application.Services
 
             // Create database record
             var extension = Path.GetExtension(file.FileName).TrimStart('.');
-            var fil = new PersonalFil(personalId, gruppeId, file.FileName, extension);
+            var fil = new Db.PersonalFil(personalId, gruppeId, file.FileName, extension);
 
             _personalFilRepository.Add(fil);
             await _personalFilRepository.SaveChanges();
@@ -109,7 +110,7 @@ namespace KvarteretBackend.Application.Services
             var fil = await _personalFilRepository.GetById(fileId);
             if (fil == null)
             {
-                throw new NotFoundException("PersonalFil", fileId);
+                throw new NotFoundException("Db.PersonalFil", fileId);
             }
 
             var directory = Path.Combine(FileDirectory, fil.id_personal.ToString());
@@ -137,12 +138,12 @@ namespace KvarteretBackend.Application.Services
             _logger.LogInformation("Replaced file {FileId} with {FileName}", fileId, file.FileName);
         }
 
-        public async Task<List<PersonalFil>> GetAllFilesForPerson(int personalId)
+        public async Task<List<Db.PersonalFil>> GetAllFilesForPerson(int personalId)
         {
             return await _personalFilRepository.GetAllForPerson(personalId);
         }
 
-        public async Task<PersonalFil?> GetFileById(int id)
+        public async Task<Db.PersonalFil?> GetFileById(int id)
         {
             return await _personalFilRepository.GetById(id);
         }
@@ -152,7 +153,7 @@ namespace KvarteretBackend.Application.Services
             return await _historieRepository.HasHistoryInGroup(personalId, gruppeId);
         }
 
-        public async Task<FileStream?> GetFileStream(PersonalFil fil)
+        public async Task<FileStream?> GetFileStream(Db.PersonalFil fil)
         {
             var directory = Path.Combine(FileDirectory, fil.id_personal.ToString());
             var filePath = Path.Combine(directory, fil.filename);
@@ -170,7 +171,7 @@ namespace KvarteretBackend.Application.Services
             var fil = await _personalFilRepository.GetById(id);
             if (fil == null)
             {
-                throw new NotFoundException("PersonalFil", id);
+                throw new NotFoundException("Db.PersonalFil", id);
             }
 
             // Delete file from disk
@@ -237,7 +238,7 @@ namespace KvarteretBackend.Application.Services
             }
         }
 
-        private static bool DbContains(IEnumerable<PersonalFil> files, int personId, string filename, string filetype)
+        private static bool DbContains(IEnumerable<Db.PersonalFil> files, int personId, string filename, string filetype)
         {
             foreach (var fil in files)
             {
