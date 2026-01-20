@@ -2,7 +2,6 @@
 using KvarteretBackend.Application.Services;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

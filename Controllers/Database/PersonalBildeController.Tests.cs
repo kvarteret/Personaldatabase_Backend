@@ -18,7 +18,7 @@ public class PersonalBildeControllerTests
     {
         var bildeService = new Mock<IBildeManagementService>();
         bildeService.Setup(s => s.GetPhoto(It.IsAny<int>()))
-            .ReturnsAsync((Services.Image?)null);
+            .ReturnsAsync((Application.Services.Image?)null);
 
         var controller = CreateController(bildeService.Object);
 

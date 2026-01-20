@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
-using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
