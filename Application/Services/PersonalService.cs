@@ -1,6 +1,6 @@
 using KvarteretBackend.Application.DTOs.Personal;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data.Repositories;
+using KvarteretBackend.Data.Repositories.Personal;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Utils;
 using Microsoft.Extensions.Logging;

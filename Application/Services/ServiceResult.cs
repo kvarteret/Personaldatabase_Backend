@@ -1,4 +1,4 @@
-namespace KvarteretBackend.Services
+namespace KvarteretBackend.Application.Services
 {
     public enum ServiceResultType
     {

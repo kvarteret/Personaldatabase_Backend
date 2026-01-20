@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data.Repositories;
+using KvarteretBackend.Data.Repositories.Verv;
 using KvarteretBackend.Models.Database;
 
 namespace KvarteretBackend.Application.Services

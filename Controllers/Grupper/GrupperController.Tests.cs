@@ -4,8 +4,10 @@ using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using KvarteretBackend.Controllers.TestSupport;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers.Grupper
+{
 
 [TestClass]
 public class GrupperControllerTests
@@ -16,7 +18,7 @@ public class GrupperControllerTests
         var controller = ControllerTestFactory.CreateController<GrupperController>(CreateReturns(
             nameExists: Task.FromResult(true),
             addResult: Task.FromResult(10),
-            getResult: new ValueTask<Grupper?>(result: null)));
+            getResult: new ValueTask<Db.Grupper?>(result: null)));
 
         var model = new GrupperAddModel
         {
@@ -35,7 +37,7 @@ public class GrupperControllerTests
         var controller = ControllerTestFactory.CreateController<GrupperController>(CreateReturns(
             nameExists: Task.FromResult(false),
             addResult: Task.FromResult(10),
-            getResult: new ValueTask<Grupper?>(result: null)));
+            getResult: new ValueTask<Db.Grupper?>(result: null)));
 
         var result = await controller.Get(12);
 
@@ -45,7 +47,7 @@ public class GrupperControllerTests
     private static Dictionary<string, Dictionary<string, object>> CreateReturns(
         Task<bool> nameExists,
         Task<int> addResult,
-        ValueTask<Grupper?> getResult)
+        ValueTask<Db.Grupper?> getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
@@ -63,4 +65,5 @@ public class GrupperControllerTests
             }
         };
     }
+}
 }

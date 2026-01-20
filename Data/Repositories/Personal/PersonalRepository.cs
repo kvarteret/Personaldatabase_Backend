@@ -5,8 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using KvarteretBackend.Data.Repositories;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Data.Repositories
+namespace KvarteretBackend.Data.Repositories.Personal
 {
     [Flags]
     public enum PersonalIncludes
@@ -25,65 +27,65 @@ namespace KvarteretBackend.Data.Repositories
 
     public interface IPersonalRepository
     {
-        Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None);
-        Task<Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None);
-        Task<List<Personal>> GetByEmailList(string email);
-        Task<Personal?> GetByEmailAndAccessToken(string email, string accessToken);
-        Task<List<Personal>> GetByIds(HashSet<int> ids);
-        Task<List<Personal>> GetAll();
-        Task<Personal> Create(Personal person);
-        Task Update(Personal person);
+        Task<Db.Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None);
+        Task<Db.Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None);
+        Task<List<Db.Personal>> GetByEmailList(string email);
+        Task<Db.Personal?> GetByEmailAndAccessToken(string email, string accessToken);
+        Task<List<Db.Personal>> GetByIds(HashSet<int> ids);
+        Task<List<Db.Personal>> GetAll();
+        Task<Db.Personal> Create(Db.Personal person);
+        Task Update(Db.Personal person);
         Task Delete(int personId);
         Task<bool> Exists(int personId);
         Task<bool> EmailExists(string email, int? excludePersonId = null);
-        Task<List<Personal>> SearchByBirthDateRange(DateTime? after, DateTime? before);
+        Task<List<Db.Personal>> SearchByBirthDateRange(DateTime? after, DateTime? before);
         Task<Dictionary<int, int>> GetPingvinpoengSums(List<int> personIds);
         Task<Dictionary<int, int>> GetLastSemesterForPeople(List<int> personIds);
         Task<int> GetPingvinSum(int personId);
-        Task<List<Historie>> GetHistorieForPerson(int personId);
+        Task<List<Db.Historie>> GetHistorieForPerson(int personId);
         Task<int> SaveChanges();
     }
 
-    public class PersonalRepository : RepositoryBase<Personal>, IPersonalRepository
+    public class PersonalRepository : RepositoryBase<Db.Personal>, IPersonalRepository
     {
         public PersonalRepository(KvarteretDbContext context, ILogger<PersonalRepository> logger)
             : base(context, logger)
         {
         }
 
-        public async Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None)
+        public async Task<Db.Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None)
         {
             var query = ApplyIncludes(_dbSet.AsQueryable(), includes);
             return await query.FirstOrDefaultAsync(p => p.id == id);
         }
 
-        public async Task<Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None)
+        public async Task<Db.Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None)
         {
             var query = ApplyIncludes(_dbSet.AsQueryable(), includes);
             return await query.FirstOrDefaultAsync(p => p.epost == email);
         }
 
-        public Task<List<Personal>> GetByEmailList(string email) =>
+        public Task<List<Db.Personal>> GetByEmailList(string email) =>
             _dbSet.Where(p => p.epost == email).ToListAsync();
 
-        public Task<Personal?> GetByEmailAndAccessToken(string email, string accessToken)
+        public Task<Db.Personal?> GetByEmailAndAccessToken(string email, string accessToken)
         {
             return _dbSet.FirstOrDefaultAsync(p =>
                 p.epost == email &&
                 p.InternKortAccessToken == accessToken);
         }
 
-        public Task<List<Personal>> GetByIds(HashSet<int> ids) =>
+        public Task<List<Db.Personal>> GetByIds(HashSet<int> ids) =>
             _dbSet.Where(p => ids.Contains(p.id)).ToListAsync();
 
-        public override async Task<List<Personal>> GetAll()
+        public override async Task<List<Db.Personal>> GetAll()
         {
             return await _dbSet
                 .OrderByDescending(p => p.opprettet)
                 .ToListAsync();
         }
 
-        public async Task<Personal> Create(Personal person)
+        public async Task<Db.Personal> Create(Db.Personal person)
         {
             if (person.opprettet == default)
             {
@@ -94,7 +96,7 @@ namespace KvarteretBackend.Data.Repositories
             return person;
         }
 
-        public new Task Update(Personal person)
+        public new Task Update(Db.Personal person)
         {
             _dbSet.Update(person);
             return Task.CompletedTask;
@@ -130,7 +132,7 @@ namespace KvarteretBackend.Data.Repositories
             return emailIsUsedByAnotherPerson;
         }
 
-        public async Task<List<Personal>> SearchByBirthDateRange(DateTime? after, DateTime? before)
+        public async Task<List<Db.Personal>> SearchByBirthDateRange(DateTime? after, DateTime? before)
         {
             var query = _dbSet.AsQueryable();
 
@@ -196,7 +198,7 @@ namespace KvarteretBackend.Data.Repositories
                 .SumAsync(h => h.verv.pingvinpoeng);
         }
 
-        public async Task<List<Historie>> GetHistorieForPerson(int personId)
+        public async Task<List<Db.Historie>> GetHistorieForPerson(int personId)
         {
             return await _context.historie
                 .Where(h => h.id_personal == personId)
@@ -211,7 +213,7 @@ namespace KvarteretBackend.Data.Repositories
             return await _context.SaveChangesAsync();
         }
 
-        private IQueryable<Personal> ApplyIncludes(IQueryable<Personal> query, PersonalIncludes includes)
+        private IQueryable<Db.Personal> ApplyIncludes(IQueryable<Db.Personal> query, PersonalIncludes includes)
         {
             var shouldIncludeHistorie = includes.HasFlag(PersonalIncludes.Historie) ||
                                        includes.HasFlag(PersonalIncludes.HistorieWithGrupper) ||

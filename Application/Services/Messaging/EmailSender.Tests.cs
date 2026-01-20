@@ -3,8 +3,9 @@ using KvarteretBackend.Models;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using KvarteretBackend.Application.Services.Messaging;
 
-namespace KvarteretBackend.Services.MessageSender;
+namespace KvarteretBackend.Application.Services.Messaging;
 
 [TestClass]
 public class EmailSenderTests

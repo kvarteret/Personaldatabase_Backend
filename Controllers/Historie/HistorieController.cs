@@ -11,8 +11,9 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Historie
 {
     [Route("api/[controller]/[action]")]
     public class HistorieController : DatabaseController
@@ -46,7 +47,7 @@ namespace KvarteretBackend.Controllers
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> AddAll([FromBody] List<HistorieAddModel> model)
         {
-            var entities = new List<Historie>();
+            var entities = new List<Db.Historie>();
             foreach (var item in model)
             {
                 if (!await GroupAdminIsAuthorized(item.id_gruppe)) continue;
@@ -85,18 +86,18 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public Task<List<Historie>> GetAll(int personalId) =>
+        public Task<List<Db.Historie>> GetAll(int personalId) =>
             _historieService.GetAllForPerson(personalId);
 
         [HttpGet("{personalId:int}")]
         [Authorize]
         [ResponseCache(Duration = 10)]
-        public Task<List<HistorieListItemForPersonal>> GetAllForPersonal(int personalId) =>
+        public Task<List<Db.HistorieListItemForPersonal>> GetAllForPersonal(int personalId) =>
             _historieService.GetAllForPersonalView(personalId);
 
         [HttpGet("{gruppeId:int}")]
         [ResponseCache(Duration = 15)]
-        public Task<List<HistorieListItemForGruppe>> GetAllForGruppe(int gruppeId) =>
+        public Task<List<Db.HistorieListItemForGruppe>> GetAllForGruppe(int gruppeId) =>
             _historieService.GetAllForGroupView(gruppeId);
 
         [HttpGet("{id:int}")]

@@ -3,8 +3,10 @@ using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using KvarteretBackend.Controllers.TestSupport;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers.Historie
+{
 
 [TestClass]
 public class HistorieKursControllerTests
@@ -26,7 +28,7 @@ public class HistorieKursControllerTests
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
 
-    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Historie_Kurs? getResult)
+    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Db.Historie_Kurs? getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
@@ -40,4 +42,5 @@ public class HistorieKursControllerTests
             }
         };
     }
+}
 }

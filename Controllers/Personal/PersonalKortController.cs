@@ -7,8 +7,9 @@ using KvarteretBackend.Authorization;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Personal
 {
     /// <summary>
     /// Provides personal kort information for the current user.

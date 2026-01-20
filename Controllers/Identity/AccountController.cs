@@ -2,7 +2,7 @@
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Services;
+using KvarteretBackend.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +12,8 @@ using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Threading.Tasks;
+using KvarteretBackend.Application.Services.Identity;
+using KvarteretBackend.Application.Services.Messaging;
 
 namespace KvarteretBackend.Controllers.Identity
 {

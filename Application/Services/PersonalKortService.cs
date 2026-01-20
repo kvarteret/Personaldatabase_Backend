@@ -1,4 +1,4 @@
-using KvarteretBackend.Data.Repositories;
+using KvarteretBackend.Data.Repositories.Personal;
 using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.GenericModels;

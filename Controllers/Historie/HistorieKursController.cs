@@ -10,8 +10,9 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Historie
 {
     [Route("api/[controller]/[action]")]
     public class HistorieKursController : DatabaseController
@@ -73,7 +74,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{personalId}")]
         [Authorize]
-        public List<Historie_Kurs> GetAll(int personalId) =>
+        public List<Db.Historie_Kurs> GetAll(int personalId) =>
             _historieKursService.GetAllForPerson(personalId);
 
         [HttpGet("{id:int}")]
@@ -91,12 +92,12 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{personalId}")]
         [Authorize]
-        public List<HistorieKursListItemForPersonal> GetAllForPersonal(int personalId) =>
+        public List<Db.HistorieKursListItemForPersonal> GetAllForPersonal(int personalId) =>
             _historieKursService.GetAllForPersonalView(personalId);
 
         [HttpGet("{kursId}")]
         [Authorize]
-        public List<HistorieKursListItemForKurs> GetAllForKurs(int kursId) =>
+        public List<Db.HistorieKursListItemForKurs> GetAllForKurs(int kursId) =>
             _historieKursService.GetAllForKursView(kursId);
     }
 }

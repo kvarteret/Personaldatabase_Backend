@@ -9,8 +9,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Paarorende
 {
     [Route("api/[controller]/[action]")]
     public class PaarorendeController : DatabaseController
@@ -63,7 +64,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public List<Paarorende> GetAll(int personalId) =>
+        public List<Db.Paarorende> GetAll(int personalId) =>
             _paarorendeService.GetAllForPerson(personalId);
 
         [HttpGet("{id:int}")]

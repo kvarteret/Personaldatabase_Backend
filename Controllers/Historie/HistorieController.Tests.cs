@@ -4,8 +4,10 @@ using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using KvarteretBackend.Controllers.TestSupport;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers.Historie
+{
 
 [TestClass]
 public class HistorieControllerTests
@@ -14,14 +16,14 @@ public class HistorieControllerTests
     public async Task Get_Returns_NotFound_When_Missing()
     {
         var controller = ControllerTestFactory.CreateController<HistorieController>(CreateReturns(
-            getResult: Task.FromResult<Historie?>(null)));
+            getResult: Task.FromResult<Db.Historie?>(null)));
 
         var result = await controller.Get(77);
 
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
 
-    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Task<Historie?> getResult)
+    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Task<Db.Historie?> getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
@@ -35,4 +37,5 @@ public class HistorieControllerTests
             }
         };
     }
+}
 }

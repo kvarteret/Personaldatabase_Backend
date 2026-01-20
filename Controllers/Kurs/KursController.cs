@@ -9,8 +9,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Kurs
 {
     [Route("api/[controller]/[action]")]
     public class KursController : DatabaseController
@@ -76,7 +77,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet]
         [Authorize]
-        public List<Kurs> GetAll() => _kursService.GetAll();
+        public List<Db.Kurs> GetAll() => _kursService.GetAll();
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
@@ -92,7 +93,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public List<Grupper> GetAssociatedGrupper(int id)
+        public List<Db.Grupper> GetAssociatedGrupper(int id)
         {
             return _kursService.GetAssociatedGrupper(id);
         }

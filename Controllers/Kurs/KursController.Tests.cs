@@ -3,8 +3,10 @@ using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using KvarteretBackend.Controllers.TestSupport;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers.Kurs
+{
 
 [TestClass]
 public class KursControllerTests
@@ -44,7 +46,7 @@ public class KursControllerTests
     private static Dictionary<string, Dictionary<string, object>> CreateReturns(
         bool nameExists,
         int addResult,
-        Kurs? getResult)
+        Db.Kurs? getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
@@ -62,4 +64,5 @@ public class KursControllerTests
             }
         };
     }
+}
 }

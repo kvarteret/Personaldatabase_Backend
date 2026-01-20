@@ -5,10 +5,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.DTOs.Internkort;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data.Repositories;
+using KvarteretBackend.Data.Repositories.Personal;
+using KvarteretBackend.Data.Repositories.Historie;
 using KvarteretBackend.Models.Database;
-using KvarteretBackend.Services;
+using KvarteretBackend.Application.Services;
 using KvarteretBackend.Utils;
+using KvarteretBackend.Application.Services.Messaging;
 
 namespace KvarteretBackend.Application.Services
 {

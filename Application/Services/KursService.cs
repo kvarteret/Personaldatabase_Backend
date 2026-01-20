@@ -1,7 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data.Repositories;
+using KvarteretBackend.Data.Repositories.Kurs;
 using KvarteretBackend.Models.Database;
 
 namespace KvarteretBackend.Application.Services

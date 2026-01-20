@@ -12,11 +12,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Personal
 {
     /// <summary>
-    /// Personal endpoints for CRUD, history, and kort operations.
+    /// Db.Personal endpoints for CRUD, history, and kort operations.
     /// </summary>
     [Route("api/[controller]/[action]")]
     public class PersonalController : DatabaseController
@@ -130,7 +131,7 @@ namespace KvarteretBackend.Controllers
         /// </summary>
         [HttpGet("{id:int}")]
         [Authorize]
-        public Task<List<HistorieListItemForPersonal>> GetAllGrupper(int id) => _personalService.GetAllGrupper(id);
+        public Task<List<Db.HistorieListItemForPersonal>> GetAllGrupper(int id) => _personalService.GetAllGrupper(id);
 
         /// <summary>
         /// Adds a kort to a person.
@@ -149,14 +150,14 @@ namespace KvarteretBackend.Controllers
         /// </summary>
         [HttpGet("{id:int}")]
         [Authorize]
-        public Task<Personal_Kort?> GetKort(int id) => _personalKortService.GetKortById(id);
+        public Task<Db.Personal_Kort?> GetKort(int id) => _personalKortService.GetKortById(id);
 
         /// <summary>
         /// Lists all kort for a person.
         /// </summary>
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public Task<List<Personal_Kort>> GetAllKort(int personalId) => _personalKortService.GetAllKortForPerson(personalId);
+        public Task<List<Db.Personal_Kort>> GetAllKort(int personalId) => _personalKortService.GetAllKortForPerson(personalId);
 
         /// <summary>
         /// Deletes a kort by id.

@@ -10,8 +10,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Grupper
 {
     [Route("api/[controller]/[action]")]
     public class GrupperController : DatabaseController
@@ -78,7 +79,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet]
         [Authorize]
-        public Task<List<Grupper>> GetAll() => _grupperService.GetAll();
+        public Task<List<Db.Grupper>> GetAll() => _grupperService.GetAll();
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
@@ -94,17 +95,17 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public Task<List<Grupper_Admin_Kobling>> GetAssociatedGruppeadmins(int gruppeId) =>
+        public Task<List<Db.Grupper_Admin_Kobling>> GetAssociatedGruppeadmins(int gruppeId) =>
             _grupperService.GetAssociatedGroupAdmins(gruppeId);
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public Task<List<Verv>> GetAssociatedVerv(int gruppeId) =>
+        public Task<List<Db.Verv>> GetAssociatedVerv(int gruppeId) =>
             _grupperService.GetAssociatedVerv(gruppeId);
 
         [HttpGet("{userId:int}")]
         [Authorize]
-        public Task<List<GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId) =>
+        public Task<List<Db.GrupperListItemForAssociatedGroups>> GetAssociatedGrupper(int userId) =>
             _grupperService.GetAssociatedGrupper(userId);
 
         [HttpGet("{gruppeId:int}/{userId:int}")]
@@ -151,7 +152,7 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public async Task<List<Kurs>> GetAssociatedKurs(int gruppeId)
+        public async Task<List<Db.Kurs>> GetAssociatedKurs(int gruppeId)
         {
             return await _grupperService.GetAssociatedKurs(gruppeId);
         }

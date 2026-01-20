@@ -9,14 +9,16 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers.Internkort
+{
 
 /// <summary>
 /// Api controller used for the digital internkort system.
 /// Process:
-/// 1. Personal is registered in the personal.kvarteret.no with email by authorized personnel
-/// 2. Personal requests access token by email from the internkort app
+/// 1. Db.Personal is registered in the personal.kvarteret.no with email by authorized personnel
+/// 2. Db.Personal requests access token by email from the internkort app
 /// 3. This backend sends an accessToken by email to the personal
 /// 4. Person clicks on the link in the email or pastes the accessToken in the internkort app
 /// 5. Internkort app stores the accessToken in local storage and uses it to authenticate with this backend to get the personal data
@@ -70,4 +72,5 @@ public class DigitalInternKortRequest
 {
     public string Email { get; set; } = null!;
     public string? AccessToken { get; set; }
+}
 }

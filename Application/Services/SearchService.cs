@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using KvarteretBackend.Data.Repositories;
+using KvarteretBackend.Data.Repositories.Personal;
+using KvarteretBackend.Data.Repositories.Historie;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Search;
 using KvarteretBackend.Utils;

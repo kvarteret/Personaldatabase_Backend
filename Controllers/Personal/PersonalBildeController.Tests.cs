@@ -7,8 +7,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers.Personal
+{
 
 [TestClass]
 public class PersonalBildeControllerTests
@@ -54,4 +56,5 @@ public class PersonalBildeControllerTests
             null,
             null);
     }
+}
 }

@@ -4,8 +4,9 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using KvarteretBackend.Application.Services.Identity;
 
-namespace KvarteretBackend.Services
+namespace KvarteretBackend.Application.Services.Identity
 {
     public interface IUserService
     {

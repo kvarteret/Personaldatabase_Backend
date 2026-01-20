@@ -7,8 +7,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers.Personal
+{
 
 [TestClass]
 public class PersonalFilControllerTests
@@ -18,7 +20,7 @@ public class PersonalFilControllerTests
     {
         var filService = new Mock<IFilManagementService>();
         filService.Setup(s => s.GetFileById(It.IsAny<int>()))
-            .ReturnsAsync((Models.Database.PersonalFil?)null);
+            .ReturnsAsync((Db.PersonalFil?)null);
 
         var controller = CreateController(filService.Object);
 
@@ -71,4 +73,5 @@ public class PersonalFilControllerTests
             null,
             null);
     }
+}
 }

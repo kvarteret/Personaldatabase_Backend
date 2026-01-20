@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace KvarteretBackend.Controllers.TestSupport;
+namespace KvarteretBackend.Controllers.TestSupport
+{
 
 internal static class ControllerTestFactory
 {
@@ -154,4 +155,5 @@ internal class StubProxy : DispatchProxy
     {
         return type.IsValueType ? Activator.CreateInstance(type) : null;
     }
+}
 }

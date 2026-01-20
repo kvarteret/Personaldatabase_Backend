@@ -4,73 +4,75 @@ using System.Threading.Tasks;
 using KvarteretBackend.Models.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using KvarteretBackend.Data.Repositories;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Data.Repositories
+namespace KvarteretBackend.Data.Repositories.Historie
 {
     public interface IHistorieRepository
     {
-        void Add(Historie entity);
-        void Update(Historie entity);
-        Task<Historie?> Get(int id);
-        Task<List<Historie>> GetAllForPerson(int personalId);
-        Task<List<Historie>> GetAllForGroup(int gruppeId);
-        Task<Dictionary<int, Verv>> GetVervByIds(HashSet<int> ids);
-        Task<Dictionary<int, Grupper>> GetGrupperByIds(HashSet<int> ids);
-        Task<Dictionary<int, Personal>> GetPersonalByIds(HashSet<int> ids);
-        Task<Dictionary<int, List<Personal_Kort>>> GetPersonalKortByPersonalIds(HashSet<int> ids);
+        void Add(Db.Historie entity);
+        void Update(Db.Historie entity);
+        Task<Db.Historie?> Get(int id);
+        Task<List<Db.Historie>> GetAllForPerson(int personalId);
+        Task<List<Db.Historie>> GetAllForGroup(int gruppeId);
+        Task<Dictionary<int, Db.Verv>> GetVervByIds(HashSet<int> ids);
+        Task<Dictionary<int, Db.Grupper>> GetGrupperByIds(HashSet<int> ids);
+        Task<Dictionary<int, Db.Personal>> GetPersonalByIds(HashSet<int> ids);
+        Task<Dictionary<int, List<Db.Personal_Kort>>> GetPersonalKortByPersonalIds(HashSet<int> ids);
         Task<bool> Exists(int personalId, int gruppeId, int semester);
         Task<bool> HasHistoryInGroup(int personalId, int gruppeId);
         Task<int> GetPingvinPoengSum(int personalId);
-        Task<List<Historie>> GetActiveHistorieForPerson(int personalId, int semester);
-        Task<List<Historie>> GetHistorieForPeople(HashSet<int> ids, int? semester = null);
-        void Remove(Historie entity);
+        Task<List<Db.Historie>> GetActiveHistorieForPerson(int personalId, int semester);
+        Task<List<Db.Historie>> GetHistorieForPeople(HashSet<int> ids, int? semester = null);
+        void Remove(Db.Historie entity);
         Task<int> SaveChanges();
     }
 
-    public class HistorieRepository : RepositoryBase<Historie>, IHistorieRepository
+    public class HistorieRepository : RepositoryBase<Db.Historie>, IHistorieRepository
     {
         public HistorieRepository(KvarteretDbContext context, ILogger<HistorieRepository> logger)
             : base(context, logger)
         {
         }
 
-        public new void Add(Historie entity) => _context.historie.Add(entity);
+        public new void Add(Db.Historie entity) => _context.historie.Add(entity);
 
-        public new void Update(Historie entity) => _context.historie.Update(entity);
+        public new void Update(Db.Historie entity) => _context.historie.Update(entity);
 
-        public Task<Historie?> Get(int id) =>
+        public Task<Db.Historie?> Get(int id) =>
             _context.historie.FirstOrDefaultAsync(h => h.id == id);
 
-        public Task<List<Historie>> GetAllForPerson(int personalId) =>
+        public Task<List<Db.Historie>> GetAllForPerson(int personalId) =>
             _context.historie
                 .Where(entity => entity.id_personal == personalId)
                 .OrderByDescending(x => x.semester)
                 .ToListAsync();
 
-        public Task<List<Historie>> GetAllForGroup(int gruppeId) =>
+        public Task<List<Db.Historie>> GetAllForGroup(int gruppeId) =>
             _context.historie
                 .Where(entity => entity.id_gruppe == gruppeId)
                 .ToListAsync();
 
-        public Task<Dictionary<int, Verv>> GetVervByIds(HashSet<int> ids) =>
+        public Task<Dictionary<int, Db.Verv>> GetVervByIds(HashSet<int> ids) =>
             _context.verv
                 .AsNoTracking()
                 .Where(v => ids.Contains(v.id))
                 .ToDictionaryAsync(verv => verv.id);
 
-        public Task<Dictionary<int, Grupper>> GetGrupperByIds(HashSet<int> ids) =>
+        public Task<Dictionary<int, Db.Grupper>> GetGrupperByIds(HashSet<int> ids) =>
             _context.grupper
                 .AsNoTracking()
                 .Where(g => ids.Contains(g.id))
                 .ToDictionaryAsync(gruppe => gruppe.id);
 
-        public Task<Dictionary<int, Personal>> GetPersonalByIds(HashSet<int> ids) =>
+        public Task<Dictionary<int, Db.Personal>> GetPersonalByIds(HashSet<int> ids) =>
             _context.personal
                 .AsNoTracking()
                 .Where(p => ids.Contains(p.id))
                 .ToDictionaryAsync(personal => personal.id);
 
-        public async Task<Dictionary<int, List<Personal_Kort>>> GetPersonalKortByPersonalIds(HashSet<int> ids)
+        public async Task<Dictionary<int, List<Db.Personal_Kort>>> GetPersonalKortByPersonalIds(HashSet<int> ids)
         {
             var kort = await _context.personal_kort
                 .AsNoTracking()
@@ -98,7 +100,7 @@ namespace KvarteretBackend.Data.Repositories
                 .SumAsync(e => e.verv.pingvinpoeng);
         }
 
-        public Task<List<Historie>> GetActiveHistorieForPerson(int personalId, int semester)
+        public Task<List<Db.Historie>> GetActiveHistorieForPerson(int personalId, int semester)
         {
             return _context.historie
                 .Where(h => h.id_personal == personalId && h.signert_kontrakt && h.semester == semester)
@@ -107,7 +109,7 @@ namespace KvarteretBackend.Data.Repositories
                 .ToListAsync();
         }
 
-        public Task<List<Historie>> GetHistorieForPeople(HashSet<int> ids, int? semester = null)
+        public Task<List<Db.Historie>> GetHistorieForPeople(HashSet<int> ids, int? semester = null)
         {
             var query = _context.historie.Where(entity => ids.Contains(entity.id_personal));
             if (semester.HasValue)
@@ -118,6 +120,6 @@ namespace KvarteretBackend.Data.Repositories
             return query.ToListAsync();
         }
 
-        public void Remove(Historie entity) => _context.historie.Remove(entity);
+        public void Remove(Db.Historie entity) => _context.historie.Remove(entity);
     }
 }

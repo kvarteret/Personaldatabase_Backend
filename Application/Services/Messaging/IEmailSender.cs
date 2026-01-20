@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
+using KvarteretBackend.Application.Services.Messaging;
 
-namespace KvarteretBackend.Services
+namespace KvarteretBackend.Application.Services.Messaging
 {
     public interface IEmailSender
     {

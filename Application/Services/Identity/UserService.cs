@@ -11,9 +11,10 @@ using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
+using KvarteretBackend.Application.Services.Identity;
 
 
-namespace KvarteretBackend.Services
+namespace KvarteretBackend.Application.Services.Identity
 {
     public class UserService : IUserService
     {

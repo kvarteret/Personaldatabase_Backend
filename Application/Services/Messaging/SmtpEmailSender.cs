@@ -5,8 +5,9 @@ using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using MimeKit.Text;
+using KvarteretBackend.Application.Services.Messaging;
 
-namespace KvarteretBackend.Services.MessageSender
+namespace KvarteretBackend.Application.Services.Messaging
 {
     public class SmtpEmailSender : IEmailSender
     {

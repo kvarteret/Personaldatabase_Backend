@@ -10,8 +10,9 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Verv
 {
     [Route("api/[controller]/[action]")]
     public class VervController : DatabaseController
@@ -67,11 +68,11 @@ namespace KvarteretBackend.Controllers
 
         [HttpGet]
         [Authorize]
-        public Task<List<Verv>> GetAll() => _vervService.GetAll();
+        public Task<List<Db.Verv>> GetAll() => _vervService.GetAll();
 
         [HttpGet("{gruppeId:int}")]
         [Authorize]
-        public Task<List<Verv>> GetAllForGruppe(int gruppeId) =>
+        public Task<List<Db.Verv>> GetAllForGruppe(int gruppeId) =>
             _vervService.GetAllForGroup(gruppeId);
 
         [HttpGet("{id:int}")]

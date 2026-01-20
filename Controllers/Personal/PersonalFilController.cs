@@ -10,8 +10,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
+using Db = KvarteretBackend.Models.Database;
 
-namespace KvarteretBackend.Controllers
+namespace KvarteretBackend.Controllers.Personal
 {
     /// <summary>
     /// Handles file uploads and downloads for personnel.
@@ -53,7 +54,7 @@ namespace KvarteretBackend.Controllers
 
             if (!await _filService.PersonHasHistoryInGroup(personalId, gruppeId))
             {
-                return BadRequest("Personal har ikke historikk i gitt gruppe.");
+                return BadRequest("Db.Personal har ikke historikk i gitt gruppe.");
             }
 
             var file = HttpContext.Request.Form.Files.FirstOrDefault();
@@ -93,7 +94,7 @@ namespace KvarteretBackend.Controllers
         /// </summary>
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public async Task<List<PersonalFil>> GetAllAvailable(int personalId)
+        public async Task<List<Db.PersonalFil>> GetAllAvailable(int personalId)
         {
             return await _filService.GetAllFilesForPerson(personalId);
         }
