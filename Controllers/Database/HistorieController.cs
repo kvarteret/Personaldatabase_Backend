@@ -1,7 +1,6 @@
 #nullable enable
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Application.Services;
-using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
@@ -21,10 +20,9 @@ namespace KvarteretBackend.Controllers.Database
 
         public HistorieController(
             IHistorieService historieService,
-            KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
             _historieService = historieService;
         }

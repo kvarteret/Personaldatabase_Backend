@@ -1,6 +1,5 @@
 ﻿using KvarteretBackend.Application.Services;
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -22,11 +21,10 @@ namespace KvarteretBackend.Controllers.Database
         private readonly IFilManagementService _filService;
 
         public PersonalFilController(
-            KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory,
-            IFilManagementService filService) : base(context, userManager, authService, loggerFactory)
+            IFilManagementService filService) : base(userManager, authService, loggerFactory)
         {
             _filService = filService;
         }

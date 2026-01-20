@@ -3,7 +3,6 @@ using System;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.DTOs.Internkort;
 using KvarteretBackend.Application.Services;
-using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -28,10 +27,9 @@ public class DigitalInternkortController : DatabaseController
 
     public DigitalInternkortController(
         IDigitalInternkortService digitalInternkortService,
-        KvarteretDbContext context,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authService,
-        ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
+        ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
     {
         _digitalInternkortService = digitalInternkortService;
     }

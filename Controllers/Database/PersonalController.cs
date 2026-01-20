@@ -1,7 +1,6 @@
 using KvarteretBackend.Application.DTOs.Personal;
 using KvarteretBackend.Application.Services;
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
@@ -27,10 +26,9 @@ namespace KvarteretBackend.Controllers.Database
         public PersonalController(
             IPersonalService personalService,
             IPersonalKortService personalKortService,
-            KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
             _personalService = personalService;
             _personalKortService = personalKortService;

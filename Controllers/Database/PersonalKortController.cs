@@ -1,5 +1,4 @@
 using KvarteretBackend.Application.Services;
-using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -19,11 +18,10 @@ namespace KvarteretBackend.Controllers.Database
         private readonly IPersonalKortService _personalKortService;
 
         public PersonalKortController(
-            KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory,
-            IPersonalKortService personalKortService) : base(context, userManager, authService, loggerFactory)
+            IPersonalKortService personalKortService) : base(userManager, authService, loggerFactory)
         {
             _personalKortService = personalKortService;
         }

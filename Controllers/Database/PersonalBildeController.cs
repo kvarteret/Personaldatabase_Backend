@@ -1,7 +1,6 @@
 #nullable enable
 using KvarteretBackend.Application.Services;
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -22,11 +21,10 @@ namespace KvarteretBackend.Controllers.Database
         private readonly IBildeManagementService _bildeService;
 
         public PersonalBildeController(
-            KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory,
-            IBildeManagementService bildeService) : base(context, userManager, authService, loggerFactory)
+            IBildeManagementService bildeService) : base(userManager, authService, loggerFactory)
         {
             _bildeService = bildeService;
         }

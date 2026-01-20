@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using KvarteretBackend.Authorization;
 using KvarteretBackend.Application.Services;
-using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
@@ -20,10 +19,9 @@ namespace KvarteretBackend.Controllers.Database
 
         public GrupperController(
             IGrupperService grupperService,
-            KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
+            ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
             _grupperService = grupperService;
         }

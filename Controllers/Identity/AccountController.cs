@@ -1,6 +1,5 @@
 #nullable enable
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Services;
@@ -19,13 +18,11 @@ namespace KvarteretBackend.Controllers.Identity
     [Route("api/[controller]/[action]")]
     public class AccountController : KvarteretController
     {
-        private readonly DbSet<ApplicationUser> _dbSet;
         private readonly IUserService _userService;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailSender _emailSender;
 
         public AccountController(
-            KvarteretDbContext context,
             IUserService userService,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
@@ -33,7 +30,6 @@ namespace KvarteretBackend.Controllers.Identity
             IEmailSender emailSender,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
-            _dbSet = context.Users;
             _userService = userService;
             _signInManager = signInManager;
             _emailSender = emailSender;
@@ -281,8 +277,7 @@ namespace KvarteretBackend.Controllers.Identity
         {
             var entity = await _userManager.FindByIdAsync(model.Id.ToString());
 
-            // Check if entity exists
-            if (!await _dbSet.AnyAsync(u => u.Id == entity.Id)) return NotFound(EntityDoesNotExist);
+            if (entity == null) return NotFound(EntityDoesNotExist);
 
             // Update the entity based on the model
             entity = model.UpdateEntityFromModel(entity);
@@ -307,7 +302,7 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize]
         public async Task<ActionResult<AccountOutputModel>> Get(int id)
         {
-            var user = await _dbSet.FindAsync(id);
+            var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
                 return NotFound($"User with id: '{id}' does not exist.");
@@ -325,7 +320,7 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize]
         public async Task<List<AccountOutputModel>> GetAll()
         {
-            var users = await _dbSet.ToListAsync();
+            var users = await _userManager.Users.ToListAsync();
             var outputList = new List<AccountOutputModel>();
             foreach (var user in users)
             {
@@ -344,7 +339,7 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Remove(int id)
         {
-            var user = await _dbSet.FindAsync(id);
+            var user = await _userManager.FindByIdAsync(id.ToString());
 
             // Check if user exists
             if (user == null) return NotFound(EntityDoesNotExist);

@@ -1,12 +1,9 @@
-using System;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.Services;
-using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
@@ -32,17 +29,11 @@ public class PersonalBildeControllerTests
 
     private static PersonalBildeController CreateController(IBildeManagementService bildeService)
     {
-        var options = new DbContextOptionsBuilder<KvarteretDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-        var context = new KvarteretDbContext(options);
-
         var userManager = CreateUserManager();
         var authService = new Mock<IAuthorizationService>().Object;
         var loggerFactory = LoggerFactory.Create(_ => { });
 
         return new PersonalBildeController(
-            context,
             userManager,
             authService,
             loggerFactory,

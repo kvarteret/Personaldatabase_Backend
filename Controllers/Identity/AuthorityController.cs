@@ -1,5 +1,4 @@
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -13,17 +12,14 @@ namespace KvarteretBackend.Controllers.Identity
     [Route("api/[controller]/[action]")]
     public class AuthorityController : KvarteretController
     {
-        private readonly KvarteretDbContext _kvarteretContext;
         private readonly RoleManager<ApplicationRole> _roleManager;
 
         public AuthorityController(
-            KvarteretDbContext kvarteretContext,
             RoleManager<ApplicationRole> roleManager,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(userManager, authService, loggerFactory)
         {
-            this._kvarteretContext = kvarteretContext;
             this._roleManager = roleManager;
         }
 
