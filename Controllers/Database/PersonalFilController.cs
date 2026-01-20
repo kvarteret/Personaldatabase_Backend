@@ -50,7 +50,6 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> UploadToGruppe(int personalId, int gruppeId)
         {
-            // Check if user (gruppeadmin) is authorised
             if (!await GroupAdminIsAuthorized(gruppeId)) return Forbidden();
 
             if (!await _filService.PersonHasHistoryInGroup(personalId, gruppeId))

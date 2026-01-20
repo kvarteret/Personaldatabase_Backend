@@ -1,4 +1,5 @@
 using KvarteretBackend.Authorization;
+using KvarteretBackend.Application.Services;
 using KvarteretBackend.Data;
 using KvarteretBackend.Filters;
 using KvarteretBackend.Models.Database;
@@ -6,25 +7,24 @@ using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
     public class PaarorendeController : DatabaseController
     {
-        private readonly DbSet<Paarorende> _dbSet;
+        private readonly IPaarorendeService _paarorendeService;
 
         public PaarorendeController(
+            IPaarorendeService paarorendeService,
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
         {
-            this._dbSet = _context.paarorende;
+            _paarorendeService = paarorendeService;
         }
 
         [HttpPost]
@@ -34,12 +34,8 @@ namespace KvarteretBackend.Controllers.Database
         {
             var entity = model.ToEntity();
 
-            // Add entity and check for failure
-            _dbSet.Add(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
-
-            return Ok(entity.id);
+            var id = _paarorendeService.Add(entity);
+            return Ok(id);
         }
 
         [HttpPost]
@@ -47,49 +43,39 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Update([FromBody] PaarorendeUpdateModel model)
         {
-            var entity = _dbSet.AsNoTracking().Where(e => e.id == model.id).FirstOrDefault();
+            var entity = _paarorendeService.Get(model.id);
 
-            // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            // Update entity based on the model
             entity = model.UpdateEntityFromModel(entity);
 
-            // Update entity and check for failure
-            _dbSet.Update(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return BadRequest(UnknownError);
-
+            _paarorendeService.Update(entity);
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public Paarorende Get(int id)
+        public IActionResult Get(int id)
         {
-            return _dbSet.Find(id);
+            var entity = _paarorendeService.Get(id);
+            if (entity == null) return NotFound(EntityDoesNotExist);
+            return Ok(entity);
         }
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public List<Paarorende> GetAll(int personalId)
-        {
-            return _dbSet.Where(entity => (entity.id_personal == personalId)).ToList();
-        }
+        public List<Paarorende> GetAll(int personalId) =>
+            _paarorendeService.GetAllForPerson(personalId);
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public IActionResult Remove(int id)
         {
-            var entity = Get(id);
+            var entity = _paarorendeService.Get(id);
 
-            // Check if entity exists
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            // Remove entity and check for failure
-            _dbSet.Remove(entity);
-            var result = _context.SaveChanges();
-            if (result == 0) return NotFound(UnknownError);
+            _paarorendeService.Remove(entity);
             return Ok();
         }
     }

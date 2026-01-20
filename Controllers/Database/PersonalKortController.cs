@@ -28,7 +28,6 @@ namespace KvarteretBackend.Controllers.Database
             _personalKortService = personalKortService;
         }
 
-        // api/personalkort
         /// <summary>
         /// Gets kort info for the authenticated user.
         /// </summary>
@@ -36,14 +35,12 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Frivillig)]
         public async Task<IActionResult> Get()
         {
-            // Get user email from username
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
             if (user == null)
             {
                 return BadRequest("User not found");
             }
 
-            // Call new service with email
             var kortInfo = await _personalKortService.GetKortInfoForUser(user.Email);
 
             if (kortInfo == null)
