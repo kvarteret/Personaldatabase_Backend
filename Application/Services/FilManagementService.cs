@@ -1,0 +1,249 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using KvarteretBackend.Application.Exceptions;
+using KvarteretBackend.Data;
+using KvarteretBackend.Models.Database;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace KvarteretBackend.Application.Services
+{
+    /// <summary>
+    /// Service for managing person files (documents) business logic.
+    /// Handles local file storage and database records.
+    /// </summary>
+    public interface IFilManagementService
+    {
+        Task<int> UploadFile(int personalId, int? gruppeId, IFormFile? file);
+        Task ReplaceFile(int fileId, IFormFile? file);
+        Task<List<PersonalFil>> GetAllFilesForPerson(int personalId);
+        Task<PersonalFil?> GetFileById(int id);
+        Task<FileStream?> GetFileStream(PersonalFil fil);
+        Task<bool> PersonHasHistoryInGroup(int personalId, int gruppeId);
+        Task DeleteFile(int id);
+        Task<int> RemoveUnusedFiles();
+    }
+
+    public class FilManagementService : IFilManagementService
+    {
+        private const string FileDirectory = "files";
+
+        private readonly KvarteretDbContext _context;
+        private readonly ILogger<FilManagementService> _logger;
+
+        public FilManagementService(
+            KvarteretDbContext context,
+            ILogger<FilManagementService> logger)
+        {
+            _context = context;
+            _logger = logger;
+            CreateBaseDirectory();
+        }
+
+        public async Task<int> UploadFile(int personalId, int? gruppeId, IFormFile? file)
+        {
+            // Guard clauses
+            if (file == null || file.Length == 0)
+            {
+                throw new BusinessRuleException("No file provided");
+            }
+
+            // Check person exists
+            var personExists = await _context.personal.AnyAsync(p => p.id == personalId);
+            if (!personExists)
+            {
+                throw new NotFoundException("Personal", personalId);
+            }
+
+            // Create personal file directory
+            var directory = Path.Combine(FileDirectory, personalId.ToString());
+            Directory.CreateDirectory(directory);
+
+            // Check if filename already exists for this person
+            var fileExists = await _context.personal_fil.AnyAsync(f =>
+                f.id_personal == personalId && f.filename == file.FileName);
+
+            if (fileExists)
+            {
+                throw new DuplicateException("PersonalFil",
+                    "Filnavn finnes allerede for person. Forsøk å laste opp en fil med et annet navn.");
+            }
+
+            // Save file to disk
+            var filePath = Path.Combine(directory, file.FileName);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // Create database record
+            var extension = Path.GetExtension(file.FileName).TrimStart('.');
+            var fil = new PersonalFil(personalId, gruppeId, file.FileName, extension);
+
+            _context.personal_fil.Add(fil);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Uploaded file {FileName} for personal {PersonalId}", file.FileName, personalId);
+
+            return fil.id;
+        }
+
+        public async Task ReplaceFile(int fileId, IFormFile? file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                throw new BusinessRuleException("No file provided");
+            }
+
+            var fil = await _context.personal_fil.FindAsync(fileId);
+            if (fil == null)
+            {
+                throw new NotFoundException("PersonalFil", fileId);
+            }
+
+            var directory = Path.Combine(FileDirectory, fil.id_personal.ToString());
+
+            // Delete old file
+            var oldFilePath = Path.Combine(directory, fil.filename);
+            if (File.Exists(oldFilePath))
+            {
+                File.Delete(oldFilePath);
+            }
+
+            // Save new file
+            var newFilePath = Path.Combine(directory, file.FileName);
+            using (var stream = new FileStream(newFilePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // Update database record
+            fil.filename = file.FileName;
+            fil.filetype = Path.GetExtension(file.FileName).TrimStart('.');
+
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Replaced file {FileId} with {FileName}", fileId, file.FileName);
+        }
+
+        public async Task<List<PersonalFil>> GetAllFilesForPerson(int personalId)
+        {
+            return await _context.personal_fil
+                .Where(f => f.id_personal == personalId)
+                .ToListAsync();
+        }
+
+        public async Task<PersonalFil?> GetFileById(int id)
+        {
+            return await _context.personal_fil.FindAsync(id);
+        }
+
+        public async Task<bool> PersonHasHistoryInGroup(int personalId, int gruppeId)
+        {
+            return await _context.historie.AnyAsync(h =>
+                h.id_personal == personalId && h.id_gruppe == gruppeId);
+        }
+
+        public async Task<FileStream?> GetFileStream(PersonalFil fil)
+        {
+            var directory = Path.Combine(FileDirectory, fil.id_personal.ToString());
+            var filePath = Path.Combine(directory, fil.filename);
+
+            if (!File.Exists(filePath))
+            {
+                return null;
+            }
+
+            return new FileStream(filePath, FileMode.Open, FileAccess.Read);
+        }
+
+        public async Task DeleteFile(int id)
+        {
+            var fil = await _context.personal_fil.FindAsync(id);
+            if (fil == null)
+            {
+                throw new NotFoundException("PersonalFil", id);
+            }
+
+            // Delete file from disk
+            var directory = Path.Combine(FileDirectory, fil.id_personal.ToString());
+            var filePath = Path.Combine(directory, fil.filename);
+
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+
+            // Remove from database
+            _context.personal_fil.Remove(fil);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Deleted file {FileId}", id);
+        }
+
+        public async Task<int> RemoveUnusedFiles()
+        {
+            if (!Directory.Exists(FileDirectory))
+            {
+                return 0;
+            }
+
+            var allFiler = await _context.personal_fil.ToListAsync();
+            var directories = Directory.GetDirectories(FileDirectory);
+            var removedCount = 0;
+
+            foreach (var directory in directories)
+            {
+                var dirName = new DirectoryInfo(directory).Name;
+                if (!int.TryParse(dirName, out var personId))
+                {
+                    continue;
+                }
+
+                foreach (var filePath in Directory.GetFiles(directory))
+                {
+                    var filename = Path.GetFileName(filePath);
+                    var filetype = Path.GetExtension(filename).TrimStart('.');
+
+                    if (!DbContains(allFiler, personId, filename, filetype))
+                    {
+                        File.Delete(filePath);
+                        removedCount++;
+                    }
+                }
+            }
+
+            if (removedCount > 0)
+            {
+                _logger.LogInformation("Removed {Count} unused files from disk", removedCount);
+            }
+
+            return removedCount;
+        }
+
+        private static void CreateBaseDirectory()
+        {
+            if (!Directory.Exists(FileDirectory))
+            {
+                Directory.CreateDirectory(FileDirectory);
+            }
+        }
+
+        private static bool DbContains(IEnumerable<PersonalFil> files, int personId, string filename, string filetype)
+        {
+            foreach (var fil in files)
+            {
+                if (fil.id_personal == personId && fil.filename == filename && fil.filetype == filetype)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+}

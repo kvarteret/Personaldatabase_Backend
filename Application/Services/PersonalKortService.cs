@@ -1,0 +1,123 @@
+using KvarteretBackend.Data;
+using KvarteretBackend.Application.Exceptions;
+using KvarteretBackend.Models.Database;
+using KvarteretBackend.Models.GenericModels;
+using KvarteretBackend.Utils;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace KvarteretBackend.Application.Services
+{
+    /// <summary>
+    /// Service for managing Personal Kort (identity cards) business logic
+    /// </summary>
+    public interface IPersonalKortService
+    {
+        Task<int> CreateKort(int personalId, string kortnummer);
+        Task<Personal_Kort?> GetKortById(int kortId);
+        Task<List<Personal_Kort>> GetAllKortForPerson(int personalId);
+        Task DeleteKort(int kortId);
+        Task<PersonalKortInfo?> GetKortInfoForUser(string userEmail);
+    }
+
+    public class PersonalKortService : IPersonalKortService
+    {
+        private readonly KvarteretDbContext _context;
+        private readonly ILogger<PersonalKortService> _logger;
+
+        public PersonalKortService(
+            KvarteretDbContext context,
+            ILogger<PersonalKortService> logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        public async Task<int> CreateKort(int personalId, string kortnummer)
+        {
+            var kort = new Personal_Kort
+            {
+                id_personal = personalId,
+                kortnummer = kortnummer
+            };
+
+            _context.personal_kort.Add(kort);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Created kort {KortId} for personal {PersonalId}", kort.id, personalId);
+            return kort.id;
+        }
+
+        public async Task<Personal_Kort?> GetKortById(int kortId)
+        {
+            return await _context.personal_kort.FindAsync(kortId);
+        }
+
+        public async Task<List<Personal_Kort>> GetAllKortForPerson(int personalId)
+        {
+            return await _context.personal_kort
+                .Where(k => k.id_personal == personalId)
+                .ToListAsync();
+        }
+
+        public async Task DeleteKort(int kortId)
+        {
+            var kort = await GetKortById(kortId);
+            if (kort == null)
+            {
+                _logger.LogWarning("Attempted to delete non-existent kort {KortId}", kortId);
+                throw new NotFoundException("Personal_Kort", kortId);
+            }
+
+            _context.personal_kort.Remove(kort);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Deleted kort {KortId}", kortId);
+        }
+
+        /// <summary>
+        /// Gets comprehensive kort information for a user including their history and pingvinpoeng
+        /// This replaces the fat controller method that had 50+ lines of LINQ queries
+        /// </summary>
+        public async Task<PersonalKortInfo?> GetKortInfoForUser(string userEmail)
+        {
+            // Single query with all needed includes
+            var personal = await _context.personal
+                .Where(p => p.epost == userEmail)
+                .Include(p => p.historie)
+                    .ThenInclude(h => h.gruppe)
+                .Include(p => p.historie)
+                    .ThenInclude(h => h.verv)
+                .FirstOrDefaultAsync();
+
+            if (personal == null)
+                return null;
+
+            // Get most recent history record
+            var lastHistorie = personal.historie
+                .OrderByDescending(h => h.semester)
+                .FirstOrDefault();
+
+            // Calculate total pingvinpoeng (legacy behavior: all verv points)
+            var totalPingvinpoeng = personal.historie
+                .Where(h => h.verv != null)
+                .Sum(h => h.verv.pingvinpoeng);
+
+            return new PersonalKortInfo
+            {
+                id = personal.id,
+                fornavn = personal.fornavn,
+                etternavn = personal.etternavn,
+                epost = personal.epost,
+                fodselsdato = personal.fodselsdato,
+                gruppenavn = lastHistorie?.gruppe?.navn,
+                semester = lastHistorie?.semester ?? 0,
+                pingvinpoeng = totalPingvinpoeng,
+                dagensOrd = DagensOrd.GetDagensOrd()
+            };
+        }
+    }
+}
