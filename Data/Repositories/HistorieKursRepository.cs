@@ -13,6 +13,7 @@ namespace KvarteretBackend.Data.Repositories
         Historie_Kurs? Get(int id);
         List<Historie_Kurs> GetAllForPerson(int personalId);
         List<Historie_Kurs> GetAllForKurs(int kursId);
+        List<Historie_Kurs> GetHistorieForPeople(HashSet<int> ids);
         Dictionary<int, Kurs> GetKursByIds(HashSet<int> ids);
         Dictionary<int, Personal> GetPersonalByIds(HashSet<int> ids);
         bool Exists(Historie_Kurs entity);
@@ -38,6 +39,9 @@ namespace KvarteretBackend.Data.Repositories
 
         public List<Historie_Kurs> GetAllForKurs(int kursId) =>
             _context.historie_kurs.Where(p => p.id_kurs == kursId).ToList();
+
+        public List<Historie_Kurs> GetHistorieForPeople(HashSet<int> ids) =>
+            _context.historie_kurs.Where(entity => ids.Contains(entity.id_personal)).ToList();
 
         public Dictionary<int, Kurs> GetKursByIds(HashSet<int> ids) =>
             _context.kurs
