@@ -7,6 +7,7 @@ using KvarteretBackend.Application.DTOs.Internkort;
 using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
+using KvarteretBackend.Services;
 using KvarteretBackend.Utils;
 
 namespace KvarteretBackend.Application.Services

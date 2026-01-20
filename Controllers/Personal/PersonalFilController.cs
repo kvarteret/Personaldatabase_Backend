@@ -9,8 +9,9 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using KvarteretBackend.Controllers;
 
-namespace KvarteretBackend.Controllers.Database
+namespace KvarteretBackend.Controllers
 {
     /// <summary>
     /// Handles file uploads and downloads for personnel.

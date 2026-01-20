@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 using KvarteretBackend.Authorization;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
+using KvarteretBackend.Controllers;
 
-namespace KvarteretBackend.Controllers.Database
+namespace KvarteretBackend.Controllers
 {
     /// <summary>
     /// Provides personal kort information for the current user.

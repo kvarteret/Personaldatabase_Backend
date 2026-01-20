@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
-namespace KvarteretBackend.Controllers.Database;
+namespace KvarteretBackend.Controllers;
 
 [TestClass]
 public class PersonalFilControllerTests

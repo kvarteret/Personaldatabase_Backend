@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using KvarteretBackend.Controllers.TestSupport;
 
-namespace KvarteretBackend.Controllers.Database;
+namespace KvarteretBackend.Controllers;
 
 [TestClass]
 public class PaarorendeControllerTests

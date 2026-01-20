@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace KvarteretBackend.Controllers.Database;
+namespace KvarteretBackend.Controllers.TestSupport;
 
 internal static class ControllerTestFactory
 {

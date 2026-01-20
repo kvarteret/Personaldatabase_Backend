@@ -8,8 +8,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using KvarteretBackend.Controllers;
 
-namespace KvarteretBackend.Controllers.Database;
+namespace KvarteretBackend.Controllers;
 
 /// <summary>
 /// Api controller used for the digital internkort system.

@@ -8,8 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Linq;
 using System.Threading.Tasks;
+using KvarteretBackend.Controllers;
 
-namespace KvarteretBackend.Controllers.Database
+namespace KvarteretBackend.Controllers
 {
     /// <summary>
     /// Handles photo upload and retrieval for personnel.

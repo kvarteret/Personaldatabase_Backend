@@ -10,6 +10,7 @@ using KvarteretBackend.Data;
 using KvarteretBackend.Application.Services;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Services;
 using KvarteretBackend.Services.MessageSender;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;

@@ -9,8 +9,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using KvarteretBackend.Controllers;
 
-namespace KvarteretBackend.Controllers.Database
+namespace KvarteretBackend.Controllers
 {
     [Route("api/[controller]/[action]")]
     public class VervController : DatabaseController

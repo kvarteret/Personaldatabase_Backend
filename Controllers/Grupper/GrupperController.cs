@@ -9,8 +9,9 @@ using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using KvarteretBackend.Controllers;
 
-namespace KvarteretBackend.Controllers.Database
+namespace KvarteretBackend.Controllers
 {
     [Route("api/[controller]/[action]")]
     public class GrupperController : DatabaseController

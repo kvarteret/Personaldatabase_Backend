@@ -3,32 +3,33 @@ using System.Threading.Tasks;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using KvarteretBackend.Controllers.TestSupport;
 
-namespace KvarteretBackend.Controllers.Database;
+namespace KvarteretBackend.Controllers;
 
 [TestClass]
-public class VervControllerTests
+public class HistorieControllerTests
 {
     [TestMethod]
     public async Task Get_Returns_NotFound_When_Missing()
     {
-        var controller = ControllerTestFactory.CreateController<VervController>(CreateReturns(
-            getResult: Task.FromResult<Verv?>(null)));
+        var controller = ControllerTestFactory.CreateController<HistorieController>(CreateReturns(
+            getResult: Task.FromResult<Historie?>(null)));
 
-        var result = await controller.Get(4);
+        var result = await controller.Get(77);
 
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
 
-    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Task<Verv?> getResult)
+    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Task<Historie?> getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {
-            ["KvarteretBackend.Application.Services.IVervService"] = new()
+            ["KvarteretBackend.Application.Services.IHistorieService"] = new()
             {
                 ["Get"] = getResult
             },
-            ["KvarteretBackend.Services.IVervService"] = new()
+            ["KvarteretBackend.Services.IHistorieService"] = new()
             {
                 ["Get"] = getResult
             }
