@@ -8,6 +8,7 @@ using KvarteretBackend.Controllers;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Repositories;
 using KvarteretBackend.Services;
 using KvarteretBackend.Services.MessageSender;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -102,6 +103,13 @@ builder.Services.AddControllers(config =>
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
+builder.Services.AddScoped<IPersonalRepository, PersonalRepository>();
+builder.Services.AddScoped<IPersonalBildeRepository, PersonalBildeRepository>();
+builder.Services.AddScoped<IPersonalFilRepository, PersonalFilRepository>();
+builder.Services.AddTransient<IPersonalService, PersonalService>();
+builder.Services.AddTransient<IPersonalKortInfoService, PersonalKortInfoService>();
+builder.Services.AddTransient<IPersonalBildeAppService, PersonalBildeAppService>();
+builder.Services.AddTransient<IPersonalFilService, PersonalFilService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

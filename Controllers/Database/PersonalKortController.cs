@@ -1,31 +1,28 @@
-using System;
 using KvarteretBackend.Data;
-using KvarteretBackend.Models.GenericModels;
 using KvarteretBackend.Models.Identity;
+using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Claims;
-using System.Threading.Tasks;
 using KvarteretBackend.Authorization;
-using KvarteretBackend.Utils;
+using Microsoft.Extensions.Logging;
+using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]")]
     public class PersonalKortController : DatabaseController
     {
+        private readonly IPersonalKortInfoService _personalKortInfoService;
 
         public PersonalKortController(
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
-            ILoggerFactory loggerFactory) : base(context, userManager, authService, loggerFactory)
+            ILoggerFactory loggerFactory,
+            IPersonalKortInfoService personalKortInfoService) : base(context, userManager, authService, loggerFactory)
         {
+            _personalKortInfoService = personalKortInfoService;
         }
 
         // api/personalkort
@@ -33,35 +30,20 @@ namespace KvarteretBackend.Controllers.Database
         [Authorize(Policy = AuthConstants.Frivillig)]
         public async Task<IActionResult> Get()
         {
-            var name = User.Identity.Name;
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var email = user.Email;
-            var personal = await _context.personal
-                .Where(p => p.epost == email)
-                .Include(p => p.historie)
-                    .ThenInclude(h => h.gruppe)
-                .Include(p => p.historie)
-                    .ThenInclude(h => h.verv)
-                .FirstOrDefaultAsync();
+            var result = await _personalKortInfoService.GetForUserAsync(User.Identity.Name);
+            return result.Result == ServiceResultType.Ok ? Ok(result.Value) : ToActionResult(result);
+        }
 
-            if (personal == null) return BadRequest("There is no personalKort for you user.");
-
-            var lastHistorie = personal.historie.OrderByDescending(h => h.semester).FirstOrDefault();
-            
-            var personalKortInfo = new PersonalKortInfo()
+        private IActionResult ToActionResult<T>(ServiceResult<T> result)
+        {
+            return result.Result switch
             {
-                fornavn = personal.fornavn,
-                etternavn = personal.etternavn,
-                epost = personal.epost,
-                fodselsdato = personal.fodselsdato,
-                gruppenavn = lastHistorie?.gruppe.navn,
-                semester = lastHistorie?.semester ?? 0,
-                pingvinpoeng = personal.historie.Select(h => h.verv.pingvinpoeng).Sum(),
-                id = personal.id,
-                dagensOrd = DagensOrd.GetDagensOrd()
+                ServiceResultType.Ok => Ok(result.Value),
+                ServiceResultType.NotFound => NotFound(result.Error ?? EntityDoesNotExist),
+                ServiceResultType.Conflict => Conflict(result.Error ?? EntityAlreadyExists),
+                ServiceResultType.Forbidden => result.Error == null ? Forbidden() : Forbidden(result.Error),
+                _ => BadRequest(result.Error ?? UnknownError)
             };
-
-            return Ok(personalKortInfo);
         }
     }
 }
