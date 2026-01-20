@@ -2,9 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
-using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Application.Services
 {
@@ -22,22 +21,22 @@ namespace KvarteretBackend.Application.Services
 
     public class HistorieKursService : IHistorieKursService
     {
-        private readonly KvarteretDbContext _context;
+        private readonly IHistorieKursRepository _historieKursRepository;
 
-        public HistorieKursService(KvarteretDbContext context)
+        public HistorieKursService(IHistorieKursRepository historieKursRepository)
         {
-            _context = context;
+            _historieKursRepository = historieKursRepository;
         }
 
         public int Add(Historie_Kurs entity)
         {
-            if (Exists(entity))
+            if (_historieKursRepository.Exists(entity))
             {
                 throw new DuplicateException("Historie_Kurs", $"{entity.id_personal}:{entity.id_kurs}:{entity.gjennomfort_dato}");
             }
 
-            _context.historie_kurs.Add(entity);
-            var result = _context.SaveChanges();
+            _historieKursRepository.Add(entity);
+            var result = _historieKursRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to add historie_kurs");
@@ -51,13 +50,13 @@ namespace KvarteretBackend.Application.Services
             var ids = new List<int>();
             foreach (var entity in entities)
             {
-                if (Exists(entity))
+                if (_historieKursRepository.Exists(entity))
                 {
                     continue;
                 }
 
-                _context.historie_kurs.Add(entity);
-                var result = _context.SaveChanges();
+                _historieKursRepository.Add(entity);
+                var result = _historieKursRepository.SaveChanges();
                 if (result != 0)
                 {
                     ids.Add(entity.id);
@@ -69,30 +68,27 @@ namespace KvarteretBackend.Application.Services
 
         public void Update(Historie_Kurs entity)
         {
-            _context.historie_kurs.Update(entity);
-            var result = _context.SaveChanges();
+            _historieKursRepository.Update(entity);
+            var result = _historieKursRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to update historie_kurs");
             }
         }
 
-        public Historie_Kurs? Get(int id) => _context.historie_kurs.Find(id);
+        public Historie_Kurs? Get(int id) => _historieKursRepository.Get(id);
 
         public List<Historie_Kurs> GetAllForPerson(int personalId) =>
-            _context.historie_kurs.Where(p => p.id_personal == personalId).ToList();
+            _historieKursRepository.GetAllForPerson(personalId);
 
         public List<HistorieKursListItemForPersonal> GetAllForPersonalView(int personalId)
         {
-            var result = _context.historie_kurs
-                .Where(p => p.id_personal == personalId)
+            var result = _historieKursRepository.GetAllForPerson(personalId)
                 .OrderByDescending(x => x.gjennomfort_dato)
                 .ToList();
 
             var kursIds = result.Select(x => x.id_kurs).ToHashSet();
-            var kursById = _context.kurs
-                .Where(k => kursIds.Contains(k.id))
-                .ToDictionary(k => k.id);
+            var kursById = _historieKursRepository.GetKursByIds(kursIds);
 
             return result.Select(x =>
             {
@@ -103,15 +99,12 @@ namespace KvarteretBackend.Application.Services
 
         public List<HistorieKursListItemForKurs> GetAllForKursView(int kursId)
         {
-            var result = _context.historie_kurs
-                .Where(p => p.id_kurs == kursId)
+            var result = _historieKursRepository.GetAllForKurs(kursId)
                 .OrderByDescending(x => x.gjennomfort_dato)
                 .ToList();
 
             var personIds = result.Select(x => x.id_personal).ToHashSet();
-            var personById = _context.personal
-                .Where(p => personIds.Contains(p.id))
-                .ToDictionary(p => p.id);
+            var personById = _historieKursRepository.GetPersonalByIds(personIds);
 
             return result.Select(x =>
             {
@@ -122,20 +115,12 @@ namespace KvarteretBackend.Application.Services
 
         public void Remove(Historie_Kurs entity)
         {
-            _context.historie_kurs.Remove(entity);
-            var result = _context.SaveChanges();
+            _historieKursRepository.Remove(entity);
+            var result = _historieKursRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to remove historie_kurs");
             }
-        }
-
-        private bool Exists(Historie_Kurs entity)
-        {
-            return _context.historie_kurs.Any(x =>
-                x.id_personal == entity.id_personal &&
-                x.id_kurs == entity.id_kurs &&
-                x.gjennomfort_dato == entity.gjennomfort_dato);
         }
     }
 }
