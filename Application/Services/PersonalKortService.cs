@@ -1,9 +1,8 @@
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.GenericModels;
 using KvarteretBackend.Utils;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,14 +24,17 @@ namespace KvarteretBackend.Application.Services
 
     public class PersonalKortService : IPersonalKortService
     {
-        private readonly KvarteretDbContext _context;
+        private readonly IPersonalRepository _personalRepository;
+        private readonly IPersonalKortRepository _personalKortRepository;
         private readonly ILogger<PersonalKortService> _logger;
 
         public PersonalKortService(
-            KvarteretDbContext context,
+            IPersonalRepository personalRepository,
+            IPersonalKortRepository personalKortRepository,
             ILogger<PersonalKortService> logger)
         {
-            _context = context;
+            _personalRepository = personalRepository;
+            _personalKortRepository = personalKortRepository;
             _logger = logger;
         }
 
@@ -44,8 +46,8 @@ namespace KvarteretBackend.Application.Services
                 kortnummer = kortnummer
             };
 
-            _context.personal_kort.Add(kort);
-            await _context.SaveChangesAsync();
+            _personalKortRepository.Add(kort);
+            await _personalKortRepository.SaveChanges();
 
             _logger.LogInformation("Created kort {KortId} for personal {PersonalId}", kort.id, personalId);
             return kort.id;
@@ -53,14 +55,12 @@ namespace KvarteretBackend.Application.Services
 
         public async Task<Personal_Kort?> GetKortById(int kortId)
         {
-            return await _context.personal_kort.FindAsync(kortId);
+            return await _personalKortRepository.GetById(kortId);
         }
 
         public async Task<List<Personal_Kort>> GetAllKortForPerson(int personalId)
         {
-            return await _context.personal_kort
-                .Where(k => k.id_personal == personalId)
-                .ToListAsync();
+            return await _personalKortRepository.GetAllForPerson(personalId);
         }
 
         public async Task DeleteKort(int kortId)
@@ -72,8 +72,8 @@ namespace KvarteretBackend.Application.Services
                 throw new NotFoundException("Personal_Kort", kortId);
             }
 
-            _context.personal_kort.Remove(kort);
-            await _context.SaveChangesAsync();
+            _personalKortRepository.Remove(kort);
+            await _personalKortRepository.SaveChanges();
 
             _logger.LogInformation("Deleted kort {KortId}", kortId);
         }
@@ -85,13 +85,9 @@ namespace KvarteretBackend.Application.Services
         public async Task<PersonalKortInfo?> GetKortInfoForUser(string userEmail)
         {
             // Single query with all needed includes
-            var personal = await _context.personal
-                .Where(p => p.epost == userEmail)
-                .Include(p => p.historie)
-                    .ThenInclude(h => h.gruppe)
-                .Include(p => p.historie)
-                    .ThenInclude(h => h.verv)
-                .FirstOrDefaultAsync();
+            var personal = await _personalRepository.GetByEmail(
+                userEmail,
+                PersonalIncludes.HistorieComplete);
 
             if (personal == null)
                 return null;

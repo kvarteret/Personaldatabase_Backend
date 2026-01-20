@@ -26,6 +26,7 @@ namespace KvarteretBackend.Data.Repositories
     public interface IPersonalRepository
     {
         Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None);
+        Task<Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None);
         Task<List<Personal>> GetAll();
         Task<Personal> Create(Personal person);
         Task Update(Personal person);
@@ -49,30 +50,14 @@ namespace KvarteretBackend.Data.Repositories
 
         public async Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None)
         {
-            var query = _dbSet.AsQueryable();
-
-            var shouldIncludeHistorie = includes.HasFlag(PersonalIncludes.Historie) ||
-                                       includes.HasFlag(PersonalIncludes.HistorieWithGrupper) ||
-                                       includes.HasFlag(PersonalIncludes.HistorieWithVerv);
-
-            if (shouldIncludeHistorie)
-            {
-                query = query.Include(p => p.historie);
-            }
-
-            var shouldIncludeGrupper = includes.HasFlag(PersonalIncludes.HistorieWithGrupper);
-            if (shouldIncludeGrupper)
-            {
-                query = query.Include(p => p.historie).ThenInclude(h => h.gruppe);
-            }
-
-            var shouldIncludeVerv = includes.HasFlag(PersonalIncludes.HistorieWithVerv);
-            if (shouldIncludeVerv)
-            {
-                query = query.Include(p => p.historie).ThenInclude(h => h.verv);
-            }
-
+            var query = ApplyIncludes(_dbSet.AsQueryable(), includes);
             return await query.FirstOrDefaultAsync(p => p.id == id);
+        }
+
+        public async Task<Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None)
+        {
+            var query = ApplyIncludes(_dbSet.AsQueryable(), includes);
+            return await query.FirstOrDefaultAsync(p => p.epost == email);
         }
 
         public override async Task<List<Personal>> GetAll()
@@ -208,6 +193,32 @@ namespace KvarteretBackend.Data.Repositories
         public override async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();
+        }
+
+        private IQueryable<Personal> ApplyIncludes(IQueryable<Personal> query, PersonalIncludes includes)
+        {
+            var shouldIncludeHistorie = includes.HasFlag(PersonalIncludes.Historie) ||
+                                       includes.HasFlag(PersonalIncludes.HistorieWithGrupper) ||
+                                       includes.HasFlag(PersonalIncludes.HistorieWithVerv);
+
+            if (shouldIncludeHistorie)
+            {
+                query = query.Include(p => p.historie);
+            }
+
+            var shouldIncludeGrupper = includes.HasFlag(PersonalIncludes.HistorieWithGrupper);
+            if (shouldIncludeGrupper)
+            {
+                query = query.Include(p => p.historie).ThenInclude(h => h.gruppe);
+            }
+
+            var shouldIncludeVerv = includes.HasFlag(PersonalIncludes.HistorieWithVerv);
+            if (shouldIncludeVerv)
+            {
+                query = query.Include(p => p.historie).ThenInclude(h => h.verv);
+            }
+
+            return query;
         }
     }
 }

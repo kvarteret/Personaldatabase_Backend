@@ -113,6 +113,9 @@ builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IVervRepository, K
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IPaarorendeRepository, KvarteretBackend.Data.Repositories.PaarorendeRepository>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IHistorieRepository, KvarteretBackend.Data.Repositories.HistorieRepository>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IHistorieKursRepository, KvarteretBackend.Data.Repositories.HistorieKursRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IPersonalKortRepository, KvarteretBackend.Data.Repositories.PersonalKortRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IPersonalBildeRepository, KvarteretBackend.Data.Repositories.PersonalBildeRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IPersonalFilRepository, KvarteretBackend.Data.Repositories.PersonalFilRepository>();
 builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalService, KvarteretBackend.Application.Services.PersonalService>();
 builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalKortService, KvarteretBackend.Application.Services.PersonalKortService>();
 builder.Services.AddScoped<KvarteretBackend.Application.Services.IBildeManagementService, KvarteretBackend.Application.Services.BildeManagementService>();

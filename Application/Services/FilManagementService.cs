@@ -5,10 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace KvarteretBackend.Application.Services
@@ -33,14 +32,20 @@ namespace KvarteretBackend.Application.Services
     {
         private const string FileDirectory = "files";
 
-        private readonly KvarteretDbContext _context;
+        private readonly IPersonalRepository _personalRepository;
+        private readonly IPersonalFilRepository _personalFilRepository;
+        private readonly IHistorieRepository _historieRepository;
         private readonly ILogger<FilManagementService> _logger;
 
         public FilManagementService(
-            KvarteretDbContext context,
+            IPersonalRepository personalRepository,
+            IPersonalFilRepository personalFilRepository,
+            IHistorieRepository historieRepository,
             ILogger<FilManagementService> logger)
         {
-            _context = context;
+            _personalRepository = personalRepository;
+            _personalFilRepository = personalFilRepository;
+            _historieRepository = historieRepository;
             _logger = logger;
             CreateBaseDirectory();
         }
@@ -54,7 +59,7 @@ namespace KvarteretBackend.Application.Services
             }
 
             // Check person exists
-            var personExists = await _context.personal.AnyAsync(p => p.id == personalId);
+            var personExists = await _personalRepository.Exists(personalId);
             if (!personExists)
             {
                 throw new NotFoundException("Personal", personalId);
@@ -65,8 +70,7 @@ namespace KvarteretBackend.Application.Services
             Directory.CreateDirectory(directory);
 
             // Check if filename already exists for this person
-            var fileExists = await _context.personal_fil.AnyAsync(f =>
-                f.id_personal == personalId && f.filename == file.FileName);
+            var fileExists = await _personalFilRepository.FileExistsForPerson(personalId, file.FileName);
 
             if (fileExists)
             {
@@ -85,8 +89,8 @@ namespace KvarteretBackend.Application.Services
             var extension = Path.GetExtension(file.FileName).TrimStart('.');
             var fil = new PersonalFil(personalId, gruppeId, file.FileName, extension);
 
-            _context.personal_fil.Add(fil);
-            await _context.SaveChangesAsync();
+            _personalFilRepository.Add(fil);
+            await _personalFilRepository.SaveChanges();
 
             _logger.LogInformation("Uploaded file {FileName} for personal {PersonalId}", file.FileName, personalId);
 
@@ -100,7 +104,7 @@ namespace KvarteretBackend.Application.Services
                 throw new BusinessRuleException("No file provided");
             }
 
-            var fil = await _context.personal_fil.FindAsync(fileId);
+            var fil = await _personalFilRepository.GetById(fileId);
             if (fil == null)
             {
                 throw new NotFoundException("PersonalFil", fileId);
@@ -126,27 +130,24 @@ namespace KvarteretBackend.Application.Services
             fil.filename = file.FileName;
             fil.filetype = Path.GetExtension(file.FileName).TrimStart('.');
 
-            await _context.SaveChangesAsync();
+            await _personalFilRepository.SaveChanges();
 
             _logger.LogInformation("Replaced file {FileId} with {FileName}", fileId, file.FileName);
         }
 
         public async Task<List<PersonalFil>> GetAllFilesForPerson(int personalId)
         {
-            return await _context.personal_fil
-                .Where(f => f.id_personal == personalId)
-                .ToListAsync();
+            return await _personalFilRepository.GetAllForPerson(personalId);
         }
 
         public async Task<PersonalFil?> GetFileById(int id)
         {
-            return await _context.personal_fil.FindAsync(id);
+            return await _personalFilRepository.GetById(id);
         }
 
         public async Task<bool> PersonHasHistoryInGroup(int personalId, int gruppeId)
         {
-            return await _context.historie.AnyAsync(h =>
-                h.id_personal == personalId && h.id_gruppe == gruppeId);
+            return await _historieRepository.HasHistoryInGroup(personalId, gruppeId);
         }
 
         public async Task<FileStream?> GetFileStream(PersonalFil fil)
@@ -164,7 +165,7 @@ namespace KvarteretBackend.Application.Services
 
         public async Task DeleteFile(int id)
         {
-            var fil = await _context.personal_fil.FindAsync(id);
+            var fil = await _personalFilRepository.GetById(id);
             if (fil == null)
             {
                 throw new NotFoundException("PersonalFil", id);
@@ -180,8 +181,8 @@ namespace KvarteretBackend.Application.Services
             }
 
             // Remove from database
-            _context.personal_fil.Remove(fil);
-            await _context.SaveChangesAsync();
+            _personalFilRepository.Remove(fil);
+            await _personalFilRepository.SaveChanges();
 
             _logger.LogInformation("Deleted file {FileId}", id);
         }
@@ -193,7 +194,7 @@ namespace KvarteretBackend.Application.Services
                 return 0;
             }
 
-            var allFiler = await _context.personal_fil.ToListAsync();
+            var allFiler = await _personalFilRepository.GetAll();
             var directories = Directory.GetDirectories(FileDirectory);
             var removedCount = 0;
 

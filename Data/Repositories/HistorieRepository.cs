@@ -19,6 +19,7 @@ namespace KvarteretBackend.Data.Repositories
         Task<Dictionary<int, Personal>> GetPersonalByIds(HashSet<int> ids);
         Task<Dictionary<int, List<Personal_Kort>>> GetPersonalKortByPersonalIds(HashSet<int> ids);
         Task<bool> Exists(int personalId, int gruppeId, int semester);
+        Task<bool> HasHistoryInGroup(int personalId, int gruppeId);
         void Remove(Historie entity);
         Task<int> SaveChanges();
     }
@@ -83,6 +84,9 @@ namespace KvarteretBackend.Data.Repositories
                 x.id_personal == personalId &&
                 x.id_gruppe == gruppeId &&
                 x.semester == semester);
+
+        public Task<bool> HasHistoryInGroup(int personalId, int gruppeId) =>
+            _context.historie.AnyAsync(h => h.id_personal == personalId && h.id_gruppe == gruppeId);
 
         public void Remove(Historie entity) => _context.historie.Remove(entity);
     }

@@ -3,11 +3,10 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace KvarteretBackend.Application.Services
@@ -27,16 +26,19 @@ namespace KvarteretBackend.Application.Services
     {
         private const string ImageDirectory = "img";
 
-        private readonly KvarteretDbContext _context;
+        private readonly IPersonalRepository _personalRepository;
+        private readonly IPersonalBildeRepository _personalBildeRepository;
         private readonly IPersonalBildeService _personalBildeService;
         private readonly ILogger<BildeManagementService> _logger;
 
         public BildeManagementService(
-            KvarteretDbContext context,
+            IPersonalRepository personalRepository,
+            IPersonalBildeRepository personalBildeRepository,
             IPersonalBildeService personalBildeService,
             ILogger<BildeManagementService> logger)
         {
-            _context = context;
+            _personalRepository = personalRepository;
+            _personalBildeRepository = personalBildeRepository;
             _personalBildeService = personalBildeService;
             _logger = logger;
             CreateDirectory();
@@ -50,14 +52,14 @@ namespace KvarteretBackend.Application.Services
             }
 
             // Check if person exists
-            var personExists = await _context.personal.AnyAsync(p => p.id == personalId);
+            var personExists = await _personalRepository.Exists(personalId);
             if (!personExists)
             {
                 throw new NotFoundException("Personal", personalId);
             }
 
             // Get existing bilde or generate new filename
-            var existingBilde = await _context.personal_bilde.FindAsync(personalId);
+            var existingBilde = await _personalBildeRepository.Get(personalId);
             var filename = existingBilde?.sha1 ?? GenerateRandomFilename();
 
             // Delete old file if exists
@@ -79,14 +81,14 @@ namespace KvarteretBackend.Application.Services
             if (existingBilde == null)
             {
                 var newBilde = new Personal_Bilde(personalId, filename, fileExtension.Substring(1));
-                _context.personal_bilde.Add(newBilde);
+                _personalBildeRepository.Add(newBilde);
             }
             else
             {
                 existingBilde.filetype = fileExtension.Substring(1);
             }
 
-            await _context.SaveChangesAsync();
+            await _personalBildeRepository.SaveChanges();
 
             _logger.LogInformation("Uploaded photo for personal {PersonalId}", personalId);
         }
@@ -99,7 +101,7 @@ namespace KvarteretBackend.Application.Services
 
         public async Task RemovePhoto(int personalId)
         {
-            var bilde = await _context.personal_bilde.FindAsync(personalId);
+            var bilde = await _personalBildeRepository.Get(personalId);
 
             if (bilde == null)
             {
@@ -121,8 +123,8 @@ namespace KvarteretBackend.Application.Services
             }
 
             // Remove from database
-            _context.personal_bilde.Remove(bilde);
-            await _context.SaveChangesAsync();
+            _personalBildeRepository.Remove(bilde);
+            await _personalBildeRepository.SaveChanges();
 
             _logger.LogInformation("Removed photo for personal {PersonalId}", personalId);
         }
