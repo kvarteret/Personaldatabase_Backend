@@ -8,19 +8,21 @@ using KvarteretBackend.Controllers;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Repositories;
 using KvarteretBackend.Services;
 using KvarteretBackend.Services.MessageSender;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -99,20 +101,48 @@ builder.Services.AddControllers(config =>
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
 
-// Add application builder.Services.
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
-builder.Services.AddScoped<IPersonalRepository, PersonalRepository>();
-builder.Services.AddScoped<IPersonalBildeRepository, PersonalBildeRepository>();
-builder.Services.AddScoped<IPersonalFilRepository, PersonalFilRepository>();
-builder.Services.AddTransient<IPersonalService, PersonalService>();
-builder.Services.AddTransient<IPersonalKortInfoService, PersonalKortInfoService>();
-builder.Services.AddTransient<IPersonalBildeAppService, PersonalBildeAppService>();
-builder.Services.AddTransient<IPersonalFilService, PersonalFilService>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IPersonalRepository, KvarteretBackend.Data.Repositories.PersonalRepository>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalService, KvarteretBackend.Application.Services.PersonalService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalKortService, KvarteretBackend.Application.Services.PersonalKortService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IBildeManagementService, KvarteretBackend.Application.Services.BildeManagementService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IFilManagementService, KvarteretBackend.Application.Services.FilManagementService>();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Kvarteret Backend API",
+        Version = "v1"
+    });
+
+    var jwtScheme = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "JWT Authorization header. Example: \"Bearer {token}\""
+    };
+
+    options.AddSecurityDefinition("Bearer", jwtScheme);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        { jwtScheme, Array.Empty<string>() }
+    });
+
+    var basePath = AppContext.BaseDirectory;
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = System.IO.Path.Combine(basePath, xmlFile);
+    if (System.IO.File.Exists(xmlPath))
+    {
+        options.IncludeXmlComments(xmlPath);
+    }
+});
 
 builder.Services.AddAuthorization(options =>
 {
@@ -134,13 +164,64 @@ var app = builder.Build();
 app.MapControllers();
 
 
-if (bool.Parse(builder.Configuration["ReturnExceptions"]))
+if (builder.Configuration.GetValue<bool>("ReturnExceptions"))
 {
     app.UseDeveloperExceptionPage();
 }
 else
 {
-    app.UseExceptionHandler();
+    app.UseExceptionHandler(appError =>
+    {
+        appError.Run(async context =>
+        {
+            var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+            if (exception == null)
+            {
+                return;
+            }
+
+            var logger = context.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("GlobalExceptionHandler");
+
+            var routeValues = string.Join(", ", context.Request.RouteValues.Select(kvp => $"{kvp.Key}={kvp.Value}"));
+            var userName = context.User?.Identity?.Name ?? "anonymous";
+            logger.LogInformation(
+                "Unhandled exception at {Method} {Path}{Query} (User={User}, RouteValues={RouteValues})",
+                context.Request.Method,
+                context.Request.Path,
+                context.Request.QueryString,
+                userName,
+                routeValues);
+
+            context.Response.ContentType = "text/plain";
+
+            switch (exception)
+            {
+                case KvarteretBackend.Application.Exceptions.NotFoundException:
+                    logger.LogWarning(exception, "Not found");
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    await context.Response.WriteAsync(exception.Message);
+                    return;
+                case KvarteretBackend.Application.Exceptions.DuplicateException:
+                    logger.LogWarning(exception, "Conflict");
+                    context.Response.StatusCode = StatusCodes.Status409Conflict;
+                    await context.Response.WriteAsync(exception.Message);
+                    return;
+                case KvarteretBackend.Application.Exceptions.BusinessRuleException:
+                case FormatException:
+                    logger.LogWarning(exception, "Bad request");
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsync(exception.Message);
+                    return;
+                default:
+                    logger.LogError(exception, "Unhandled exception");
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsync("400: Unknown Error.");
+                    return;
+            }
+        });
+    });
 }
 
 app.UseCors("CorsPolicy");
@@ -151,11 +232,21 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 // Populate database with required data
-DbInitializer.Initialize(
-    app.Services.GetRequiredService<KvarteretDbContext>(),
-    app.Services.GetRequiredService<UserManager<ApplicationUser>>(),
-    app.Services.GetRequiredService<RoleManager<ApplicationRole>>()
-    ).Wait();
+var skipDbInit = string.Equals(
+    Environment.GetEnvironmentVariable("SWAGGER_GENERATION"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+
+if (!skipDbInit)
+{
+    using var scope = app.Services.CreateScope();
+    var scopedServices = scope.ServiceProvider;
+    DbInitializer.Initialize(
+        scopedServices.GetRequiredService<KvarteretDbContext>(),
+        scopedServices.GetRequiredService<UserManager<ApplicationUser>>(),
+        scopedServices.GetRequiredService<RoleManager<ApplicationRole>>()
+        ).Wait();
+}
 
 Console.WriteLine("Application starting");
 await app.RunAsync();

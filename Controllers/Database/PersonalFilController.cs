@@ -1,13 +1,11 @@
-﻿using KvarteretBackend.Authorization;
+﻿using KvarteretBackend.Application.Services;
+using KvarteretBackend.Authorization;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,160 +13,166 @@ using System.Threading.Tasks;
 namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]/[action]")]
+    /// <summary>
+    /// Handles file uploads and downloads for personnel.
+    /// </summary>
     public class PersonalFilController : DatabaseController
     {
-        private readonly IPersonalFilService _personalFilService;
-        private IHostingEnvironment _hostingEnvironment;
+        private readonly IFilManagementService _filService;
 
         public PersonalFilController(
-            IHostingEnvironment environment,
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory,
-            IPersonalFilService personalFilService) : base(context, userManager, authService, loggerFactory)
+            IFilManagementService filService) : base(context, userManager, authService, loggerFactory)
         {
-            _hostingEnvironment = environment;
-            _personalFilService = personalFilService;
+            _filService = filService;
         }
 
         [HttpPost("{personalId:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        /// <summary>
+        /// Uploads a file for a person.
+        /// </summary>
         public async Task<IActionResult> Upload(int personalId)
         {
             var file = HttpContext.Request.Form.Files.FirstOrDefault();
-            var result = await _personalFilService.UploadAsync(personalId, null, file);
-            return ToActionResult(result);
+            var fileId = await _filService.UploadFile(personalId, null, file);
+            return Ok(new { id = fileId });
         }
 
         [HttpPost("{personalId:int}/{gruppeId:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        /// <summary>
+        /// Uploads a file for a person scoped to a group.
+        /// </summary>
         public async Task<IActionResult> UploadToGruppe(int personalId, int gruppeId)
         {
             // Check if user (gruppeadmin) is authorised
             if (!await GroupAdminIsAuthorized(gruppeId)) return Forbidden();
 
-            if (!await _personalFilService.PersonalHasHistorieInGroupAsync(personalId, gruppeId))
+            if (!await _filService.PersonHasHistoryInGroup(personalId, gruppeId))
             {
                 return BadRequest("Personal har ikke historikk i gitt gruppe.");
             }
 
             var file = HttpContext.Request.Form.Files.FirstOrDefault();
-            var result = await _personalFilService.UploadAsync(personalId, gruppeId, file);
-            return ToActionResult(result);
+            var fileId = await _filService.UploadFile(personalId, gruppeId, file);
+            return Ok(new { id = fileId });
         }
 
         [HttpPost("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        /// <summary>
+        /// Replaces an existing file by id.
+        /// </summary>
         public async Task<IActionResult> Replace(int id)
         {
-            var file = HttpContext.Request.Form.Files.FirstOrDefault();
-            var fil = await _personalFilService.GetByIdAsync(id);
-
-            if (fil != null)
+            var fil = await _filService.GetFileById(id);
+            if (fil == null)
             {
-                if (fil.gruppekobling.HasValue)
-                {
-                    var id_gruppe = fil.gruppekobling ?? default(int);
-                    if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
-                    {
-                        return Forbidden();
-                    }
-                }
-
-                var result = await _personalFilService.ReplaceAsync(fil, file);
-                return ToActionResult(result);
+                return NotFound(EntityDoesNotExist);
             }
 
-            return NotFound(EntityDoesNotExist);
+            if (fil.gruppekobling.HasValue)
+            {
+                var id_gruppe = fil.gruppekobling.Value;
+                if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
+                {
+                    return Forbidden();
+                }
+            }
+
+            var file = HttpContext.Request.Form.Files.FirstOrDefault();
+            await _filService.ReplaceFile(id, file);
+            return Ok();
         }
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public Task<List<PersonalFil>> GetAllAvailable(int personalId) =>
-            _personalFilService.GetAllAvailableAsync(personalId);
-
-        [HttpGet("{id:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public async Task<IActionResult> GetFile(int id)
+        /// <summary>
+        /// Lists all files for a person.
+        /// </summary>
+        public async Task<List<PersonalFil>> GetAllAvailable(int personalId)
         {
-            var fil = await _personalFilService.GetByIdAsync(id);
-
-            if (fil != null)
-            {
-                if (fil.gruppekobling.HasValue)
-                {
-                    var id_gruppe = fil.gruppekobling ?? default(int);
-                    if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
-
-                        return Forbidden();
-                }
-
-                var result = await _personalFilService.GetFileAsync(fil);
-                if (result.Result == ServiceResultType.Ok && result.Value != null)
-                {
-                    return result.Value;
-                }
-                return ToActionResult(result);
-            }
-
-            return NoContent();
+            return await _filService.GetAllFilesForPerson(personalId);
         }
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public async Task<IActionResult> Remove(int id)
+        /// <summary>
+        /// Downloads a file by id.
+        /// </summary>
+        public async Task<IActionResult> GetFile(int id)
         {
-            var fil = await _personalFilService.GetByIdAsync(id);
-
-            // Check if entity exists
-            if (fil != null)
+            var fil = await _filService.GetFileById(id);
+            if (fil == null)
             {
-                if (fil.gruppekobling.HasValue)
-                {
-                    var id_gruppe = fil.gruppekobling ?? default(int);
-                    if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
-                    {
-                        return Forbidden();
-                    }
-                }
-
-                var result = await _personalFilService.RemoveAsync(fil);
-                return ToActionResult(result);
+                return NoContent();
             }
 
-            return NotFound(EntityDoesNotExist);
+            if (fil.gruppekobling.HasValue)
+            {
+                var id_gruppe = fil.gruppekobling.Value;
+                if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
+                {
+                    return Forbidden();
+                }
+            }
+
+            var fileStream = await _filService.GetFileStream(fil);
+            if (fileStream == null)
+            {
+                return NotFound("File not found on disk");
+            }
+
+            var contentType = fil.filetype switch
+            {
+                "jpg" => "image/jpeg",
+                "jpeg" => "image/jpeg",
+                "png" => "image/png",
+                "pdf" => "application/pdf",
+                _ => "application/octet-stream"
+            };
+
+            return File(fileStream, contentType, fil.filename);
+        }
+
+        [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
+        /// <summary>
+        /// Deletes a file by id.
+        /// </summary>
+        public async Task<IActionResult> Remove(int id)
+        {
+            var fil = await _filService.GetFileById(id);
+            if (fil == null)
+            {
+                return NotFound(EntityDoesNotExist);
+            }
+
+            if (fil.gruppekobling.HasValue)
+            {
+                var id_gruppe = fil.gruppekobling.Value;
+                if (!User.IsInRole(AuthConstants.Admin) && !await GroupAdminIsAuthorized(id_gruppe))
+                {
+                    return Forbidden();
+                }
+            }
+
+            await _filService.DeleteFile(id);
+            return Ok();
         }
 
         [HttpGet]
+        /// <summary>
+        /// Deletes orphaned files on disk that are not in the database.
+        /// </summary>
         public async Task<IActionResult> RemoveUnused()
         {
-            var result = await _personalFilService.RemoveUnusedAsync();
-            return ToActionResult(result);
-        }
-
-        private IActionResult ToActionResult(ServiceResult result)
-        {
-            return result.Result switch
-            {
-                ServiceResultType.Ok => Ok(),
-                ServiceResultType.NotFound => NotFound(result.Error ?? EntityDoesNotExist),
-                ServiceResultType.Conflict => Conflict(result.Error ?? EntityAlreadyExists),
-                ServiceResultType.Forbidden => result.Error == null ? Forbidden() : Forbidden(result.Error),
-                _ => BadRequest(result.Error ?? UnknownError)
-            };
-        }
-
-        private IActionResult ToActionResult<T>(ServiceResult<T> result)
-        {
-            return result.Result switch
-            {
-                ServiceResultType.Ok => Ok(result.Value),
-                ServiceResultType.NotFound => NotFound(result.Error ?? EntityDoesNotExist),
-                ServiceResultType.Conflict => Conflict(result.Error ?? EntityAlreadyExists),
-                ServiceResultType.Forbidden => result.Error == null ? Forbidden() : Forbidden(result.Error),
-                _ => BadRequest(result.Error ?? UnknownError)
-            };
+            var count = await _filService.RemoveUnusedFiles();
+            return Ok(new { removedCount = count });
         }
     }
 }

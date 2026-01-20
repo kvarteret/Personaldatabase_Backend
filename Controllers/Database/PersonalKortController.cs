@@ -1,6 +1,6 @@
+using KvarteretBackend.Application.Services;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,39 +11,49 @@ using System.Threading.Tasks;
 namespace KvarteretBackend.Controllers.Database
 {
     [Route("api/[controller]")]
+    /// <summary>
+    /// Provides personal kort information for the current user.
+    /// </summary>
     public class PersonalKortController : DatabaseController
     {
-        private readonly IPersonalKortInfoService _personalKortInfoService;
+        private readonly IPersonalKortService _personalKortService;
+        private readonly UserManager<ApplicationUser> _userManager;
 
         public PersonalKortController(
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuthorizationService authService,
             ILoggerFactory loggerFactory,
-            IPersonalKortInfoService personalKortInfoService) : base(context, userManager, authService, loggerFactory)
+            IPersonalKortService personalKortService) : base(context, userManager, authService, loggerFactory)
         {
-            _personalKortInfoService = personalKortInfoService;
+            _personalKortService = personalKortService;
+            _userManager = userManager;
         }
 
         // api/personalkort
         [HttpGet]
         [Authorize(Policy = AuthConstants.Frivillig)]
+        /// <summary>
+        /// Gets kort info for the authenticated user.
+        /// </summary>
         public async Task<IActionResult> Get()
         {
-            var result = await _personalKortInfoService.GetForUserAsync(User.Identity.Name);
-            return result.Result == ServiceResultType.Ok ? Ok(result.Value) : ToActionResult(result);
-        }
-
-        private IActionResult ToActionResult<T>(ServiceResult<T> result)
-        {
-            return result.Result switch
+            // Get user email from username
+            var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            if (user == null)
             {
-                ServiceResultType.Ok => Ok(result.Value),
-                ServiceResultType.NotFound => NotFound(result.Error ?? EntityDoesNotExist),
-                ServiceResultType.Conflict => Conflict(result.Error ?? EntityAlreadyExists),
-                ServiceResultType.Forbidden => result.Error == null ? Forbidden() : Forbidden(result.Error),
-                _ => BadRequest(result.Error ?? UnknownError)
-            };
+                return BadRequest("User not found");
+            }
+
+            // Call new service with email
+            var kortInfo = await _personalKortService.GetKortInfoForUser(user.Email);
+
+            if (kortInfo == null)
+            {
+                return BadRequest("There is no personalKort for your user.");
+            }
+
+            return Ok(kortInfo);
         }
     }
 }
