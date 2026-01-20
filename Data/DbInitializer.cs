@@ -13,20 +13,6 @@ namespace KvarteretBackend.Data
         {
             await context.Database.EnsureCreatedAsync();
 
-            if (!context.Roles.ToList().Any(r => r.Name == AuthConstants.Frivillig))
-            {
-                var frivilligRole = new ApplicationRole { Name = AuthConstants.Frivillig };
-                await roleManager.CreateAsync(frivilligRole);
-                Console.WriteLine("Seeded role: " + frivilligRole.Name);
-            }
-            // Look for a user entity
-            if (context.Users.Any())
-            {
-                Console.WriteLine("Seeding not required.");
-                return; // DB has been seeded
-            }
-            Console.WriteLine("Starting seed.");
-
             var roles = new ApplicationRole[]
             {
                 new ApplicationRole{ Name = AuthConstants.Admin },
@@ -35,18 +21,32 @@ namespace KvarteretBackend.Data
             };
             foreach (var r in roles)
             {
+                if (await roleManager.RoleExistsAsync(r.Name))
+                {
+                    continue;
+                }
                 await roleManager.CreateAsync(r);
                 Console.WriteLine("Seeded role: " + r.Name);
             }
 
             var password = "Password123";
-            var user = new ApplicationUser { UserName = "admin", Name = "Superadministrator", Email = "superadmin@kvarteret.no" };
+            var user = await userManager.FindByNameAsync("admin");
+            if (user == null)
+            {
+                user = new ApplicationUser { UserName = "admin", Name = "Superadministrator", Email = "superadmin@kvarteret.no" };
+                await userManager.CreateAsync(user, password);
+                Console.WriteLine("Seeded user: " + user.UserName);
+            }
+            else
+            {
+                Console.WriteLine("Seeded user already exists: " + user.UserName);
+            }
 
-            await userManager.CreateAsync(user, password);
-            Console.WriteLine("Seeded user: " + user.UserName);
-
-            await userManager.AddToRoleAsync(user, AuthConstants.Admin);
-            Console.WriteLine("Seeded user " + user.UserName + " to role " + AuthConstants.Admin);
+            if (!await userManager.IsInRoleAsync(user, AuthConstants.Admin))
+            {
+                await userManager.AddToRoleAsync(user, AuthConstants.Admin);
+                Console.WriteLine("Seeded user " + user.UserName + " to role " + AuthConstants.Admin);
+            }
         }
     }
 }
