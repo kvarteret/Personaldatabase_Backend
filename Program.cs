@@ -98,10 +98,22 @@ builder.Services.AddControllers(config =>
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
 
-// Add application builder.Services.
+// =================================================================
+// REGISTER SERVICES - Domain Logic
+// =================================================================
+// Infrastructure services
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
+
+// Repositories - Data Access Layer
+// Why Scoped: One instance per HTTP request, shares DbContext lifecycle
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.IPersonalRepository, KvarteretBackend.Data.Repositories.PersonalRepository>();
+
+// Application Services - Business Logic Layer
+// Why Scoped: One instance per HTTP request, can use repositories
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalService, KvarteretBackend.Application.Services.PersonalService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalKortService, KvarteretBackend.Application.Services.PersonalKortService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -143,11 +155,15 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 // Populate database with required data
-DbInitializer.Initialize(
-    app.Services.GetRequiredService<KvarteretDbContext>(),
-    app.Services.GetRequiredService<UserManager<ApplicationUser>>(),
-    app.Services.GetRequiredService<RoleManager<ApplicationRole>>()
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    DbInitializer.Initialize(
+        services.GetRequiredService<KvarteretDbContext>(),
+        services.GetRequiredService<UserManager<ApplicationUser>>(),
+        services.GetRequiredService<RoleManager<ApplicationRole>>()
     ).Wait();
+}
 
 Console.WriteLine("Application starting");
 await app.RunAsync();

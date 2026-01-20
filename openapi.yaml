@@ -1,0 +1,1108 @@
+openapi: 3.0.3
+info:
+  title: Kvarteret Personnel Database API
+  description: |
+    RESTful API for managing personnel, groups, roles, courses, and historical records
+    for Kvarteret student culture house.
+
+    ## Authentication
+    Most endpoints require JWT Bearer token authentication. Obtain tokens via `/api/account/createtoken`.
+
+    ## Authorization Roles
+    - **Admin** - Full system access
+    - **Gruppeadmin** - Group-level management
+    - **Frivillig** - Volunteer access (view own data)
+    - **Tilskuer** - Observer/read-only access
+
+    ## Base URL
+    - Development: `http://localhost:5000`
+    - Production: `https://api.kvarteret.no`
+  version: 1.0.0
+  contact:
+    name: Kvarteret API Support
+    url: https://kvarteret.no
+  license:
+    name: Private
+
+servers:
+  - url: https://api.kvarteret.no/api
+    description: Production server
+  - url: http://localhost:5000/api
+    description: Development server
+
+tags:
+  - name: Authentication
+    description: User authentication and account management
+  - name: Authority
+    description: Role and permission management
+  - name: Personnel
+    description: Personnel/volunteer management
+  - name: Groups
+    description: Group and organizational unit management
+  - name: Roles
+    description: Position/role (verv) management
+  - name: Courses
+    description: Course management
+  - name: History
+    description: Personnel group history tracking
+  - name: Files
+    description: File and photo management
+  - name: Search
+    description: Advanced search functionality
+  - name: Digital Certificate
+    description: Digital intern certificate system
+  - name: Debug
+    description: Debug and health check endpoints
+
+security:
+  - BearerAuth: []
+
+paths:
+  # ==================== AUTHENTICATION ====================
+  /account/createtoken:
+    post:
+      tags: [Authentication]
+      summary: Generate JWT access and refresh tokens
+      description: |
+        Authenticate user and receive JWT tokens. Supports both username/password
+        authentication and refresh token flow.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginModel'
+            examples:
+              passwordAuth:
+                summary: Login with password
+                value:
+                  username: "admin"
+                  password: "Password123"
+              refreshToken:
+                summary: Refresh access token
+                value:
+                  username: "admin"
+                  refreshToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: Invalid credentials or refresh token
+        '401':
+          description: Unauthorized
+
+  /account/register:
+    post:
+      tags: [Authentication]
+      summary: Register new user account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterModel'
+      responses:
+        '200':
+          description: Registration successful
+        '400':
+          description: Validation failed or username taken
+
+  /account/login:
+    post:
+      tags: [Authentication]
+      summary: Traditional login (sets session cookie)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginModel'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountOutputModel'
+        '400':
+          description: Invalid credentials
+        '403':
+          description: Account locked out
+
+  /account/logout:
+    post:
+      tags: [Authentication]
+      summary: Logout current user
+      responses:
+        '200':
+          description: Logout successful
+
+  /account/changepassword:
+    post:
+      tags: [Authentication]
+      summary: Change user password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, oldPassword, newPassword]
+              properties:
+                username:
+                  type: string
+                oldPassword:
+                  type: string
+                  format: password
+                newPassword:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Password changed successfully
+        '400':
+          description: Invalid old password or validation failed
+        '404':
+          description: User not found
+
+  /account/forgotpassword:
+    post:
+      tags: [Authentication]
+      summary: Request password reset email
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username:
+                  type: string
+      responses:
+        '200':
+          description: Password reset email sent (if user exists)
+        '404':
+          description: User not found
+
+  /account/resetpassword:
+    post:
+      tags: [Authentication]
+      summary: Reset password with reset token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, code, password]
+              properties:
+                username:
+                  type: string
+                code:
+                  type: string
+                  description: Reset token from email
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Password reset successful
+        '400':
+          description: Invalid or expired token
+        '404':
+          description: User not found
+
+  /account/get/{id}:
+    get:
+      tags: [Authentication]
+      summary: Get user account by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountOutputModel'
+        '404':
+          description: User not found
+
+  /account/getall:
+    get:
+      tags: [Authentication]
+      summary: List all user accounts
+      responses:
+        '200':
+          description: List of all users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccountOutputModel'
+
+  /account/update:
+    post:
+      tags: [Authentication]
+      summary: Update user account
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountUpdateModel'
+      responses:
+        '200':
+          description: Account updated successfully
+        '400':
+          description: Validation failed
+        '404':
+          description: User not found
+
+  /account/remove/{id}:
+    get:
+      tags: [Authentication]
+      summary: Delete user account
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User deleted successfully
+        '404':
+          description: User not found
+
+  # ==================== PERSONNEL ====================
+  /personal/add:
+    post:
+      tags: [Personnel]
+      summary: Add new personnel
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalAddModel'
+      responses:
+        '200':
+          description: Personnel created successfully
+          content:
+            application/json:
+              schema:
+                type: integer
+                description: ID of created personnel
+        '400':
+          description: Validation failed
+        '403':
+          description: Insufficient permissions
+        '409':
+          description: Email already exists
+
+  /personal/update:
+    post:
+      tags: [Personnel]
+      summary: Update personnel
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalUpdateModel'
+      responses:
+        '200':
+          description: Personnel updated successfully
+        '400':
+          description: Validation failed
+        '404':
+          description: Personnel not found
+
+  /personal/get/{id}:
+    get:
+      tags: [Personnel]
+      summary: Get personnel by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Personnel details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Personal'
+        '404':
+          description: Personnel not found
+
+  /personal/getall:
+    get:
+      tags: [Personnel]
+      summary: List all personnel
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of all personnel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonalListItemModel'
+
+  /personal/remove/{id}:
+    get:
+      tags: [Personnel]
+      summary: Delete personnel
+      description: Deletes personnel and all related records (history, files, photos, etc.)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Personnel deleted successfully
+        '404':
+          description: Personnel not found
+
+  /personal/getpingvinsum/{id}:
+    get:
+      tags: [Personnel]
+      summary: Get total pingvin points for personnel
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Total pingvin points
+          content:
+            application/json:
+              schema:
+                type: integer
+
+  /personal/getallgrupper/{id}:
+    get:
+      tags: [Personnel]
+      summary: Get all groups for personnel
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistorieListItemForPersonal'
+
+  # ==================== GROUPS ====================
+  /grupper/add:
+    post:
+      tags: [Groups]
+      summary: Create new group
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrupperAddModel'
+      responses:
+        '200':
+          description: Group created successfully
+          content:
+            application/json:
+              schema:
+                type: integer
+        '409':
+          description: Group name already exists
+
+  /grupper/update:
+    post:
+      tags: [Groups]
+      summary: Update group
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrupperUpdateModel'
+      responses:
+        '200':
+          description: Group updated successfully
+        '404':
+          description: Group not found
+
+  /grupper/get/{id}:
+    get:
+      tags: [Groups]
+      summary: Get group by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Group details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grupper'
+
+  /grupper/getall:
+    get:
+      tags: [Groups]
+      summary: List all groups
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of all groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Grupper'
+
+  # ==================== SEARCH ====================
+  /search/getcurrentsemester:
+    get:
+      tags: [Search]
+      summary: Get current semester code
+      security: []
+      responses:
+        '200':
+          description: Current semester
+          content:
+            application/json:
+              schema:
+                type: integer
+                example: 20251
+                description: Format YYYYS where S is 1 (spring) or 2 (fall)
+
+  /search/getsearchresults:
+    post:
+      tags: [Search]
+      summary: Advanced personnel search
+      description: |
+        Search personnel with advanced filtering by birth date, groups, courses,
+        and pingvin points.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvancedSearch'
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonalListItemModel'
+
+  # ==================== DIGITAL CERTIFICATE ====================
+  /digitalinternkort/requestaccesstokenonemail:
+    post:
+      tags: [Digital Certificate]
+      summary: Request digital certificate access token
+      description: |
+        Request an access token for the digital intern certificate app.
+        Token will be sent via email.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Access token sent (if email exists)
+        '400':
+          description: Email required or multiple users with same email
+
+  /digitalinternkort/getinternkortinformation:
+    post:
+      tags: [Digital Certificate]
+      summary: Get digital certificate information
+      description: |
+        Retrieve digital intern certificate data using email and access token.
+        Certificate is valid for 7 days.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, accessToken]
+              properties:
+                email:
+                  type: string
+                  format: email
+                accessToken:
+                  type: string
+      responses:
+        '200':
+          description: Certificate information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternKortInformation'
+        '400':
+          description: Invalid email or access token
+
+  # ==================== DEBUG ====================
+  /debug/ping:
+    get:
+      tags: [Debug]
+      summary: Basic health check
+      security: []
+      responses:
+        '200':
+          description: Server is alive
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: pong
+
+  /debug/claims:
+    get:
+      tags: [Debug]
+      summary: List JWT token claims
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User claims from JWT token
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                    value:
+                      type: string
+
+  # ==================== VERSION ====================
+  /version:
+    get:
+      tags: [Debug]
+      summary: Get API version information
+      security: []
+      responses:
+        '200':
+          description: Version info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  buildDate:
+                    type: string
+                    format: date-time
+
+# ==================== COMPONENTS ====================
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT Bearer token authentication. Obtain token from `/api/account/createtoken`.
+
+        Example: `Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
+
+  schemas:
+    # ==================== AUTHENTICATION MODELS ====================
+    LoginModel:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Username or email
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        refreshToken:
+          type: string
+          description: Refresh token for token renewal
+        rememberMe:
+          type: boolean
+          default: false
+
+    RegisterModel:
+      type: object
+      required: [email, password]
+      properties:
+        username:
+          type: string
+          description: Username (defaults to email if not provided)
+        name:
+          type: string
+          description: Display name
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 6
+
+    TokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: JWT access token (45 min expiration)
+        refresh_token:
+          type: string
+          description: JWT refresh token (7 days expiration)
+        expiration:
+          type: string
+          format: date-time
+          description: Access token expiration time
+
+    AccountOutputModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        userName:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [Admin, Gruppeadmin, Frivillig, Tilskuer]
+
+    AccountUpdateModel:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+        userName:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+
+    # ==================== PERSONNEL MODELS ====================
+    Personal:
+      type: object
+      properties:
+        id:
+          type: integer
+        fornavn:
+          type: string
+          description: First name
+        etternavn:
+          type: string
+          description: Last name
+        epost:
+          type: string
+          format: email
+        kjonn:
+          type: string
+          description: Gender
+        fodselsdato:
+          type: string
+          format: date
+          description: Birth date
+        telefon:
+          type: string
+          description: Phone number
+        gateadresse:
+          type: string
+          description: Street address
+        postnummerid:
+          type: integer
+          description: Postal code ID
+        arb_status:
+          type: string
+          description: Work status
+        brukerkonto:
+          type: integer
+          description: User account ID
+        internKortAccessToken:
+          type: string
+          description: Digital certificate access token
+        opprettet:
+          type: string
+          format: date-time
+          description: Creation timestamp
+
+    PersonalAddModel:
+      type: object
+      required: [fornavn, etternavn, epost, kjonn]
+      properties:
+        fornavn:
+          type: string
+          minLength: 1
+        etternavn:
+          type: string
+          minLength: 1
+        epost:
+          type: string
+          format: email
+        kjonn:
+          type: string
+          minLength: 1
+        fodselsdato:
+          type: string
+          format: date
+        telefon:
+          type: string
+        gateadresse:
+          type: string
+        postnummerid:
+          type: integer
+
+    PersonalUpdateModel:
+      allOf:
+        - $ref: '#/components/schemas/PersonalAddModel'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+
+    PersonalListItemModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        fornavn:
+          type: string
+        etternavn:
+          type: string
+        pingvinPoengSum:
+          type: integer
+          description: Total pingvin points
+        sisteSemester:
+          type: string
+          description: Last active semester
+        fodselsdato:
+          type: string
+          format: date
+        telefon:
+          type: string
+
+    # ==================== GROUP MODELS ====================
+    Grupper:
+      type: object
+      properties:
+        id:
+          type: integer
+        navn:
+          type: string
+          description: Group name
+        beskrivelse:
+          type: string
+          description: Description
+        aktiv:
+          type: boolean
+          default: true
+        aktiv_til_og_med:
+          type: integer
+          description: Active until semester
+          default: 0
+        id_overgruppe:
+          type: integer
+          nullable: true
+          description: Parent group ID
+        rabatt_trinn:
+          type: integer
+          nullable: true
+          description: Discount tier (3=internal, 2=BORG, 1=student, 0=external)
+        opprettet:
+          type: string
+          format: date-time
+
+    GrupperAddModel:
+      type: object
+      required: [navn, beskrivelse]
+      properties:
+        navn:
+          type: string
+          minLength: 1
+        beskrivelse:
+          type: string
+          minLength: 1
+        aktiv:
+          type: boolean
+        aktiv_til_og_med:
+          type: integer
+        id_overgruppe:
+          type: integer
+        rabatt_trinn:
+          type: integer
+          minimum: 0
+          maximum: 3
+
+    GrupperUpdateModel:
+      allOf:
+        - $ref: '#/components/schemas/GrupperAddModel'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+
+    # ==================== HISTORY MODELS ====================
+    HistorieListItemForPersonal:
+      type: object
+      properties:
+        id:
+          type: integer
+        gruppeId:
+          type: integer
+        gruppeNavn:
+          type: string
+        vervId:
+          type: integer
+          nullable: true
+        vervNavn:
+          type: string
+          nullable: true
+        pingvinPoeng:
+          type: integer
+        semester:
+          type: string
+        signertKontrakt:
+          type: boolean
+
+    # ==================== SEARCH MODELS ====================
+    AdvancedSearch:
+      type: object
+      properties:
+        fodselEtter:
+          type: string
+          format: date
+          description: Birth date after (inclusive)
+        fodselFor:
+          type: string
+          format: date
+          description: Birth date before (inclusive)
+        inkluderGrupper:
+          $ref: '#/components/schemas/FilterList'
+        inkluderNaavaerendeGrupper:
+          $ref: '#/components/schemas/FilterList'
+        ekskluderGrupper:
+          $ref: '#/components/schemas/FilterList'
+        ekskluderNaavaerendeGrupper:
+          $ref: '#/components/schemas/FilterList'
+        inkluderKurs:
+          $ref: '#/components/schemas/FilterList'
+        ekskluderKurs:
+          $ref: '#/components/schemas/FilterList'
+        pingvinPoengOver:
+          type: integer
+          description: Minimum pingvin points (exclusive)
+        pingvinPoengUnder:
+          type: integer
+          description: Maximum pingvin points (exclusive)
+
+    FilterList:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          description: List of IDs to filter
+        conjunction:
+          type: boolean
+          description: true = AND logic, false = OR logic
+
+    # ==================== DIGITAL CERTIFICATE MODELS ====================
+    InternKortInformation:
+      type: object
+      properties:
+        id:
+          type: integer
+        fornavn:
+          type: string
+        etternavn:
+          type: string
+        fodselsdato:
+          type: string
+          format: date
+        opprettet:
+          type: string
+          format: date-time
+        gyldigTil:
+          type: string
+          format: date-time
+          description: Certificate valid until (7 days from issue)
+        bildeUrl:
+          type: string
+          format: uri
+          description: Azure Blob SAS URL for photo (24hr expiration)
+        pingvinPoengSum:
+          type: integer
+          description: Total pingvin points
+        aktiveVerv:
+          type: array
+          items:
+            $ref: '#/components/schemas/InternKortVerv'
+        dagensOrd:
+          type: string
+          description: Daily quote (anti-forgery measure)
+
+    InternKortVerv:
+      type: object
+      properties:
+        navn:
+          type: string
+          description: Role name
+        gruppe:
+          type: string
+          description: Group name
+        rabattTrinn:
+          type: integer
+          nullable: true
+          description: Discount tier
+        signertKontrakt:
+          type: boolean
+          description: Contract signed status
+
+  # ==================== RESPONSES ====================
+  responses:
+    Unauthorized:
+      description: Authentication required or token invalid
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Unauthorized
+
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: You don't have permission to access this resource
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "404: No entity with this ID exist."
+
+    BadRequest:
+      description: Validation error or bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+              errors:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+
+    Conflict:
+      description: Resource already exists
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: The email already exists

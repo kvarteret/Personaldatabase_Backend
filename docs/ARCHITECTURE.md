@@ -52,16 +52,19 @@ The Kvarteret Personnel Database Backend is a RESTful API service designed to ma
 ## Technology Stack
 
 ### Backend Framework
+
 - **ASP.NET Core 8.0** - Modern web framework with minimal hosting model
 - **C# 12** - Primary language with latest features (primary constructors, nullable reference types)
 - **.NET 8 SDK** - Build and runtime environment
 
 ### Database
+
 - **MySQL 8.0** - Primary relational database
 - **Pomelo.EntityFrameworkCore.MySql 8.0.2** - MySQL provider for EF Core
 - **Entity Framework Core 8.0.11** - ORM with code-first migrations
 
 ### Authentication & Security
+
 - **ASP.NET Core Identity** - User management and authentication
 - **JWT Bearer Tokens** - Stateless authentication
   - Access Token: 45 minutes default expiration
@@ -69,24 +72,30 @@ The Kvarteret Personnel Database Backend is a RESTful API service designed to ma
 - **HS256 Algorithm** - Symmetric key signing for JWT
 
 ### Cloud Services
+
 - **Azure Blob Storage** - Personnel photo storage
 - **Azure Identity** - Cloud authentication
 
 ### Email & Communication
+
 - **NETCore.MailKit 2.1.0** - SMTP email sending
 - **Gmail SMTP** - Email delivery service
 
 ### API Documentation
+
 - **Swashbuckle.AspNetCore 6.8.1** - OpenAPI/Swagger documentation
 
 ### Image Processing
+
 - **SixLabors.ImageSharp 3.1.6** - Image manipulation
 
 ### Containerization
+
 - **Docker** - Container deployment
 - **Alpine Linux** - Minimal production base image
 
 ### Development Tools
+
 - **MSTest 3.6.4** - Unit testing framework
 - **Moq 4.20.72** - Mocking framework
 - **Serilog** - Structured logging (console & file sinks)
@@ -245,15 +254,15 @@ Personaldatabase_Backend/
 
 ### Key File Responsibilities
 
-| File | Responsibility |
-|------|----------------|
-| `Program.cs:26-30` | Database connection (MySQL) |
-| `Program.cs:32-44` | ASP.NET Identity configuration |
-| `Program.cs:46-70` | JWT Bearer authentication |
-| `Program.cs:75-82` | CORS policy |
-| `Program.cs:109-114` | Authorization policies |
-| `KvarteretDBContext.cs:27-67` | Entity relationships & config |
-| `DbInitializer.cs` | Default roles & admin user seeding |
+| File                          | Responsibility                     |
+| ----------------------------- | ---------------------------------- |
+| `Program.cs:26-30`            | Database connection (MySQL)        |
+| `Program.cs:32-44`            | ASP.NET Identity configuration     |
+| `Program.cs:46-70`            | JWT Bearer authentication          |
+| `Program.cs:75-82`            | CORS policy                        |
+| `Program.cs:109-114`          | Authorization policies             |
+| `KvarteretDBContext.cs:27-67` | Entity relationships & config      |
+| `DbInitializer.cs`            | Default roles & admin user seeding |
 
 ---
 
@@ -320,6 +329,7 @@ options.AddPolicy(AuthConstants.Frivillig,
 ```
 
 **Role Inheritance:**
+
 - `Admin` can access Admin-only endpoints
 - `Admin` + `Gruppeadmin` can access Gruppeadmin endpoints
 - `Admin` + `Gruppeadmin` + `Frivillig` can access Frivillig endpoints
@@ -454,25 +464,27 @@ config.Password.RequireUppercase = false;
 ### Core Entities
 
 #### Personal (Personnel)
+
 **Primary Entity** - Represents volunteers/employees
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `id` | int | Primary key (auto-increment) |
-| `fornavn` | string | First name (required) |
-| `etternavn` | string | Last name (required) |
-| `epost` | string | Email (unique, required) |
-| `kjonn` | string | Gender (required) |
-| `fodselsdato` | DateTime? | Birth date |
-| `telefon` | string | Phone number |
-| `gateadresse` | string | Street address |
-| `postnummerid` | int? | Postal code ID |
-| `arb_status` | string | Work status |
-| `brukerkonto` | int? | User account ID |
-| `InternKortAccessToken` | string? | Digital certificate access token |
-| `opprettet` | DateTime | Creation timestamp |
+| Column                  | Type      | Description                      |
+| ----------------------- | --------- | -------------------------------- |
+| `id`                    | int       | Primary key (auto-increment)     |
+| `fornavn`               | string    | First name (required)            |
+| `etternavn`             | string    | Last name (required)             |
+| `epost`                 | string    | Email (unique, required)         |
+| `kjonn`                 | string    | Gender (required)                |
+| `fodselsdato`           | DateTime? | Birth date                       |
+| `telefon`               | string    | Phone number                     |
+| `gateadresse`           | string    | Street address                   |
+| `postnummerid`          | int?      | Postal code ID                   |
+| `arb_status`            | string    | Work status                      |
+| `brukerkonto`           | int?      | User account ID                  |
+| `InternKortAccessToken` | string?   | Digital certificate access token |
+| `opprettet`             | DateTime  | Creation timestamp               |
 
 **Relationships:**
+
 - Has many `Historie` records
 - Has many `Paarorende` (emergency contacts)
 - Has one `Personal_Bilde` (photo)
@@ -480,66 +492,72 @@ config.Password.RequireUppercase = false;
 - Has many `Historie_Kurs` (course completions)
 
 #### Grupper (Groups)
+
 **Organizational Units** - Departments, teams, committees
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `id` | int | Primary key |
-| `navn` | string | Group name (required, unique) |
-| `beskrivelse` | string | Description (required) |
-| `aktiv` | bool | Active status (default: true) |
-| `aktiv_til_og_med` | int | Active until semester (default: 0) |
-| `id_overgruppe` | int? | Parent group ID (hierarchy) |
-| `rabatt_trinn` | int? | Discount tier (3=internal, 2=BORG, 1=student, 0=external, null=none) |
-| `opprettet` | DateTime | Creation timestamp |
+| Column             | Type     | Description                                                          |
+| ------------------ | -------- | -------------------------------------------------------------------- |
+| `id`               | int      | Primary key                                                          |
+| `navn`             | string   | Group name (required, unique)                                        |
+| `beskrivelse`      | string   | Description (required)                                               |
+| `aktiv`            | bool     | Active status (default: true)                                        |
+| `aktiv_til_og_med` | int      | Active until semester (default: 0)                                   |
+| `id_overgruppe`    | int?     | Parent group ID (hierarchy)                                          |
+| `rabatt_trinn`     | int?     | Discount tier (3=internal, 2=BORG, 1=student, 0=external, null=none) |
+| `opprettet`        | DateTime | Creation timestamp                                                   |
 
 **Relationships:**
+
 - Has many `Verv` (roles)
 - Has many `Historie` records
 - Associated with many `ApplicationUser` via `grupper_admin_kobling`
 - Associated with many `Kurs` via `grupper_kurs_kobling`
 
 #### Historie (History)
+
 **Timeline Tracking** - Personnel group membership over semesters
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `id` | int | Primary key |
-| `id_personal` | int | Foreign key to Personal |
-| `id_gruppe` | int | Foreign key to Grupper |
-| `id_verv` | int? | Foreign key to Verv (nullable) |
-| `semester` | int | Semester code (e.g., 20241 = Spring 2024) |
-| `signert_kontrakt` | bool | Contract signed (affects pingvinpoeng) |
-| `opprettet` | DateTime | Creation timestamp |
+| Column             | Type     | Description                               |
+| ------------------ | -------- | ----------------------------------------- |
+| `id`               | int      | Primary key                               |
+| `id_personal`      | int      | Foreign key to Personal                   |
+| `id_gruppe`        | int      | Foreign key to Grupper                    |
+| `id_verv`          | int?     | Foreign key to Verv (nullable)            |
+| `semester`         | int      | Semester code (e.g., 20241 = Spring 2024) |
+| `signert_kontrakt` | bool     | Contract signed (affects pingvinpoeng)    |
+| `opprettet`        | DateTime | Creation timestamp                        |
 
 **Key Index:** `(id_personal, semester, id_gruppe)` for efficient queries
 
 #### Verv (Roles/Positions)
+
 **Responsibilities** - Specific roles within groups
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `id` | int | Primary key |
-| `verv` | string | Role name (required) |
-| `id_gruppe` | int | Foreign key to Grupper (required) |
-| `pingvinpoeng` | int | Points awarded for this role (required) |
-| `opprettet` | DateTime | Creation timestamp |
+| Column         | Type     | Description                             |
+| -------------- | -------- | --------------------------------------- |
+| `id`           | int      | Primary key                             |
+| `verv`         | string   | Role name (required)                    |
+| `id_gruppe`    | int      | Foreign key to Grupper (required)       |
+| `pingvinpoeng` | int      | Points awarded for this role (required) |
+| `opprettet`    | DateTime | Creation timestamp                      |
 
 **Pingvinpoeng System:** Accumulates points for volunteers based on roles held with signed contracts.
 
 #### Kurs (Courses)
+
 **Training/Education** - Required or optional courses
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `id` | int | Primary key |
-| `navn` | string | Course name (required, unique) |
-| `beskrivelse` | string | Description (required) |
-| `opprettet` | DateTime | Creation timestamp |
+| Column        | Type     | Description                    |
+| ------------- | -------- | ------------------------------ |
+| `id`          | int      | Primary key                    |
+| `navn`        | string   | Course name (required, unique) |
+| `beskrivelse` | string   | Description (required)         |
+| `opprettet`   | DateTime | Creation timestamp             |
 
 ### Junction Tables
 
 #### grupper_admin_kobling
+
 **Group Administration** - Maps users to groups they manage
 
 - **Composite Key:** `(id_user, id_gruppe)`
@@ -547,6 +565,7 @@ config.Password.RequireUppercase = false;
 - `id_gruppe`: Grupper.id
 
 #### grupper_kurs_kobling
+
 **Group Courses** - Maps required courses to groups
 
 - **Composite Key:** `(id_kurs, id_gruppe)`
@@ -564,6 +583,7 @@ config.Password.RequireUppercase = false;
    - Creates default admin user: `admin` / `Password123`
 
 **Migration Commands:**
+
 ```bash
 # Add new migration
 dotnet ef migrations add MigrationName --context KvarteretDbContext
@@ -589,6 +609,7 @@ dotnet ef database update --context KvarteretDbContext
 **Route Template:** `[Route("api/[controller]/[action]")]`
 
 **Example Endpoints:**
+
 ```
 POST   /api/personal/add
 POST   /api/personal/update
@@ -672,6 +693,7 @@ Content-Type: application/json
 4. **Output Model** (`PersonalListItemModel.cs`) - API responses
 
 **Base Classes:**
+
 - `AddModel<T>` - Implements `ToEntity()` method
 - `UpdateModel<T>` - Implements `UpdateEntityFromModel(entity)` method
 
@@ -680,6 +702,7 @@ Content-Type: application/json
 **Configuration:** `Program.cs:123` - `builder.Services.AddResponseCaching()`
 
 **Cache Examples:**
+
 ```csharp
 [HttpGet]
 [ResponseCache(Duration = 10)]  // 10 seconds
@@ -694,17 +717,18 @@ public async Task<List<HistorieListItemForGruppe>> GetAllForGruppe(int gruppeId)
 
 **Standard Response Codes:**
 
-| Code | Usage |
-|------|-------|
-| 200 OK | Successful GET/POST |
-| 400 BadRequest | Validation failure, unknown error |
-| 401 Unauthorized | Missing/invalid authentication |
-| 403 Forbidden | Insufficient permissions |
-| 404 NotFound | Entity doesn't exist |
-| 409 Conflict | Duplicate entity (email, name) |
-| 500 Internal Server Error | Uncaught exceptions |
+| Code                      | Usage                             |
+| ------------------------- | --------------------------------- |
+| 200 OK                    | Successful GET/POST               |
+| 400 BadRequest            | Validation failure, unknown error |
+| 401 Unauthorized          | Missing/invalid authentication    |
+| 403 Forbidden             | Insufficient permissions          |
+| 404 NotFound              | Entity doesn't exist              |
+| 409 Conflict              | Duplicate entity (email, name)    |
+| 500 Internal Server Error | Uncaught exceptions               |
 
 **Error Messages:** Defined in `KvarteretController.cs`:
+
 ```csharp
 protected const string EntityDoesNotExist = "404: No entity with this ID exist.";
 protected const string UnknownError = "400: Unknown Error.";
@@ -721,6 +745,7 @@ protected const string UnknownError = "400: Unknown Error.";
 **Implementation:** `UserService.cs`
 
 **Responsibilities:**
+
 - JWT token generation (access & refresh)
 - Token validation
 - Password verification
@@ -728,6 +753,7 @@ protected const string UnknownError = "400: Unknown Error.";
 - Role management
 
 **Key Methods:**
+
 ```csharp
 Task<JwtSecurityToken> CreateAccessToken(ApplicationUser user)
 Task<JwtSecurityToken> CreateRefreshToken(ApplicationUser user)
@@ -737,6 +763,7 @@ Task<string> GetRoleName(ApplicationUser user)
 ```
 
 **Token Generation (UserService.cs:76-101):**
+
 ```csharp
 var accessToken = new JwtSecurityToken(
     issuer: _tokens.Issuer,
@@ -764,11 +791,13 @@ var accessToken = new JwtSecurityToken(
 **Configuration:** `SmtpEmailSettings` from `appsettings.json:Email`
 
 **SMTP Details:**
+
 - Server: Gmail SMTP (`smtp.gmail.com`)
 - Port: 587 (TLS)
 - Authentication: Account credentials from config
 
 **Usage Examples:**
+
 - Password reset emails
 - Digital intern certificate access tokens
 - Registration confirmations (deprecated)
@@ -782,11 +811,13 @@ var accessToken = new JwtSecurityToken(
 **Cloud Provider:** Azure Blob Storage
 
 **Responsibilities:**
+
 - Upload images to `images` container
 - Generate SAS (Shared Access Signature) tokens for image access
 - Token expiration: 24 hours
 
 **SAS Token Generation (PersonalBildeService.cs:49-81):**
+
 ```csharp
 var sasBuilder = new BlobSasBuilder
 {
@@ -820,6 +851,7 @@ return new Image(uriBuilder.ToUri().ToString());
 ### 1. Personnel Management
 
 **CRUD Operations:**
+
 - Add new personnel with validation
 - Update personnel details
 - View individual/all personnel
@@ -827,6 +859,7 @@ return new Image(uriBuilder.ToUri().ToString());
 - Email uniqueness enforcement
 
 **Related Data:**
+
 - Emergency contacts (Paarorende)
 - Photos (Azure Blob Storage)
 - Files (local storage)
@@ -835,6 +868,7 @@ return new Image(uriBuilder.ToUri().ToString());
 ### 2. Group Hierarchy & Administration
 
 **Features:**
+
 - Create/update/delete groups
 - Assign group administrators (many-to-many)
 - Group hierarchy support (`id_overgruppe`)
@@ -842,12 +876,14 @@ return new Image(uriBuilder.ToUri().ToString());
 - Active status tracking by semester
 
 **Authorization:**
+
 - Group admins can only manage their assigned groups
 - Admins bypass group restrictions
 
 ### 3. Role/Position (Verv) System
 
 **Features:**
+
 - Roles belong to specific groups
 - Points-based reward system (Pingvinpoeng)
 - Tracking of role usage (last semester used)
@@ -856,18 +892,21 @@ return new Image(uriBuilder.ToUri().ToString());
 ### 4. History Tracking
 
 **Semester-Based Records:**
+
 - Personnel assignments to groups
 - Role assignments
 - Contract status
 - Automatic semester calculation
 
 **Caching:**
+
 - 10-second cache for personal history views
 - 15-second cache for group history views
 
 ### 5. Pingvinpoeng (Points) System
 
 **Calculation:**
+
 ```sql
 SUM(verv.pingvinpoeng)
 WHERE historie.id_personal = {personalId}
@@ -875,6 +914,7 @@ WHERE historie.id_personal = {personalId}
 ```
 
 **Display:**
+
 - Total points shown in personnel card
 - Points sum in search results
 - Digital intern certificate
@@ -882,6 +922,7 @@ WHERE historie.id_personal = {personalId}
 ### 6. Course Management
 
 **Features:**
+
 - Create/update/delete courses
 - Associate courses with groups (required courses)
 - Track course completion (Historie_Kurs)
@@ -944,6 +985,7 @@ WHERE historie.id_personal = {personalId}
 ```
 
 **Security Feature (DigitalInternkortController.cs:64-67):**
+
 ```csharp
 if (personal.Count == 0)
 {
@@ -957,6 +999,7 @@ if (personal.Count == 0)
 **SearchController.cs:40-106**
 
 **Filter Capabilities:**
+
 - Birth date range (`fodselFor`, `fodselEtter`)
 - Include/exclude groups (with AND/OR logic)
 - Current semester filtering
@@ -964,6 +1007,7 @@ if (personal.Count == 0)
 - Pingvinpoeng range (`pingvinPoengUnder`, `pingvinPoengOver`)
 
 **Algorithm:**
+
 1. Build HashSet of all personnel IDs matching birth date
 2. Apply group filters (include/exclude with conjunction/disjunction)
 3. Apply course filters
@@ -972,15 +1016,16 @@ if (personal.Count == 0)
 6. Return ordered results with calculated fields
 
 **Example Query:**
+
 ```json
 {
-    "fodselEtter": "1990-01-01",
-    "fodselFor": "2000-12-31",
-    "inkluderGrupper": {
-        "ids": [5, 12],
-        "conjunction": false  // OR logic
-    },
-    "pingvinPoengOver": 100
+  "fodselEtter": "1990-01-01",
+  "fodselFor": "2000-12-31",
+  "inkluderGrupper": {
+    "ids": [5, 12],
+    "conjunction": false // OR logic
+  },
+  "pingvinPoengOver": 100
 }
 ```
 
@@ -989,6 +1034,7 @@ if (personal.Count == 0)
 **Two Storage Systems:**
 
 1. **Local File Storage** (PersonalFilController.cs)
+
    - Directory structure: `/files/{personalId}/`
    - Supported types: PDF, JPG, PNG
    - Group-associated files possible
@@ -996,7 +1042,8 @@ if (personal.Count == 0)
 
 2. **Azure Blob Storage** (PersonalBildeService.cs)
    - Container: `images`
-   - SAS token access (24-hour expiration)
+   - SAS tok
+     en access (24-hour expiration)
    - Thumbnail support
    - SHA1-based filenames
 
@@ -1067,6 +1114,7 @@ ENTRYPOINT ["dotnet", "KvarteretBackend.dll"]
 ```
 
 **Container Benefits:**
+
 - Multi-stage build (smaller image)
 - Alpine Linux (minimal attack surface)
 - Isolated runtime environment
@@ -1095,6 +1143,7 @@ builder.Services.AddCors(options =>
 ```
 
 **Allowed Origins:**
+
 - Local development: `localhost:4200`, `127.0.0.1:4200`
 - Azure staging: `app-personal-frontend-*.azurewebsites.net`
 - Production: `personal.kvarteret.no`
@@ -1102,11 +1151,13 @@ builder.Services.AddCors(options =>
 ### Environment-Specific Settings
 
 **Development:**
+
 - `appsettings.Development.json` overrides defaults
 - `skipSSL: true` for local HTTPS bypass
 - `ReturnExceptions: true` for debugging
 
 **Production:**
+
 - Environment variables override appsettings
 - `ReturnExceptions: false` (hide error details)
 - Azure App Service configuration
@@ -1118,6 +1169,7 @@ builder.Services.AddCors(options =>
 ### 1. Dependency Injection
 
 **Service Registration (Program.cs:102-104):**
+
 ```csharp
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddTransient<IUserService, UserService>();
@@ -1125,6 +1177,7 @@ builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
 ```
 
 **Controller Injection:**
+
 ```csharp
 public PersonalController(
     IEmailSender emailSender,
@@ -1138,6 +1191,7 @@ public PersonalController(
 ```
 
 **Lifetime Types:**
+
 - **Transient:** New instance per request (services)
 - **Scoped:** One instance per request (DbContext, authorization handlers)
 - **Singleton:** One instance for application lifetime (configuration)
@@ -1147,12 +1201,14 @@ public PersonalController(
 **Purpose:** Separate API models from database entities
 
 **Implementation:**
+
 - **Entity:** Database representation with EF Core annotations
 - **AddModel:** Create request with validation attributes
 - **UpdateModel:** Update request with ID requirement
 - **OutputModel:** Response with calculated/formatted fields
 
 **Example:**
+
 ```csharp
 // Entity
 public class Personal : PersonalAbstract
@@ -1184,10 +1240,12 @@ public record PersonalListItemModel(
 ### 3. Repository Pattern (Partial Implementation)
 
 **Current State:**
+
 - **DbContext Direct Access:** Controllers access `_context` directly
 - **DbSet Abstraction:** Controllers use `_dbSet` for primary entity
 
 **Example (PersonalController.cs:23):**
+
 ```csharp
 private readonly DbSet<Personal> _dbSet;
 
@@ -1219,6 +1277,7 @@ public class ValidateModelAttribute : ActionFilterAttribute
 ```
 
 **Usage:**
+
 ```csharp
 [HttpPost]
 [ValidateModel]  // Applied to POST endpoints
@@ -1253,6 +1312,7 @@ public class PersonalController : DatabaseController
 ### 6. Primary Constructor Pattern (C# 12)
 
 **PersonalBildeService.cs:20:**
+
 ```csharp
 public class PersonalBildeService(
     KvarteretDbContext context,
@@ -1508,10 +1568,12 @@ public class PersonalBildeService(
 ### Semester Encoding
 
 **Format:** Integer `YYYYS` where:
+
 - `YYYY` = Year
 - `S` = Semester (1 = Spring/Vår, 2 = Fall/Høst)
 
 **Examples:**
+
 - `20241` = Spring 2024 (Vår)
 - `20242` = Fall 2024 (Høst)
 - `20251` = Spring 2025 (Vår)
@@ -1520,13 +1582,13 @@ public class PersonalBildeService(
 
 ### Rabatt Trinn (Discount Tiers)
 
-| Trinn | Meaning | Example Groups |
-|-------|---------|----------------|
-| 3 | Internal Kvarteret groups | Vakt, PR-Etaten, Kraftetaten |
-| 2 | BORG members | Studentkoret Blandede Akademikere, Arme Riddere |
-| 1 | Student discount | Student organizations |
-| 0 | External with discount | friByte, BSTV, SRIB |
-| null | No discount | (Not specified) |
+| Trinn | Meaning                   | Example Groups                                  |
+| ----- | ------------------------- | ----------------------------------------------- |
+| 3     | Internal Kvarteret groups | Vakt, PR-Etaten, Kraftetaten                    |
+| 2     | BORG members              | Studentkoret Blandede Akademikere, Arme Riddere |
+| 1     | Student discount          | Student organizations                           |
+| 0     | External with discount    | friByte, BSTV, SRIB                             |
+| null  | No discount               | (Not specified)                                 |
 
 ### Default Credentials
 
