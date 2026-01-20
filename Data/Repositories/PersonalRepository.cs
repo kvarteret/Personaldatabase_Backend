@@ -8,48 +8,35 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Data.Repositories
 {
-    /// <summary>
-    /// Enum to specify which related entities to eagerly load.
-    /// </summary>
     [Flags]
     public enum PersonalIncludes
     {
         None = 0,
-        Historie = 1,              // Include history records
-        HistorieWithGrupper = 2,   // Include history with group details
-        HistorieWithVerv = 4,      // Include history with role details
-        HistorieKurs = 8,          // Include course completions
-        Paarorende = 16,           // Include emergency contacts
-        Files = 32,                // Include file metadata
-        Photo = 64,                // Include photo metadata
-
-        // Convenience: commonly used combinations
+        Historie = 1,
+        HistorieWithGrupper = 2,
+        HistorieWithVerv = 4,
+        HistorieKurs = 8,
+        Paarorende = 16,
+        Files = 32,
+        Photo = 64,
         HistorieComplete = Historie | HistorieWithGrupper | HistorieWithVerv,
         All = Historie | HistorieWithGrupper | HistorieWithVerv | HistorieKurs | Paarorende | Files | Photo
     }
 
-    /// <summary>
-    /// Repository for Personal (personnel/volunteer) data access.
-    /// </summary>
     public interface IPersonalRepository
     {
-        // Basic CRUD operations
         Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None);
         Task<List<Personal>> GetAll();
         Task<Personal> Create(Personal person);
         Task Update(Personal person);
         Task Delete(int personId);
         Task<bool> Exists(int personId);
-
-        // Domain-specific queries with self-explanatory names
         Task<bool> EmailExists(string email, int? excludePersonId = null);
         Task<List<Personal>> SearchByBirthDateRange(DateTime? after, DateTime? before);
         Task<Dictionary<int, int>> GetPingvinpoengSums(List<int> personIds);
         Task<Dictionary<int, int>> GetLastSemesterForPeople(List<int> personIds);
         Task<int> GetPingvinSum(int personId);
         Task<List<Historie>> GetHistorieForPerson(int personId);
-
-        // Save changes
         Task<int> SaveChanges();
     }
 
@@ -60,9 +47,6 @@ namespace KvarteretBackend.Data.Repositories
         {
         }
 
-        /// <summary>
-        /// Gets a person by ID with optional eager loading.
-        /// </summary>
         public async Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None)
         {
             var query = _dbSet.AsQueryable();
@@ -91,9 +75,6 @@ namespace KvarteretBackend.Data.Repositories
             return await query.FirstOrDefaultAsync(p => p.id == id);
         }
 
-        /// <summary>
-        /// Gets all personnel.
-        /// </summary>
         public override async Task<List<Personal>> GetAll()
         {
             return await _dbSet
@@ -101,9 +82,6 @@ namespace KvarteretBackend.Data.Repositories
                 .ToListAsync();
         }
 
-        /// <summary>
-        /// Creates a new person in the database.
-        /// </summary>
         public async Task<Personal> Create(Personal person)
         {
             if (person.opprettet == default)
@@ -115,19 +93,12 @@ namespace KvarteretBackend.Data.Repositories
             return person;
         }
 
-        /// <summary>
-        /// Updates an existing person.
-        /// </summary>
         public new Task Update(Personal person)
         {
             _dbSet.Update(person);
             return Task.CompletedTask;
         }
 
-        /// <summary>
-        /// Deletes a person and all related records.
-        /// Related records are deleted automatically via database cascade delete.
-        /// </summary>
         public async Task Delete(int personId)
         {
             var person = await GetById(personId);
@@ -141,17 +112,11 @@ namespace KvarteretBackend.Data.Repositories
             _dbSet.Remove(person);
         }
 
-        /// <summary>
-        /// Checks if a person with the given ID exists.
-        /// </summary>
         public override async Task<bool> Exists(int personId)
         {
             return await _dbSet.AnyAsync(p => p.id == personId);
         }
 
-        /// <summary>
-        /// Checks if an email is already registered.
-        /// </summary>
         public async Task<bool> EmailExists(string email, int? excludePersonId = null)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -164,9 +129,6 @@ namespace KvarteretBackend.Data.Repositories
             return emailIsUsedByAnotherPerson;
         }
 
-        /// <summary>
-        /// Searches for people born within a date range.
-        /// </summary>
         public async Task<List<Personal>> SearchByBirthDateRange(DateTime? after, DateTime? before)
         {
             var query = _dbSet.AsQueryable();
@@ -186,9 +148,6 @@ namespace KvarteretBackend.Data.Repositories
             return await query.OrderByDescending(p => p.opprettet).ToListAsync();
         }
 
-        /// <summary>
-        /// Calculates total pingvinpoeng (points) for multiple people.
-        /// </summary>
         public async Task<Dictionary<int, int>> GetPingvinpoengSums(List<int> personIds)
         {
             if (personIds == null || !personIds.Any())
@@ -196,8 +155,8 @@ namespace KvarteretBackend.Data.Repositories
 
             var pointsByPerson = await _context.historie
                 .Where(h => personIds.Contains(h.id_personal))
-                .Where(h => h.signert_kontrakt) // Only count if contract signed
-                .Where(h => h.verv != null) // Only if role exists
+                .Where(h => h.signert_kontrakt)
+                .Where(h => h.verv != null)
                 .GroupBy(h => h.id_personal)
                 .Select(group => new
                 {
@@ -209,9 +168,6 @@ namespace KvarteretBackend.Data.Repositories
             return pointsByPerson;
         }
 
-        /// <summary>
-        /// Gets the most recent semester for each person.
-        /// </summary>
         public async Task<Dictionary<int, int>> GetLastSemesterForPeople(List<int> personIds)
         {
             if (personIds == null || !personIds.Any())
@@ -230,9 +186,6 @@ namespace KvarteretBackend.Data.Repositories
             return lastSemesterByPerson;
         }
 
-        /// <summary>
-        /// Gets total pingvinpoeng for a single person.
-        /// </summary>
         public async Task<int> GetPingvinSum(int personId)
         {
             return await _context.historie
@@ -242,9 +195,6 @@ namespace KvarteretBackend.Data.Repositories
                 .SumAsync(h => h.verv.pingvinpoeng);
         }
 
-        /// <summary>
-        /// Gets historie entries for a person, including gruppe and verv.
-        /// </summary>
         public async Task<List<Historie>> GetHistorieForPerson(int personId)
         {
             return await _context.historie
@@ -255,9 +205,6 @@ namespace KvarteretBackend.Data.Repositories
                 .ToListAsync();
         }
 
-        /// <summary>
-        /// Saves all pending changes to the database.
-        /// </summary>
         public override async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();
