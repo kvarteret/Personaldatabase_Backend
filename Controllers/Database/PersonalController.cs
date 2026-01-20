@@ -15,10 +15,10 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
     /// <summary>
     /// Personal endpoints for CRUD, history, and kort operations.
     /// </summary>
+    [Route("api/[controller]/[action]")]
     public class PersonalController : DatabaseController
     {
         private readonly IPersonalService _personalService;
@@ -36,12 +36,12 @@ namespace KvarteretBackend.Controllers.Database
             _personalKortService = personalKortService;
         }
 
-        [HttpPost]
-        [ValidateModel]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Creates a new person.
         /// </summary>
+        [HttpPost]
+        [ValidateModel]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Add([FromBody] PersonalAddModel model)
         {
             var request = new CreatePersonalRequest
@@ -60,12 +60,12 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(id);
         }
 
-        [HttpPost]
-        [ValidateModel]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Updates an existing person.
         /// </summary>
+        [HttpPost]
+        [ValidateModel]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Update([FromBody] PersonalUpdateModel model)
         {
             var request = new UpdatePersonalRequest
@@ -85,11 +85,11 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpGet("{id:int}")]
-        [Authorize]
         /// <summary>
         /// Gets a person by id.
         /// </summary>
+        [HttpGet("{id:int}")]
+        [Authorize]
         public async Task<IActionResult> Get(int id)
         {
             var person = await _personalService.GetPerson(id);
@@ -101,69 +101,69 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(person);
         }
 
-        [HttpGet]
-        [Authorize]
         /// <summary>
         /// Lists all people as list items.
         /// </summary>
+        [HttpGet]
+        [Authorize]
         public Task<List<PersonalListItemModel>> GetAll() => _personalService.GetAllListItems();
 
-        [HttpGet("{id:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Deletes a person by id.
         /// </summary>
+        [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Remove(int id)
         {
             await _personalService.DeletePerson(id);
             return Ok();
         }
 
-        [HttpGet("{id:int}")]
-        [Authorize]
         /// <summary>
         /// Gets total pingvinpoeng for a person.
         /// </summary>
-        public Task<int> GetPingvinSum(int id) => _personalService.GetPingvinSum(id);
-
         [HttpGet("{id:int}")]
         [Authorize]
+        public Task<int> GetPingvinSum(int id) => _personalService.GetPingvinSum(id);
+
         /// <summary>
         /// Gets unique group history entries for a person.
         /// </summary>
+        [HttpGet("{id:int}")]
+        [Authorize]
         public Task<List<HistorieListItemForPersonal>> GetAllGrupper(int id) => _personalService.GetAllGrupper(id);
 
-        [HttpPost]
-        [ValidateModel]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Adds a kort to a person.
         /// </summary>
+        [HttpPost]
+        [ValidateModel]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> AddKort([FromBody] PersonalKortAddModel model)
         {
             var id = await _personalKortService.CreateKort(model.id_personal, model.kortnummer);
             return Ok(id);
         }
 
-        [HttpGet("{id:int}")]
-        [Authorize]
         /// <summary>
         /// Gets a kort by id.
         /// </summary>
+        [HttpGet("{id:int}")]
+        [Authorize]
         public Task<Personal_Kort?> GetKort(int id) => _personalKortService.GetKortById(id);
 
-        [HttpGet("{personalId:int}")]
-        [Authorize]
         /// <summary>
         /// Lists all kort for a person.
         /// </summary>
+        [HttpGet("{personalId:int}")]
+        [Authorize]
         public Task<List<Personal_Kort>> GetAllKort(int personalId) => _personalKortService.GetAllKortForPerson(personalId);
 
-        [HttpGet("{kortId:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Deletes a kort by id.
         /// </summary>
+        [HttpGet("{kortId:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> RemoveKort(int kortId)
         {
             await _personalKortService.DeleteKort(kortId);

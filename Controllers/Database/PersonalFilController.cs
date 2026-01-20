@@ -13,10 +13,10 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
     /// <summary>
     /// Handles file uploads and downloads for personnel.
     /// </summary>
+    [Route("api/[controller]/[action]")]
     public class PersonalFilController : DatabaseController
     {
         private readonly IFilManagementService _filService;
@@ -31,11 +31,11 @@ namespace KvarteretBackend.Controllers.Database
             _filService = filService;
         }
 
-        [HttpPost("{personalId:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Uploads a file for a person.
         /// </summary>
+        [HttpPost("{personalId:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Upload(int personalId)
         {
             var file = HttpContext.Request.Form.Files.FirstOrDefault();
@@ -43,11 +43,11 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(new { id = fileId });
         }
 
-        [HttpPost("{personalId:int}/{gruppeId:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Uploads a file for a person scoped to a group.
         /// </summary>
+        [HttpPost("{personalId:int}/{gruppeId:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> UploadToGruppe(int personalId, int gruppeId)
         {
             // Check if user (gruppeadmin) is authorised
@@ -63,11 +63,11 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(new { id = fileId });
         }
 
-        [HttpPost("{id:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Replaces an existing file by id.
         /// </summary>
+        [HttpPost("{id:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Replace(int id)
         {
             var fil = await _filService.GetFileById(id);
@@ -90,21 +90,21 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpGet("{personalId:int}")]
-        [Authorize]
         /// <summary>
         /// Lists all files for a person.
         /// </summary>
+        [HttpGet("{personalId:int}")]
+        [Authorize]
         public async Task<List<PersonalFil>> GetAllAvailable(int personalId)
         {
             return await _filService.GetAllFilesForPerson(personalId);
         }
 
-        [HttpGet("{id:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Downloads a file by id.
         /// </summary>
+        [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> GetFile(int id)
         {
             var fil = await _filService.GetFileById(id);
@@ -140,11 +140,11 @@ namespace KvarteretBackend.Controllers.Database
             return File(fileStream, contentType, fil.filename);
         }
 
-        [HttpGet("{id:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Deletes a file by id.
         /// </summary>
+        [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Remove(int id)
         {
             var fil = await _filService.GetFileById(id);
@@ -166,10 +166,10 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpGet]
         /// <summary>
         /// Deletes orphaned files on disk that are not in the database.
         /// </summary>
+        [HttpGet]
         public async Task<IActionResult> RemoveUnused()
         {
             var count = await _filService.RemoveUnusedFiles();

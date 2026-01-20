@@ -13,10 +13,10 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]/[action]")]
     /// <summary>
     /// Handles photo upload and retrieval for personnel.
     /// </summary>
+    [Route("api/[controller]/[action]")]
     public class PersonalBildeController : DatabaseController
     {
         private readonly IBildeManagementService _bildeService;
@@ -31,11 +31,11 @@ namespace KvarteretBackend.Controllers.Database
             _bildeService = bildeService;
         }
 
-        [HttpPost("{personalId:int}")]
-        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         /// <summary>
         /// Uploads a photo for a person.
         /// </summary>
+        [HttpPost("{personalId:int}")]
+        [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public async Task<IActionResult> Upload(int personalId)
         {
             var image = HttpContext.Request.Form.Files.FirstOrDefault();
@@ -43,11 +43,11 @@ namespace KvarteretBackend.Controllers.Database
             return Ok();
         }
 
-        [HttpGet("{personalId:int}/{thumb:bool}")]
-        [Authorize]
         /// <summary>
         /// Gets a photo for a person.
         /// </summary>
+        [HttpGet("{personalId:int}/{thumb:bool}")]
+        [Authorize]
         public async Task<ActionResult<Image>> GetBilde(int personalId, bool thumb)
         {
             var image = await _bildeService.GetPhoto(personalId);
@@ -60,11 +60,11 @@ namespace KvarteretBackend.Controllers.Database
             return Ok(image);
         }
 
-        [HttpGet("{personalId:int}")]
-        [Authorize(Policy = AuthConstants.Admin)]
         /// <summary>
         /// Deletes a photo for a person.
         /// </summary>
+        [HttpGet("{personalId:int}")]
+        [Authorize(Policy = AuthConstants.Admin)]
         public async Task<IActionResult> Remove(int personalId)
         {
             await _bildeService.RemovePhoto(personalId);

@@ -10,14 +10,13 @@ using System.Threading.Tasks;
 
 namespace KvarteretBackend.Controllers.Database
 {
-    [Route("api/[controller]")]
     /// <summary>
     /// Provides personal kort information for the current user.
     /// </summary>
+    [Route("api/[controller]")]
     public class PersonalKortController : DatabaseController
     {
         private readonly IPersonalKortService _personalKortService;
-        private readonly UserManager<ApplicationUser> _userManager;
 
         public PersonalKortController(
             KvarteretDbContext context,
@@ -27,15 +26,14 @@ namespace KvarteretBackend.Controllers.Database
             IPersonalKortService personalKortService) : base(context, userManager, authService, loggerFactory)
         {
             _personalKortService = personalKortService;
-            _userManager = userManager;
         }
 
         // api/personalkort
-        [HttpGet]
-        [Authorize(Policy = AuthConstants.Frivillig)]
         /// <summary>
         /// Gets kort info for the authenticated user.
         /// </summary>
+        [HttpGet]
+        [Authorize(Policy = AuthConstants.Frivillig)]
         public async Task<IActionResult> Get()
         {
             // Get user email from username
