@@ -34,6 +34,7 @@ public class PersonalBildeService(KvarteretDbContext context, IConfiguration con
     public async Task UploadImage(string imageName, IFormFile image)
     {
         var containerClient = GetBlobServiceClient().GetBlobContainerClient("images");
+        await containerClient.CreateIfNotExistsAsync();
         var blobClient = containerClient.GetBlobClient(imageName);
         
         // Upload with overwrite option to replace existing blobs
