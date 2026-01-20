@@ -783,24 +783,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Grupper"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Grupper"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Grupper"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -1333,24 +1316,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Historie"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Historie"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Historie"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -1645,24 +1611,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Historie_Kurs"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Historie_Kurs"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Historie_Kurs"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -1917,24 +1866,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Kurs"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Kurs"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Kurs"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -2129,24 +2061,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Paarorende"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Paarorende"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Paarorende"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -3115,24 +3030,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Verv"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Verv"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Verv"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -3978,7 +3876,6 @@
           },
           "pingvinPoengSum": {
             "type": "integer",
-            "description": "Total sum of pingvinPoeng from all active and historical verv",
             "format": "int32"
           },
           "aktiveVerv": {
@@ -3990,7 +3887,6 @@
           },
           "dagensOrd": {
             "type": "string",
-            "description": "Used to display a random quote on the internkort app in order to replicating the internkort app with fake data",
             "nullable": true
           }
         },
@@ -4009,13 +3905,11 @@
           },
           "rabattTrinn": {
             "type": "integer",
-            "description": "4 levels of discount for the different groups\r\n3 -> Internal groups in Kvarteret. Ex: Vakt, PR-Etaten, Kraftetaten\r\n2 -> BORG-medlemmer. Ex: Studentkoret Blandede Akademikere, Arme Riddere, Sirenene\r\n1 -> Student discount\r\n4 -> External groups with discount. Ex: friByte, BSTV, SRIB",
             "format": "int32",
             "nullable": true
           },
           "signertKontrakt": {
-            "type": "boolean",
-            "description": "A verv is not valid if contract is not signed"
+            "type": "boolean"
           }
         },
         "additionalProperties": false
