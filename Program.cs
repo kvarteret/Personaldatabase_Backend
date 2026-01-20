@@ -111,6 +111,13 @@ builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalServic
 builder.Services.AddScoped<KvarteretBackend.Application.Services.IPersonalKortService, KvarteretBackend.Application.Services.PersonalKortService>();
 builder.Services.AddScoped<KvarteretBackend.Application.Services.IBildeManagementService, KvarteretBackend.Application.Services.BildeManagementService>();
 builder.Services.AddScoped<KvarteretBackend.Application.Services.IFilManagementService, KvarteretBackend.Application.Services.FilManagementService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IHistorieService, KvarteretBackend.Application.Services.HistorieService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IHistorieKursService, KvarteretBackend.Application.Services.HistorieKursService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IGrupperService, KvarteretBackend.Application.Services.GrupperService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IKursService, KvarteretBackend.Application.Services.KursService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IVervService, KvarteretBackend.Application.Services.VervService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IPaarorendeService, KvarteretBackend.Application.Services.PaarorendeService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.IDigitalInternkortService, KvarteretBackend.Application.Services.DigitalInternkortService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
