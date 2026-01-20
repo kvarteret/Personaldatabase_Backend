@@ -8,13 +8,6 @@ namespace KvarteretBackend.Data.Repositories
 {
     /// <summary>
     /// Base repository providing common data access operations.
-    ///
-    /// This is a DEEP MODULE:
-    /// - Simple interface (GetById, GetAll, Add, Update, Delete)
-    /// - Handles complexity internally (EF Core, async, error handling)
-    ///
-    /// Why: Developers don't need to remember EF Core syntax or worry about async patterns.
-    /// Just call simple methods and it works.
     /// </summary>
     public abstract class RepositoryBase<TEntity> where TEntity : class
     {
@@ -31,7 +24,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Gets an entity by its ID.
-        /// Returns null if not found.
         /// </summary>
         public virtual async Task<TEntity?> GetById(int id)
         {
@@ -40,7 +32,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Gets all entities of this type.
-        /// Warning: Use with caution on large tables. Consider pagination.
         /// </summary>
         public virtual async Task<List<TEntity>> GetAll()
         {
@@ -49,7 +40,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Adds a new entity to the database.
-        /// Note: Call SaveChanges() to persist.
         /// </summary>
         public virtual async Task<TEntity> Add(TEntity entity)
         {
@@ -59,7 +49,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Updates an existing entity.
-        /// Note: Call SaveChanges() to persist.
         /// </summary>
         public virtual void Update(TEntity entity)
         {
@@ -68,7 +57,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Deletes an entity from the database.
-        /// Note: Call SaveChanges() to persist.
         /// </summary>
         public virtual void Delete(TEntity entity)
         {
@@ -86,7 +74,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Exposes IQueryable for complex queries.
-        /// Use this as an "escape hatch" when simple methods aren't enough.
         /// </summary>
         protected IQueryable<TEntity> Query()
         {
@@ -95,7 +82,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Saves all pending changes to the database.
-        /// Returns the number of entities affected.
         /// </summary>
         public virtual async Task<int> SaveChanges()
         {

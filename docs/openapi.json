@@ -2228,6 +2228,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Creates a new person.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2259,6 +2260,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Updates an existing person.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2290,6 +2292,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Gets a person by id.",
         "parameters": [
           {
             "name": "id",
@@ -2313,6 +2316,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Lists all people as list items.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2351,6 +2355,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Deletes a person by id.",
         "parameters": [
           {
             "name": "id",
@@ -2374,6 +2379,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Gets total pingvinpoeng for a person.",
         "parameters": [
           {
             "name": "id",
@@ -2417,6 +2423,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Gets unique group history entries for a person.",
         "parameters": [
           {
             "name": "id",
@@ -2466,6 +2473,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Adds a kort to a person.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2497,6 +2505,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Gets a kort by id.",
         "parameters": [
           {
             "name": "id",
@@ -2537,6 +2546,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Lists all kort for a person.",
         "parameters": [
           {
             "name": "personalId",
@@ -2586,6 +2596,7 @@
         "tags": [
           "Personal"
         ],
+        "summary": "Deletes a kort by id.",
         "parameters": [
           {
             "name": "kortId",
@@ -2609,6 +2620,7 @@
         "tags": [
           "PersonalBilde"
         ],
+        "summary": "Uploads a photo for a person.",
         "parameters": [
           {
             "name": "personalId",
@@ -2632,6 +2644,7 @@
         "tags": [
           "PersonalBilde"
         ],
+        "summary": "Gets a photo for a person.",
         "parameters": [
           {
             "name": "personalId",
@@ -2680,6 +2693,7 @@
         "tags": [
           "PersonalBilde"
         ],
+        "summary": "Deletes a photo for a person.",
         "parameters": [
           {
             "name": "personalId",
@@ -2703,6 +2717,7 @@
         "tags": [
           "PersonalFil"
         ],
+        "summary": "Uploads a file for a person.",
         "parameters": [
           {
             "name": "personalId",
@@ -2726,6 +2741,7 @@
         "tags": [
           "PersonalFil"
         ],
+        "summary": "Uploads a file for a person scoped to a group.",
         "parameters": [
           {
             "name": "personalId",
@@ -2758,6 +2774,7 @@
         "tags": [
           "PersonalFil"
         ],
+        "summary": "Replaces an existing file by id.",
         "parameters": [
           {
             "name": "id",
@@ -2781,6 +2798,7 @@
         "tags": [
           "PersonalFil"
         ],
+        "summary": "Lists all files for a person.",
         "parameters": [
           {
             "name": "personalId",
@@ -2830,6 +2848,7 @@
         "tags": [
           "PersonalFil"
         ],
+        "summary": "Downloads a file by id.",
         "parameters": [
           {
             "name": "id",
@@ -2853,6 +2872,7 @@
         "tags": [
           "PersonalFil"
         ],
+        "summary": "Deletes a file by id.",
         "parameters": [
           {
             "name": "id",
@@ -2876,6 +2896,7 @@
         "tags": [
           "PersonalFil"
         ],
+        "summary": "Deletes orphaned files on disk that are not in the database.",
         "responses": {
           "200": {
             "description": "OK"
@@ -2888,6 +2909,7 @@
         "tags": [
           "PersonalKort"
         ],
+        "summary": "Gets kort info for the authenticated user.",
         "responses": {
           "200": {
             "description": "OK"

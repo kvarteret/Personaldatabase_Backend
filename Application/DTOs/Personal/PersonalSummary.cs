@@ -4,8 +4,6 @@ namespace KvarteretBackend.Application.DTOs.Personal
 {
     /// <summary>
     /// Summary view of a person for list displays.
-    ///
-    /// Why: Lighter than full entity, contains only what's needed for lists.
     /// </summary>
     public class PersonalSummary
     {

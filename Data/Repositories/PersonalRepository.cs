@@ -10,12 +10,6 @@ namespace KvarteretBackend.Data.Repositories
 {
     /// <summary>
     /// Enum to specify which related entities to eagerly load.
-    /// This prevents N+1 query problems by being explicit about what you need.
-    ///
-    /// Example usage:
-    ///   var person = await repo.GetById(123, PersonalIncludes.Historie | PersonalIncludes.Grupper);
-    ///
-    /// Why: Makes it clear what data you're loading. No hidden performance issues.
     /// </summary>
     [Flags]
     public enum PersonalIncludes
@@ -36,13 +30,6 @@ namespace KvarteretBackend.Data.Repositories
 
     /// <summary>
     /// Repository for Personal (personnel/volunteer) data access.
-    ///
-    /// This is a DEEP MODULE:
-    /// - Simple interface with clear method names
-    /// - Handles EF Core complexity internally (Include, ThenInclude, async)
-    /// - Prevents N+1 queries by using eager loading
-    ///
-    /// Why: Developers just call methods with meaningful names. Performance optimization is hidden inside.
     /// </summary>
     public interface IPersonalRepository
     {
@@ -75,17 +62,11 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Gets a person by ID with optional eager loading.
-        ///
-        /// Why the includes pattern:
-        /// - Explicit: You see exactly what data you're loading
-        /// - Prevents N+1: All related data loaded in single query
-        /// - Flexible: Load only what you need
         /// </summary>
         public async Task<Personal?> GetById(int id, PersonalIncludes includes = PersonalIncludes.None)
         {
             var query = _dbSet.AsQueryable();
 
-            // Use meaningful variable names to explain WHAT we're checking
             var shouldIncludeHistorie = includes.HasFlag(PersonalIncludes.Historie) ||
                                        includes.HasFlag(PersonalIncludes.HistorieWithGrupper) ||
                                        includes.HasFlag(PersonalIncludes.HistorieWithVerv);
@@ -95,14 +76,12 @@ namespace KvarteretBackend.Data.Repositories
                 query = query.Include(p => p.historie);
             }
 
-            // If historie included, optionally include gruppe details
             var shouldIncludeGrupper = includes.HasFlag(PersonalIncludes.HistorieWithGrupper);
             if (shouldIncludeGrupper)
             {
                 query = query.Include(p => p.historie).ThenInclude(h => h.gruppe);
             }
 
-            // If historie included, optionally include verv (role) details
             var shouldIncludeVerv = includes.HasFlag(PersonalIncludes.HistorieWithVerv);
             if (shouldIncludeVerv)
             {
@@ -113,8 +92,7 @@ namespace KvarteretBackend.Data.Repositories
         }
 
         /// <summary>
-        /// Gets all personnel. Use with caution on large tables.
-        /// Consider adding pagination if table grows large.
+        /// Gets all personnel.
         /// </summary>
         public override async Task<List<Personal>> GetAll()
         {
@@ -128,7 +106,6 @@ namespace KvarteretBackend.Data.Repositories
         /// </summary>
         public async Task<Personal> Create(Personal person)
         {
-            // Set creation timestamp if not already set
             if (person.opprettet == default)
             {
                 person.opprettet = DateTime.UtcNow;
@@ -174,18 +151,12 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Checks if an email is already registered.
-        ///
-        /// Why the excludePersonId parameter:
-        /// When updating a person, we want to check if email is taken by ANOTHER person.
-        /// Example: Person 123 can keep their own email when updating.
         /// </summary>
         public async Task<bool> EmailExists(string email, int? excludePersonId = null)
         {
-            // Early return: No email to check
             if (string.IsNullOrWhiteSpace(email))
                 return false;
 
-            // Check if email exists, excluding the specified person (if any)
             var emailIsUsedByAnotherPerson = await _dbSet.AnyAsync(p =>
                 p.epost == email &&
                 (!excludePersonId.HasValue || p.id != excludePersonId));
@@ -195,17 +166,11 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Searches for people born within a date range.
-        ///
-        /// Why separate method:
-        /// - Clear intent: "I'm searching by birth date"
-        /// - Reusable logic
-        /// - Easy to test
         /// </summary>
         public async Task<List<Personal>> SearchByBirthDateRange(DateTime? after, DateTime? before)
         {
             var query = _dbSet.AsQueryable();
 
-            // Use meaningful boolean variables instead of complex nested conditions
             var shouldFilterByAfterDate = after.HasValue;
             if (shouldFilterByAfterDate)
             {
@@ -222,22 +187,13 @@ namespace KvarteretBackend.Data.Repositories
         }
 
         /// <summary>
-        /// Calculates total pingvinpoeng (points) for multiple people in a SINGLE database query.
-        ///
-        /// Why this method:
-        /// BEFORE: Loop through people, query database for each person's historie = N+1 queries
-        /// AFTER: One query gets all historie records, calculates sums in database
-        ///
-        /// Performance: O(N) database calls → O(1) database call
+        /// Calculates total pingvinpoeng (points) for multiple people.
         /// </summary>
         public async Task<Dictionary<int, int>> GetPingvinpoengSums(List<int> personIds)
         {
-            // Early return: No people to calculate for
             if (personIds == null || !personIds.Any())
                 return new Dictionary<int, int>();
 
-            // Single database query using SQL aggregation
-            // Database does the heavy lifting, not application code
             var pointsByPerson = await _context.historie
                 .Where(h => personIds.Contains(h.id_personal))
                 .Where(h => h.signert_kontrakt) // Only count if contract signed
@@ -254,17 +210,13 @@ namespace KvarteretBackend.Data.Repositories
         }
 
         /// <summary>
-        /// Gets the most recent semester for each person in a SINGLE database query.
-        ///
-        /// Why: Prevents N+1 queries when displaying "last active semester" for multiple people.
+        /// Gets the most recent semester for each person.
         /// </summary>
         public async Task<Dictionary<int, int>> GetLastSemesterForPeople(List<int> personIds)
         {
-            // Early return: No people to check
             if (personIds == null || !personIds.Any())
                 return new Dictionary<int, int>();
 
-            // Single database query using SQL aggregation
             var lastSemesterByPerson = await _context.historie
                 .Where(h => personIds.Contains(h.id_personal))
                 .GroupBy(h => h.id_personal)
@@ -305,7 +257,6 @@ namespace KvarteretBackend.Data.Repositories
 
         /// <summary>
         /// Saves all pending changes to the database.
-        /// Returns the number of entities affected.
         /// </summary>
         public override async Task<int> SaveChanges()
         {

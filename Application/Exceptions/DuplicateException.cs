@@ -4,14 +4,6 @@ namespace KvarteretBackend.Application.Exceptions
 {
     /// <summary>
     /// Exception thrown when trying to create an entity that already exists.
-    ///
-    /// Examples:
-    /// - Email already registered
-    /// - Group name already taken
-    /// - Duplicate course enrollment
-    ///
-    /// Why: Clear, self-documenting exception name.
-    /// Controllers can catch this and return HTTP 409 Conflict.
     /// </summary>
     public class DuplicateException : Exception
     {

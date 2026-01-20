@@ -5,11 +5,6 @@ namespace KvarteretBackend.Application.DTOs.Personal
 {
     /// <summary>
     /// Request to create a new person.
-    ///
-    /// Why separate from entity model:
-    /// - API contract is separate from database schema
-    /// - Can add validation without touching entity
-    /// - Clear intent: "This is for creating"
     /// </summary>
     public class CreatePersonalRequest
     {

@@ -13,23 +13,13 @@ namespace KvarteretBackend.Application.Services
 {
     /// <summary>
     /// Service for managing personnel (Personal) business logic.
-    ///
-    /// This is a DEEP MODULE:
-    /// - Simple interface: CreatePerson, UpdatePerson, DeletePerson
-    /// - Handles complexity internally: validation, transactions, data mapping
-    ///
-    /// Why: ONE place for all Personal business logic.
-    /// "How do I create a person?" → Check PersonalService.CreatePerson()
-    /// No need to hunt through controllers or repositories.
     /// </summary>
     public interface IPersonalService
     {
-        // Basic operations with clear names
         Task<int> CreatePerson(CreatePersonalRequest request);
         Task UpdatePerson(UpdatePersonalRequest request);
         Task DeletePerson(int personId);
 
-        // Queries with self-explanatory names
         Task<PersonalDetails?> GetPersonDetails(int personId);
         Task<List<PersonalSummary>> GetAllPeople();
         Task<List<PersonalSummary>> SearchPeople(PersonalSearchCriteria criteria);
@@ -38,7 +28,6 @@ namespace KvarteretBackend.Application.Services
         Task<int> GetPingvinSum(int personId);
         Task<List<HistorieListItemForPersonal>> GetAllGrupper(int personId);
 
-        // Business rule checks
         Task<bool> PersonExists(int personId);
         Task<bool> EmailExists(string email, int? excludePersonId = null);
     }
@@ -65,7 +54,6 @@ namespace KvarteretBackend.Application.Services
         /// </summary>
         public async Task<int> CreatePerson(CreatePersonalRequest request)
         {
-            // GUARD CLAUSE: Check business rules first (fail fast)
             var emailAlreadyExists = await _personalRepo.EmailExists(request.Email);
             if (emailAlreadyExists)
             {
@@ -73,7 +61,6 @@ namespace KvarteretBackend.Application.Services
                 throw new DuplicateException("Personal", request.Email);
             }
 
-            // HAPPY PATH: Create the person
             var newPerson = new Personal
             {
                 fornavn = request.FirstName,
@@ -109,7 +96,6 @@ namespace KvarteretBackend.Application.Services
         /// </summary>
         public async Task UpdatePerson(UpdatePersonalRequest request)
         {
-            // GUARD CLAUSE: Person must exist
             var person = await _personalRepo.GetById(request.Id);
             if (person == null)
             {
@@ -117,7 +103,6 @@ namespace KvarteretBackend.Application.Services
                 throw new NotFoundException("Personal", request.Id);
             }
 
-            // GUARD CLAUSE: Email must be unique (excluding this person)
             var emailTakenByAnotherPerson = await _personalRepo.EmailExists(request.Email, excludePersonId: request.Id);
             if (emailTakenByAnotherPerson)
             {
@@ -128,7 +113,6 @@ namespace KvarteretBackend.Application.Services
                 throw new DuplicateException("Email", request.Email);
             }
 
-            // HAPPY PATH: Update the person
             person.fornavn = request.FirstName;
             person.etternavn = request.LastName;
             person.epost = request.Email;
@@ -150,15 +134,9 @@ namespace KvarteretBackend.Application.Services
 
         /// <summary>
         /// Deletes a person and all related records.
-        ///
-        /// Why this is safe:
-        /// - Repository/database handles cascade delete
-        /// - All related records removed automatically
-        /// - No risk of orphaned data
         /// </summary>
         public async Task DeletePerson(int personId)
         {
-            // GUARD CLAUSE: Person must exist
             var personExists = await _personalRepo.Exists(personId);
             if (!personExists)
             {
@@ -166,7 +144,6 @@ namespace KvarteretBackend.Application.Services
                 throw new NotFoundException("Personal", personId);
             }
 
-            // HAPPY PATH: Delete person (cascade handled by DB)
             await _personalRepo.Delete(personId);
             await _personalRepo.SaveChanges();
 
@@ -175,24 +152,16 @@ namespace KvarteretBackend.Application.Services
 
         /// <summary>
         /// Gets detailed information about a person.
-        ///
-        /// Why separate from entity:
-        /// - Returns DTO, not entity (API contract separate from DB)
-        /// - Includes calculated fields (total pingvinpoeng)
-        /// - Eager loads all needed data (no N+1 queries)
         /// </summary>
         public async Task<PersonalDetails?> GetPersonDetails(int personId)
         {
-            // Load person with all related data in ONE query
             var person = await _personalRepo.GetById(
                 personId,
                 PersonalIncludes.HistorieComplete); // Includes historie, grupper, verv
 
-            // Early return: Not found
             if (person == null)
                 return null;
 
-            // Calculate total pingvinpoeng
             var pingvinpoengTotals = await _personalRepo.GetPingvinpoengSums(new List<int> { personId });
             var totalPoints = pingvinpoengTotals.GetValueOrDefault(personId, 0);
 
@@ -220,26 +189,18 @@ namespace KvarteretBackend.Application.Services
 
         /// <summary>
         /// Gets a summary list of all people.
-        ///
-        /// Why summary instead of full details:
-        /// - Faster: Less data transferred
-        /// - Clearer: Only shows what's needed for lists
-        /// - Scalable: Pagination can be added easily
         /// </summary>
         public async Task<List<PersonalSummary>> GetAllPeople()
         {
             var allPeople = await _personalRepo.GetAll();
 
-            // Early return: No people
             if (!allPeople.Any())
                 return new List<PersonalSummary>();
 
-            // Calculate pingvinpoeng and last semester for all people in 2 queries (not N queries!)
             var personIds = allPeople.Select(p => p.id).ToList();
             var pingvinpoengByPerson = await _personalRepo.GetPingvinpoengSums(personIds);
             var lastSemesterByPerson = await _personalRepo.GetLastSemesterForPeople(personIds);
 
-            // Map to summary DTOs
             var summaries = allPeople.Select(person =>
             {
                 var totalPoints = pingvinpoengByPerson.GetValueOrDefault(person.id, 0);
@@ -264,29 +225,20 @@ namespace KvarteretBackend.Application.Services
 
         /// <summary>
         /// Searches for people based on criteria.
-        ///
-        /// Why separate method:
-        /// - Clear intent: "I'm searching"
-        /// - Can add more criteria easily
-        /// - Testable search logic
         /// </summary>
         public async Task<List<PersonalSummary>> SearchPeople(PersonalSearchCriteria criteria)
         {
-            // Start with birth date filter
             var matchingPeople = await _personalRepo.SearchByBirthDateRange(
                 criteria.BornAfter,
                 criteria.BornBefore);
 
-            // Early return: No matches
             if (!matchingPeople.Any())
                 return new List<PersonalSummary>();
 
-            // Calculate aggregates
             var personIds = matchingPeople.Select(p => p.id).ToList();
             var pingvinpoengByPerson = await _personalRepo.GetPingvinpoengSums(personIds);
             var lastSemesterByPerson = await _personalRepo.GetLastSemesterForPeople(personIds);
 
-            // Filter by pingvinpoeng if specified
             if (criteria.MinPingvinpoeng.HasValue || criteria.MaxPingvinpoeng.HasValue)
             {
                 matchingPeople = matchingPeople.Where(person =>
@@ -300,7 +252,6 @@ namespace KvarteretBackend.Application.Services
                 }).ToList();
             }
 
-            // Map to summaries
             var summaries = matchingPeople.Select(person =>
             {
                 var totalPoints = pingvinpoengByPerson.GetValueOrDefault(person.id, 0);
@@ -394,7 +345,6 @@ namespace KvarteretBackend.Application.Services
 
         /// <summary>
         /// Maps a Historie entity to a HistorySummary DTO.
-        /// Private helper to keep mapping logic contained.
         /// </summary>
         private HistorySummary MapToHistorySummary(Historie historie)
         {
@@ -427,7 +377,6 @@ namespace KvarteretBackend.Application.Services
 
     /// <summary>
     /// Criteria for searching people.
-    /// Separate class makes it easy to add new search criteria without changing method signatures.
     /// </summary>
     public class PersonalSearchCriteria
     {
@@ -435,9 +384,5 @@ namespace KvarteretBackend.Application.Services
         public DateTime? BornBefore { get; set; }
         public int? MinPingvinpoeng { get; set; }
         public int? MaxPingvinpoeng { get; set; }
-
-        // Can easily add more criteria:
-        // public List<int>? GroupIds { get; set; }
-        // public string? NameContains { get; set; }
     }
 }

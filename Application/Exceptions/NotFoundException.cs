@@ -4,13 +4,6 @@ namespace KvarteretBackend.Application.Exceptions
 {
     /// <summary>
     /// Exception thrown when a requested entity is not found.
-    ///
-    /// Examples:
-    /// - Person with ID 123 not found
-    /// - Group "Marketing" not found
-    ///
-    /// Why: Clear, self-documenting exception name.
-    /// Controllers can catch this and return HTTP 404.
     /// </summary>
     public class NotFoundException : Exception
     {
