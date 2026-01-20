@@ -59,44 +59,6 @@ namespace KvarteretBackend.Services
 
             if (entity == null) return ServiceResult.NotFound(EntityDoesNotExist);
 
-            var historieKurs = await _personalRepository.GetHistorieKursByPersonalAsync(id);
-            if (historieKurs.Any())
-            {
-                _personalRepository.RemoveRange(historieKurs);
-            }
-
-            var historie = await _personalRepository.GetHistorieByPersonalAsync(id);
-            if (historie.Any())
-            {
-                _personalRepository.RemoveRange(historie);
-            }
-
-            var personalKort = await _personalRepository.GetPersonalKortByPersonalAsync(id);
-            if (personalKort.Any())
-            {
-                _personalRepository.RemoveRange(personalKort);
-            }
-
-            var personalFil = await _personalRepository.GetPersonalFilByPersonalAsync(id);
-            if (personalFil.Any())
-            {
-                _personalRepository.RemoveRange(personalFil);
-            }
-
-            var personalBilde = await _personalRepository.GetPersonalBildeByPersonalAsync(id);
-            if (personalBilde.Any())
-            {
-                _personalRepository.RemoveRange(personalBilde);
-            }
-
-            var paarorende = await _personalRepository.GetPaarorendeByPersonalAsync(id);
-            if (paarorende.Any())
-            {
-                _personalRepository.RemoveRange(paarorende);
-            }
-
-            await _personalRepository.SaveChangesAsync();
-
             _personalRepository.Remove(entity);
             var result = await _personalRepository.SaveChangesAsync();
             if (result == 0) return ServiceResult.BadRequest();

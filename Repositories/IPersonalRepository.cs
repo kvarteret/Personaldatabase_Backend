@@ -14,14 +14,9 @@ namespace KvarteretBackend.Repositories
         Task<int> SaveChangesAsync();
         void Update(Personal entity);
         void Remove(Personal entity);
-        void RemoveRange<T>(IEnumerable<T> entities) where T : class;
 
         Task<List<Historie>> GetHistorieByPersonalAsync(int personalId);
-        Task<List<Historie_Kurs>> GetHistorieKursByPersonalAsync(int personalId);
         Task<List<Personal_Kort>> GetPersonalKortByPersonalAsync(int personalId);
-        Task<List<PersonalFil>> GetPersonalFilByPersonalAsync(int personalId);
-        Task<List<Personal_Bilde>> GetPersonalBildeByPersonalAsync(int personalId);
-        Task<List<Paarorende>> GetPaarorendeByPersonalAsync(int personalId);
 
         Task<int> GetPingvinSumAsync(int personalId);
 

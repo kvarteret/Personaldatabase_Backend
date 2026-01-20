@@ -42,36 +42,14 @@ namespace KvarteretBackend.Repositories
 
         public void Remove(Personal entity) => _dbSet.Remove(entity);
 
-        public void RemoveRange<T>(IEnumerable<T> entities) where T : class => _context.RemoveRange(entities);
-
         public Task<List<Historie>> GetHistorieByPersonalAsync(int personalId) =>
             _context.historie
                 .Where(entity => entity.id_personal == personalId)
                 .OrderByDescending(x => x.semester)
                 .ToListAsync();
 
-        public Task<List<Historie_Kurs>> GetHistorieKursByPersonalAsync(int personalId) =>
-            _context.historie_kurs
-                .Where(entity => entity.id_personal == personalId)
-                .ToListAsync();
-
         public Task<List<Personal_Kort>> GetPersonalKortByPersonalAsync(int personalId) =>
             _context.personal_kort
-                .Where(entity => entity.id_personal == personalId)
-                .ToListAsync();
-
-        public Task<List<PersonalFil>> GetPersonalFilByPersonalAsync(int personalId) =>
-            _context.personal_fil
-                .Where(entity => entity.id_personal == personalId)
-                .ToListAsync();
-
-        public Task<List<Personal_Bilde>> GetPersonalBildeByPersonalAsync(int personalId) =>
-            _context.personal_bilde
-                .Where(entity => entity.id_personal == personalId)
-                .ToListAsync();
-
-        public Task<List<Paarorende>> GetPaarorendeByPersonalAsync(int personalId) =>
-            _context.paarorende
                 .Where(entity => entity.id_personal == personalId)
                 .ToListAsync();
 

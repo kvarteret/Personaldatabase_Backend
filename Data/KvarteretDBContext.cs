@@ -36,7 +36,38 @@ namespace KvarteretBackend.Data
             builder.Entity<Personal>()
                 .HasMany<Historie>(h => h.historie)
                 .WithOne()
-                .HasForeignKey(h => h.id_personal);
+                .HasForeignKey(h => h.id_personal)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Historie_Kurs>()
+                .HasOne<Personal>()
+                .WithMany()
+                .HasForeignKey(h => h.id_personal)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Personal_Kort>()
+                .HasOne<Personal>()
+                .WithMany()
+                .HasForeignKey(k => k.id_personal)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<PersonalFil>()
+                .HasOne<Personal>()
+                .WithMany()
+                .HasForeignKey(f => f.id_personal)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Personal_Bilde>()
+                .HasOne<Personal>()
+                .WithMany()
+                .HasForeignKey(b => b.id_personal)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Paarorende>()
+                .HasOne<Personal>()
+                .WithMany()
+                .HasForeignKey(p => p.id_personal)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<Historie>()
                 .HasOne<Grupper>(h => h.gruppe)
