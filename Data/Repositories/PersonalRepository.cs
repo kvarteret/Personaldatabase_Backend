@@ -141,7 +141,7 @@ namespace KvarteretBackend.Data.Repositories
         /// <summary>
         /// Updates an existing person.
         /// </summary>
-        public override Task Update(Personal person)
+        public new Task Update(Personal person)
         {
             _dbSet.Update(person);
             return Task.CompletedTask;
