@@ -1,10 +1,8 @@
 #nullable enable
 using System.Collections.Generic;
-using System.Linq;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
-using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Application.Services
 {
@@ -21,11 +19,11 @@ namespace KvarteretBackend.Application.Services
 
     public class KursService : IKursService
     {
-        private readonly KvarteretDbContext _context;
+        private readonly IKursRepository _kursRepository;
 
-        public KursService(KvarteretDbContext context)
+        public KursService(IKursRepository kursRepository)
         {
-            _context = context;
+            _kursRepository = kursRepository;
         }
 
         public int Add(Kurs entity)
@@ -35,8 +33,8 @@ namespace KvarteretBackend.Application.Services
                 throw new DuplicateException("Kurs", entity.navn);
             }
 
-            _context.kurs.Add(entity);
-            var result = _context.SaveChanges();
+            _kursRepository.Add(entity);
+            var result = _kursRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to add kurs");
@@ -47,43 +45,32 @@ namespace KvarteretBackend.Application.Services
 
         public void Update(Kurs entity)
         {
-            _context.kurs.Update(entity);
-            var result = _context.SaveChanges();
+            _kursRepository.Update(entity);
+            var result = _kursRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to update kurs");
             }
         }
 
-        public Kurs? Get(int id) => _context.kurs.Find(id);
+        public Kurs? Get(int id) => _kursRepository.Get(id);
 
-        public List<Kurs> GetAll() => _context.kurs.ToList();
+        public List<Kurs> GetAll() => _kursRepository.GetAll();
 
         public void Remove(Kurs entity)
         {
-            _context.kurs.Remove(entity);
-            var result = _context.SaveChanges();
+            _kursRepository.Remove(entity);
+            var result = _kursRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to remove kurs");
             }
         }
 
-        public bool NameExists(string name, int? excludeId = null)
-        {
-            return _context.kurs.AsNoTracking()
-                .Any(e => e.navn == name && (!excludeId.HasValue || e.id != excludeId.Value));
-        }
+        public bool NameExists(string name, int? excludeId = null) =>
+            _kursRepository.NameExists(name, excludeId);
 
-        public List<Grupper> GetAssociatedGrupper(int kursId)
-        {
-            return _context.grupper_kurs_kobling
-                .Where(x => x.id_kurs == kursId)
-                .Join(_context.grupper,
-                    kobling => kobling.id_gruppe,
-                    gruppe => gruppe.id,
-                    (kobling, gruppe) => gruppe)
-                .ToList();
-        }
+        public List<Grupper> GetAssociatedGrupper(int kursId) =>
+            _kursRepository.GetAssociatedGrupper(kursId);
     }
 }

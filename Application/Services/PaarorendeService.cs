@@ -1,10 +1,8 @@
 #nullable enable
 using System.Collections.Generic;
-using System.Linq;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
-using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Application.Services
 {
@@ -19,17 +17,17 @@ namespace KvarteretBackend.Application.Services
 
     public class PaarorendeService : IPaarorendeService
     {
-        private readonly KvarteretDbContext _context;
+        private readonly IPaarorendeRepository _paarorendeRepository;
 
-        public PaarorendeService(KvarteretDbContext context)
+        public PaarorendeService(IPaarorendeRepository paarorendeRepository)
         {
-            _context = context;
+            _paarorendeRepository = paarorendeRepository;
         }
 
         public int Add(Paarorende entity)
         {
-            _context.paarorende.Add(entity);
-            var result = _context.SaveChanges();
+            _paarorendeRepository.Add(entity);
+            var result = _paarorendeRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to add paarorende");
@@ -39,23 +37,23 @@ namespace KvarteretBackend.Application.Services
 
         public void Update(Paarorende entity)
         {
-            _context.paarorende.Update(entity);
-            var result = _context.SaveChanges();
+            _paarorendeRepository.Update(entity);
+            var result = _paarorendeRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to update paarorende");
             }
         }
 
-        public Paarorende? Get(int id) => _context.paarorende.Find(id);
+        public Paarorende? Get(int id) => _paarorendeRepository.Get(id);
 
         public List<Paarorende> GetAllForPerson(int personalId) =>
-            _context.paarorende.Where(entity => entity.id_personal == personalId).ToList();
+            _paarorendeRepository.GetAllForPerson(personalId);
 
         public void Remove(Paarorende entity)
         {
-            _context.paarorende.Remove(entity);
-            var result = _context.SaveChanges();
+            _paarorendeRepository.Remove(entity);
+            var result = _paarorendeRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to remove paarorende");

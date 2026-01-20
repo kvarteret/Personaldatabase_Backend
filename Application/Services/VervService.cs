@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.Exceptions;
-using KvarteretBackend.Data;
+using KvarteretBackend.Data.Repositories;
 using KvarteretBackend.Models.Database;
-using Microsoft.EntityFrameworkCore;
 
 namespace KvarteretBackend.Application.Services
 {
@@ -21,17 +20,17 @@ namespace KvarteretBackend.Application.Services
 
     public class VervService : IVervService
     {
-        private readonly KvarteretDbContext _context;
+        private readonly IVervRepository _vervRepository;
 
-        public VervService(KvarteretDbContext context)
+        public VervService(IVervRepository vervRepository)
         {
-            _context = context;
+            _vervRepository = vervRepository;
         }
 
         public async Task<int> Add(Verv entity)
         {
-            _context.verv.Add(entity);
-            var result = _context.SaveChanges();
+            _vervRepository.Add(entity);
+            var result = await _vervRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to add verv");
@@ -39,28 +38,23 @@ namespace KvarteretBackend.Application.Services
             return entity.id;
         }
 
-        public Task Update(Verv entity)
+        public async Task Update(Verv entity)
         {
-            _context.verv.Update(entity);
-            var result = _context.SaveChanges();
+            _vervRepository.Update(entity);
+            var result = await _vervRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to update verv");
             }
-            return Task.CompletedTask;
         }
 
-        public Task<Verv?> Get(int id) =>
-            _context.verv.FirstOrDefaultAsync(v => v.id == id);
+        public Task<Verv?> Get(int id) => _vervRepository.Get(id);
 
-        public Task<List<Verv>> GetAll() =>
-            _context.verv.ToListAsync();
+        public Task<List<Verv>> GetAll() => _vervRepository.GetAll();
 
         public async Task<List<Verv>> GetAllForGroup(int gruppeId)
         {
-            var verv = await _context.verv
-                .Where(x => x.id_gruppe == gruppeId)
-                .ToListAsync();
+            var verv = await _vervRepository.GetAllForGroup(gruppeId);
             if (!verv.Any())
             {
                 return new List<Verv>();
@@ -78,22 +72,19 @@ namespace KvarteretBackend.Application.Services
                 .ToList();
         }
 
-        public Task Remove(Verv entity)
+        public async Task Remove(Verv entity)
         {
-            _context.verv.Remove(entity);
-            var result = _context.SaveChanges();
+            _vervRepository.Remove(entity);
+            var result = await _vervRepository.SaveChanges();
             if (result == 0)
             {
                 throw new BusinessRuleException("Failed to remove verv");
             }
-            return Task.CompletedTask;
         }
 
         private async Task<int> GetLastUsedSemester(int id)
         {
-            var semesters = await _context.historie
-                .Where(x => x.id_verv == id)
-                .ToListAsync();
+            var semesters = await _vervRepository.GetHistorieForVerv(id);
             if (semesters.Any())
             {
                 return semesters
