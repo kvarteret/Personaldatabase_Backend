@@ -10,7 +10,7 @@ using KvarteretBackend.Data.Repositories.Historie;
 using KvarteretBackend.Models.Database;
 using KvarteretBackend.Application.Services.Personal;
 using KvarteretBackend.Utils;
-using KvarteretBackend.Application.Services.Messaging;
+using KvarteretBackend.ExternalServices.Email;
 
 namespace KvarteretBackend.Application.Services.Internkort
 {

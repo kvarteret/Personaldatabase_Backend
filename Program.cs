@@ -9,7 +9,8 @@ using KvarteretBackend.Controllers;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Application.Services.Messaging;
+using KvarteretBackend.ExternalServices.Email;
+using KvarteretBackend.ExternalServices.Azure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -105,6 +106,7 @@ builder.Services.AddControllers(config =>
     });
 
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+builder.Services.AddTransient<IAzureBlobStorageService, AzureBlobStorageService>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<KvarteretBackend.Application.Services.Personal.IPersonalBildeService, KvarteretBackend.Application.Services.Personal.PersonalBildeService>();
 builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Personal.IPersonalRepository, KvarteretBackend.Data.Repositories.Personal.PersonalRepository>();

@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.Services.Identity;
-using KvarteretBackend.Application.Services.Messaging;
+using KvarteretBackend.ExternalServices.Email;
 
 namespace KvarteretBackend.Controllers.Identity
 {
