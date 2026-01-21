@@ -70,7 +70,7 @@ namespace KvarteretBackend.Models.Database
             entity.aktiv = aktiv;
             entity.aktiv_til_og_med = aktiv_til_og_med;
             entity.id_overgruppe = id_overgruppe;
-            entity.opprettet = DateTime.Now;
+            entity.opprettet = DateTime.UtcNow;
             entity.rabatt_trinn = rabatt_trinn;
             return entity;
         }

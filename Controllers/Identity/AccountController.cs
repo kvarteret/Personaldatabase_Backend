@@ -156,7 +156,7 @@ namespace KvarteretBackend.Controllers.Identity
 
                 // Update the time of the last login
                 var user = await _userManager.FindByNameAsync(model.Username);
-                user.LastLogin = DateTime.Now;
+                user.LastLogin = DateTime.UtcNow;
                 await _userManager.UpdateAsync(user);
 
                 return Ok(new AccountOutputModel(user.Id, user.UserName, user.Name, user.Email, await _userService.GetRoleName(user)));

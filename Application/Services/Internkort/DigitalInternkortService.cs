@@ -125,7 +125,7 @@ namespace KvarteretBackend.Application.Services.Internkort
                 Etternavn = personal.etternavn,
                 Fodselsdato = personal.fodselsdato,
                 Opprettet = personal.opprettet,
-                GyldigTil = DateTime.Now + TimeSpan.FromDays(7),
+                GyldigTil = DateTime.UtcNow + TimeSpan.FromDays(7),
                 BildeUrl = bildeUrlResult?.Url,
                 PingvinPoengSum = pingvinPoengSum,
                 AktiveVerv = aktiveVerv,

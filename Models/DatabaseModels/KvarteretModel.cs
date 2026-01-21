@@ -12,7 +12,7 @@ namespace KvarteretBackend.Models.Database
 
         public KvarteretModel()
         {
-            this.opprettet = DateTime.Now;
+            this.opprettet = DateTime.UtcNow;
         }
     }
 }
