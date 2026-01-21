@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.1",
+  "openapi": "3.0.4",
   "info": {
     "title": "Kvarteret Backend API",
     "version": "v1"
@@ -627,7 +627,7 @@
         "tags": [
           "DigitalInternkort"
         ],
-        "summary": "The first step in the process of setting up the internkort app, request an access token by email.\r\nThis will look for personal with the email and send an email with the accessToken to the email.",
+        "summary": "The first step in the process of setting up the internkort app, request an access token by email.\nThis will look for personal with the email and send an email with the accessToken to the email.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3840,7 +3840,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Class used to represent an image in the frontend\r\nTells the frontend where to find the image"
+        "description": "Class used to represent an image in the frontend\nTells the frontend where to find the image"
       },
       "InternKortInformation": {
         "type": "object",
@@ -4442,6 +4442,58 @@
     }
   },
   "security": [
-    { }
+    {
+      "Bearer": [ ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "Account"
+    },
+    {
+      "name": "Authority"
+    },
+    {
+      "name": "Debug"
+    },
+    {
+      "name": "DigitalInternkort"
+    },
+    {
+      "name": "Grupper"
+    },
+    {
+      "name": "Historie"
+    },
+    {
+      "name": "HistorieKurs"
+    },
+    {
+      "name": "Kurs"
+    },
+    {
+      "name": "Paarorende"
+    },
+    {
+      "name": "Personal"
+    },
+    {
+      "name": "PersonalBilde"
+    },
+    {
+      "name": "PersonalFil"
+    },
+    {
+      "name": "PersonalKort"
+    },
+    {
+      "name": "Search"
+    },
+    {
+      "name": "Version"
+    },
+    {
+      "name": "Verv"
+    }
   ]
 }
