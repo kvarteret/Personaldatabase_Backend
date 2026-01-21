@@ -12,6 +12,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.Services.Identity;
+using Microsoft.Extensions.Logging;
 
 
 namespace KvarteretBackend.Application.Services.Identity
@@ -22,13 +23,20 @@ namespace KvarteretBackend.Application.Services.Identity
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IPasswordHasher<ApplicationUser> _passwordHasher;
         private readonly Tokens _tokens;
+        private readonly ILogger<UserService> _logger;
 
-        public UserService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IPasswordHasher<ApplicationUser> hasher, IOptions<Tokens> options)
+        public UserService(
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
+            IPasswordHasher<ApplicationUser> hasher,
+            IOptions<Tokens> options,
+            ILogger<UserService> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _passwordHasher = hasher;
             _tokens = options.Value;
+            _logger = logger;
         }
 
         public async Task<ApplicationUser> GetUserByUsername(string username)
@@ -94,7 +102,7 @@ namespace KvarteretBackend.Application.Services.Identity
                 issuer: _tokens.Issuer,
                 audience: _tokens.Audience,
                 claims: accessClaims,
-                expires: DateTime.Now.AddMinutes(_tokens.AccessExpiration),
+                expires: DateTime.UtcNow.AddMinutes(_tokens.AccessExpiration),
                 signingCredentials: creds
             );
 
@@ -117,7 +125,7 @@ namespace KvarteretBackend.Application.Services.Identity
                 issuer: _tokens.Issuer,
                 audience: _tokens.Audience,
                 claims: accessClaims,
-                expires: DateTime.Now.AddMinutes(_tokens.RefreshExpiration),
+                expires: DateTime.UtcNow.AddMinutes(_tokens.RefreshExpiration),
                 signingCredentials: creds
             );
 
@@ -142,7 +150,7 @@ namespace KvarteretBackend.Application.Services.Identity
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.Message);
+                _logger.LogWarning(e, "Refresh token validation failed");
                 return false;
             }
         }

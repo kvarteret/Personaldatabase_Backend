@@ -6,6 +6,7 @@ using KvarteretBackend.Models.Database;
 using KvarteretBackend.Models.Identity;
 using KvarteretBackend.Utils;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 
 namespace KvarteretBackend.Data
 {
@@ -15,6 +16,7 @@ namespace KvarteretBackend.Data
             KvarteretDbContext context,
             UserManager<ApplicationUser> userManager,
             RoleManager<ApplicationRole> roleManager,
+            ILogger logger,
             bool isDevelopment)
         {
             await context.Database.EnsureCreatedAsync();
@@ -32,7 +34,7 @@ namespace KvarteretBackend.Data
                     continue;
                 }
                 await roleManager.CreateAsync(r);
-                Console.WriteLine("Seeded role: " + r.Name);
+                logger.LogInformation("Seeded role: {RoleName}", r.Name);
             }
 
             var password = "Password123";
@@ -41,17 +43,17 @@ namespace KvarteretBackend.Data
             {
                 user = new ApplicationUser { UserName = "admin", Name = "Superadministrator", Email = "superadmin@kvarteret.no" };
                 await userManager.CreateAsync(user, password);
-                Console.WriteLine("Seeded user: " + user.UserName);
+                logger.LogInformation("Seeded user: {UserName}", user.UserName);
             }
             else
             {
-                Console.WriteLine("Seeded user already exists: " + user.UserName);
+                logger.LogInformation("Seeded user already exists: {UserName}", user.UserName);
             }
 
             if (!await userManager.IsInRoleAsync(user, AuthConstants.Admin))
             {
                 await userManager.AddToRoleAsync(user, AuthConstants.Admin);
-                Console.WriteLine("Seeded user " + user.UserName + " to role " + AuthConstants.Admin);
+                logger.LogInformation("Seeded user {UserName} to role {RoleName}", user.UserName, AuthConstants.Admin);
             }
 
             if (!isDevelopment)
@@ -65,10 +67,13 @@ namespace KvarteretBackend.Data
                 return;
             }
 
-            await SeedDummyData(context, user);
+            await SeedDummyData(context, user, logger);
         }
 
-        private static async Task SeedDummyData(KvarteretDbContext context, ApplicationUser adminUser)
+        private static async Task SeedDummyData(
+            KvarteretDbContext context,
+            ApplicationUser adminUser,
+            ILogger logger)
         {
             var grupper = new[]
             {
@@ -190,7 +195,7 @@ namespace KvarteretBackend.Data
             });
 
             await context.SaveChangesAsync();
-            Console.WriteLine("Seeded dummy data for development");
+            logger.LogInformation("Seeded dummy data for development");
         }
     }
 }

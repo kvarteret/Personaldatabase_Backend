@@ -25,10 +25,19 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using KvarteretBackend.Application.Services.Identity;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 builder.Services.AddDbContext<KvarteretDbContext>(options =>
 {
@@ -152,9 +161,9 @@ builder.Services.AddSwaggerGen(options =>
     };
 
     options.AddSecurityDefinition("Bearer", jwtScheme);
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
     {
-        { jwtScheme, Array.Empty<string>() }
+        { new OpenApiSecuritySchemeReference("Bearer", doc, null), new List<string>() }
     });
 
     var basePath = AppContext.BaseDirectory;
@@ -185,6 +194,15 @@ builder.Services.AddResponseCaching();
 var app = builder.Build();
 app.MapControllers();
 
+app.UseSerilogRequestLogging(options =>
+{
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        diagnosticContext.Set("RequestId", httpContext.TraceIdentifier);
+        diagnosticContext.Set("User", httpContext.User?.Identity?.Name ?? "anonymous");
+        diagnosticContext.Set("RemoteIp", httpContext.Connection.RemoteIpAddress?.ToString());
+    };
+});
 
 if (builder.Configuration.GetValue<bool>("ReturnExceptions"))
 {
@@ -267,9 +285,11 @@ if (!skipDbInit)
         scopedServices.GetRequiredService<KvarteretDbContext>(),
         scopedServices.GetRequiredService<UserManager<ApplicationUser>>(),
         scopedServices.GetRequiredService<RoleManager<ApplicationRole>>(),
+        scopedServices.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer"),
         app.Environment.IsDevelopment()
         ).Wait();
 }
 
-Console.WriteLine("Application starting");
+var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
+startupLogger.LogInformation("Application starting");
 await app.RunAsync();
