@@ -30,6 +30,17 @@ namespace KvarteretBackend.Models.Database
         public string filename { get; set; }
         [Required]
         public string filetype { get; set; }
+
+        public override PersonalFil ToEntity()
+        {
+            return new PersonalFil
+            {
+                id_personal = id_personal,
+                gruppekobling = gruppekobling,
+                filename = filename,
+                filetype = filetype
+            };
+        }
     }
 
 }

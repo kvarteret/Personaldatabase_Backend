@@ -36,6 +36,18 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public bool signert_kontrakt { get; set; }
+
+        public override Historie ToEntity()
+        {
+            return new Historie
+            {
+                id_personal = id_personal,
+                id_gruppe = id_gruppe,
+                id_verv = id_verv,
+                semester = semester,
+                signert_kontrakt = signert_kontrakt
+            };
+        }
     }
 
     public class HistorieUpdateModel : UpdateModel<Historie>

@@ -23,6 +23,16 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public int gjennomfort_dato { get; set; }
+
+        public override Historie_Kurs ToEntity()
+        {
+            return new Historie_Kurs
+            {
+                id_personal = id_personal,
+                id_kurs = id_kurs,
+                gjennomfort_dato = gjennomfort_dato
+            };
+        }
     }
 
     public class HistorieKursUpdateModel : UpdateModel<Historie_Kurs>

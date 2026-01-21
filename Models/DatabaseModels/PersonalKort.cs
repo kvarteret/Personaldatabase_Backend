@@ -18,5 +18,14 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public string kortnummer { get; set; }
+
+        public override Personal_Kort ToEntity()
+        {
+            return new Personal_Kort
+            {
+                id_personal = id_personal,
+                kortnummer = kortnummer
+            };
+        }
     }
 }

@@ -36,6 +36,15 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public string beskrivelse { get; set; }
+
+        public override Grupper ToEntity()
+        {
+            return new Grupper
+            {
+                navn = navn,
+                beskrivelse = beskrivelse
+            };
+        }
     }
 
     public class GrupperUpdateModel : UpdateModel<Grupper>
