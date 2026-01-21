@@ -53,12 +53,11 @@ namespace KvarteretBackend.Controllers.Grupper
 
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            var nameHasChanged = entity.navn != model.navn;
+            var nameHasChanged = entity!.navn != model.navn;
 
             if (nameHasChanged)
             {
                 var exist = await _grupperService.NameExists(model.navn, excludeId: entity.id);
-
                 if (exist) return Conflict("The name " + entity.navn + " is taken.");
             }
 
