@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -12,10 +13,10 @@ namespace KvarteretBackend.Controllers.Historie
 public class HistorieKursControllerTests
 {
     [TestMethod]
-    public void Update_Returns_NotFound_When_Missing()
+    public async Task Update_Returns_NotFound_When_Missing()
     {
         var controller = ControllerTestFactory.CreateController<HistorieKursController>(CreateReturns(
-            getResult: null));
+            getResult: Task.FromResult<Db.Historie_Kurs?>(null)));
 
         var model = new HistorieKursUpdateModel
         {
@@ -23,12 +24,12 @@ public class HistorieKursControllerTests
             gjennomfort_dato = 202401
         };
 
-        var result = controller.Update(model);
+        var result = await controller.Update(model);
 
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
 
-    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Db.Historie_Kurs? getResult)
+    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Task<Db.Historie_Kurs?> getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -12,10 +13,10 @@ namespace KvarteretBackend.Controllers.Paarorende
 public class PaarorendeControllerTests
 {
     [TestMethod]
-    public void Update_Returns_NotFound_When_Missing()
+    public async Task Update_Returns_NotFound_When_Missing()
     {
         var controller = ControllerTestFactory.CreateController<PaarorendeController>(CreateReturns(
-            getResult: null));
+            getResult: Task.FromResult<Db.Paarorende?>(null)));
 
         var model = new PaarorendeUpdateModel
         {
@@ -24,12 +25,12 @@ public class PaarorendeControllerTests
             telefon = "123"
         };
 
-        var result = controller.Update(model);
+        var result = await controller.Update(model);
 
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
 
-    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Db.Paarorende? getResult)
+    private static Dictionary<string, Dictionary<string, object>> CreateReturns(Task<Db.Paarorende?> getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {

@@ -61,11 +61,11 @@ namespace KvarteretBackend.Application.Services.Search
             }
             if (query.inkluderKurs != null && query.inkluderKurs.ids.Count > 0)
             {
-                ids = GetInkluderKursIds(query.inkluderKurs, ids);
+                ids = await GetInkluderKursIds(query.inkluderKurs, ids);
             }
             if (query.ekskluderKurs != null && query.ekskluderKurs.ids.Count > 0)
             {
-                ids = GetEkskluderKursIds(query.ekskluderKurs, ids);
+                ids = await GetEkskluderKursIds(query.ekskluderKurs, ids);
             }
 
             var idList = ids.ToList();
@@ -170,10 +170,10 @@ namespace KvarteretBackend.Application.Services.Search
             return new HashSet<int>(ids.Except(result));
         }
 
-        private HashSet<int> GetInkluderKursIds(FilterList list, HashSet<int> ids)
+        private async Task<HashSet<int>> GetInkluderKursIds(FilterList list, HashSet<int> ids)
         {
             var juncts = new List<HashSet<int>>();
-            var historie = _historieKursRepository.GetHistorieForPeople(ids);
+            var historie = await _historieKursRepository.GetHistorieForPeople(ids);
 
             foreach (var kurs in list.ids)
             {
@@ -204,10 +204,10 @@ namespace KvarteretBackend.Application.Services.Search
             return new HashSet<int>(result.Intersect(ids));
         }
 
-        private HashSet<int> GetEkskluderKursIds(FilterList list, HashSet<int> ids)
+        private async Task<HashSet<int>> GetEkskluderKursIds(FilterList list, HashSet<int> ids)
         {
             var juncts = new List<HashSet<int>>();
-            var historie = _historieKursRepository.GetHistorieForPeople(ids);
+            var historie = await _historieKursRepository.GetHistorieForPeople(ids);
 
             foreach (var kurs in list.ids)
             {

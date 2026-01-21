@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
 using Db = KvarteretBackend.Models.Database;
 
@@ -31,73 +32,73 @@ namespace KvarteretBackend.Controllers.Historie
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Add([FromBody] HistorieKursAddModel model)
+        public async Task<IActionResult> Add([FromBody] HistorieKursAddModel model)
         {
             var entity = model.ToEntity();
-            var id = _historieKursService.Add(entity);
+            var id = await _historieKursService.Add(entity);
             return Ok(id);
         }
 
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult AddAll([FromBody] List<HistorieKursAddModel> model)
+        public async Task<IActionResult> AddAll([FromBody] List<HistorieKursAddModel> model)
         {
             var entities = model.Select(item => item.ToEntity()).ToList();
-            var ids = _historieKursService.AddAll(entities);
+            var ids = await _historieKursService.AddAll(entities);
             return Ok(ids);
         }
 
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Update([FromBody] HistorieKursUpdateModel model)
+        public async Task<IActionResult> Update([FromBody] HistorieKursUpdateModel model)
         {
-            var entity = _historieKursService.Get(model.id);
+            var entity = await _historieKursService.Get(model.id);
 
             if (entity == null) return NotFound(EntityDoesNotExist);
 
             entity = model.UpdateEntityFromModel(entity);
 
-            _historieKursService.Update(entity);
+            await _historieKursService.Update(entity);
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public IActionResult Get(int id)
+        public async Task<IActionResult> Get(int id)
         {
-            var entity = _historieKursService.Get(id);
+            var entity = await _historieKursService.Get(id);
             if (entity == null) return NotFound(EntityDoesNotExist);
             return Ok(entity);
         }
 
         [HttpGet("{personalId}")]
         [Authorize]
-        public List<Db.Historie_Kurs> GetAll(int personalId) =>
+        public Task<List<Db.Historie_Kurs>> GetAll(int personalId) =>
             _historieKursService.GetAllForPerson(personalId);
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
-            var entity = _historieKursService.Get(id);
+            var entity = await _historieKursService.Get(id);
 
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            _historieKursService.Remove(entity);
+            await _historieKursService.Remove(entity);
 
             return Ok();
         }
 
         [HttpGet("{personalId}")]
         [Authorize]
-        public List<Db.HistorieKursListItemForPersonal> GetAllForPersonal(int personalId) =>
+        public Task<List<Db.HistorieKursListItemForPersonal>> GetAllForPersonal(int personalId) =>
             _historieKursService.GetAllForPersonalView(personalId);
 
         [HttpGet("{kursId}")]
         [Authorize]
-        public List<Db.HistorieKursListItemForKurs> GetAllForKurs(int kursId) =>
+        public Task<List<Db.HistorieKursListItemForKurs>> GetAllForKurs(int kursId) =>
             _historieKursService.GetAllForKursView(kursId);
     }
 }

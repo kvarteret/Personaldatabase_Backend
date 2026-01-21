@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using KvarteretBackend.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -12,12 +13,12 @@ namespace KvarteretBackend.Controllers.Kurs
 public class KursControllerTests
 {
     [TestMethod]
-    public void Add_Returns_Conflict_When_Name_Taken()
+    public async Task Add_Returns_Conflict_When_Name_Taken()
     {
         var controller = ControllerTestFactory.CreateController<KursController>(CreateReturns(
-            nameExists: true,
-            addResult: 42,
-            getResult: null));
+            nameExists: Task.FromResult(true),
+            addResult: Task.FromResult(42),
+            getResult: Task.FromResult<Db.Kurs?>(null)));
 
         var model = new KursAddModel
         {
@@ -25,28 +26,28 @@ public class KursControllerTests
             beskrivelse = "Beskrivelse"
         };
 
-        var result = controller.Add(model);
+        var result = await controller.Add(model);
 
         Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
     }
 
     [TestMethod]
-    public void Get_Returns_NotFound_When_Missing()
+    public async Task Get_Returns_NotFound_When_Missing()
     {
         var controller = ControllerTestFactory.CreateController<KursController>(CreateReturns(
-            nameExists: false,
-            addResult: 42,
-            getResult: null));
+            nameExists: Task.FromResult(false),
+            addResult: Task.FromResult(42),
+            getResult: Task.FromResult<Db.Kurs?>(null)));
 
-        var result = controller.Get(5);
+        var result = await controller.Get(5);
 
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
 
     private static Dictionary<string, Dictionary<string, object>> CreateReturns(
-        bool nameExists,
-        int addResult,
-        Db.Kurs? getResult)
+        Task<bool> nameExists,
+        Task<int> addResult,
+        Task<Db.Kurs?> getResult)
     {
         return new Dictionary<string, Dictionary<string, object>>
         {

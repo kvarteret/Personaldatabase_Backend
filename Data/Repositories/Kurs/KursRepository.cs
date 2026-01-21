@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using KvarteretBackend.Models.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -12,12 +13,12 @@ namespace KvarteretBackend.Data.Repositories.Kurs
     {
         void Add(Db.Kurs entity);
         void Update(Db.Kurs entity);
-        Db.Kurs? Get(int id);
-        List<Db.Kurs> GetAll();
+        Task<Db.Kurs?> Get(int id);
+        Task<List<Db.Kurs>> GetAll();
         void Remove(Db.Kurs entity);
-        bool NameExists(string name, int? excludeId = null);
-        List<Db.Grupper> GetAssociatedGrupper(int kursId);
-        int SaveChanges();
+        Task<bool> NameExists(string name, int? excludeId = null);
+        Task<List<Db.Grupper>> GetAssociatedGrupper(int kursId);
+        Task<int> SaveChanges();
     }
 
     public class KursRepository : RepositoryBase<Db.Kurs>, IKursRepository
@@ -31,19 +32,19 @@ namespace KvarteretBackend.Data.Repositories.Kurs
 
         public new void Update(Db.Kurs entity) => _context.kurs.Update(entity);
 
-        public Db.Kurs? Get(int id) => _context.kurs.Find(id);
+        public Task<Db.Kurs?> Get(int id) => _context.kurs.FindAsync(id).AsTask();
 
-        public new List<Db.Kurs> GetAll() => _context.kurs.ToList();
+        public new Task<List<Db.Kurs>> GetAll() => _context.kurs.ToListAsync();
 
         public void Remove(Db.Kurs entity) => _context.kurs.Remove(entity);
 
-        public bool NameExists(string name, int? excludeId = null)
+        public Task<bool> NameExists(string name, int? excludeId = null)
         {
             return _context.kurs.AsNoTracking()
-                .Any(e => e.navn == name && (!excludeId.HasValue || e.id != excludeId.Value));
+                .AnyAsync(e => e.navn == name && (!excludeId.HasValue || e.id != excludeId.Value));
         }
 
-        public List<Db.Grupper> GetAssociatedGrupper(int kursId)
+        public Task<List<Db.Grupper>> GetAssociatedGrupper(int kursId)
         {
             return _context.grupper_kurs_kobling
                 .Where(x => x.id_kurs == kursId)
@@ -51,9 +52,9 @@ namespace KvarteretBackend.Data.Repositories.Kurs
                     kobling => kobling.id_gruppe,
                     gruppe => gruppe.id,
                     (kobling, gruppe) => gruppe)
-                .ToList();
+                .ToListAsync();
         }
 
-        public new int SaveChanges() => _context.SaveChanges();
+        public new Task<int> SaveChanges() => _context.SaveChangesAsync();
     }
 }

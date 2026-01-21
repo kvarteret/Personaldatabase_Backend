@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
 using Db = KvarteretBackend.Models.Database;
 
@@ -30,70 +31,68 @@ namespace KvarteretBackend.Controllers.Kurs
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult Add([FromBody] KursAddModel model)
+        public async Task<IActionResult> Add([FromBody] KursAddModel model)
         {
             var entity = model.ToEntity();
 
-            var exist = _kursService.NameExists(entity.navn);
-
+            var exist = await _kursService.NameExists(entity.navn);
             if (exist) return Conflict("The name " + entity.navn + " is taken.");
 
-            var id = _kursService.Add(entity);
+            var id = await _kursService.Add(entity);
             return Ok(id);
         }
 
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult Update([FromBody] KursUpdateModel model)
+        public async Task<IActionResult> Update([FromBody] KursUpdateModel model)
         {
-            var entity = _kursService.Get(model.id);
+            var entity = await _kursService.Get(model.id);
 
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            var nameHasChanged = entity.navn != model.navn;
+            var nameHasChanged = entity!.navn != model.navn;
 
             if (nameHasChanged)
             {
-                var exist = _kursService.NameExists(model.navn, excludeId: entity.id);
-
+                var exist = await _kursService.NameExists(model.navn, excludeId: entity.id);
                 if (exist) return Conflict("The name " + entity.navn + " is taken.");
             }
 
             entity = model.UpdateEntityFromModel(entity);
 
-            _kursService.Update(entity);
+            await _kursService.Update(entity);
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public IActionResult Get(int id)
+        public async Task<IActionResult> Get(int id)
         {
-            var entity = _kursService.Get(id);
+            var entity = await _kursService.Get(id);
             if (entity == null) return NotFound(EntityDoesNotExist);
             return Ok(entity);
         }
 
         [HttpGet]
         [Authorize]
-        public List<Db.Kurs> GetAll() => _kursService.GetAll();
+        public Task<List<Db.Kurs>> GetAll() => _kursService.GetAll();
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Admin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
-            var entity = _kursService.Get(id);
+            var entity = await _kursService.Get(id);
 
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            _kursService.Remove(entity);
+            await _kursService.Remove(entity);
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public List<Db.Grupper> GetAssociatedGrupper(int id)
+        public Task<List<Db.Grupper>> GetAssociatedGrupper(int id)
         {
             return _kursService.GetAssociatedGrupper(id);
         }

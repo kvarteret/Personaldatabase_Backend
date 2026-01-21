@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using KvarteretBackend.Controllers;
 using Db = KvarteretBackend.Models.Database;
 
@@ -30,52 +31,52 @@ namespace KvarteretBackend.Controllers.Paarorende
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Add([FromBody] PaarorendeAddModel model)
+        public async Task<IActionResult> Add([FromBody] PaarorendeAddModel model)
         {
             var entity = model.ToEntity();
 
-            var id = _paarorendeService.Add(entity);
+            var id = await _paarorendeService.Add(entity);
             return Ok(id);
         }
 
         [HttpPost]
         [ValidateModel]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Update([FromBody] PaarorendeUpdateModel model)
+        public async Task<IActionResult> Update([FromBody] PaarorendeUpdateModel model)
         {
-            var entity = _paarorendeService.Get(model.id);
+            var entity = await _paarorendeService.Get(model.id);
 
             if (entity == null) return NotFound(EntityDoesNotExist);
 
             entity = model.UpdateEntityFromModel(entity);
 
-            _paarorendeService.Update(entity);
+            await _paarorendeService.Update(entity);
             return Ok();
         }
 
         [HttpGet("{id:int}")]
         [Authorize]
-        public IActionResult Get(int id)
+        public async Task<IActionResult> Get(int id)
         {
-            var entity = _paarorendeService.Get(id);
+            var entity = await _paarorendeService.Get(id);
             if (entity == null) return NotFound(EntityDoesNotExist);
             return Ok(entity);
         }
 
         [HttpGet("{personalId:int}")]
         [Authorize]
-        public List<Db.Paarorende> GetAll(int personalId) =>
+        public Task<List<Db.Paarorende>> GetAll(int personalId) =>
             _paarorendeService.GetAllForPerson(personalId);
 
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
-            var entity = _paarorendeService.Get(id);
+            var entity = await _paarorendeService.Get(id);
 
             if (entity == null) return NotFound(EntityDoesNotExist);
 
-            _paarorendeService.Remove(entity);
+            await _paarorendeService.Remove(entity);
             return Ok();
         }
     }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using KvarteretBackend.Models.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -12,10 +13,10 @@ namespace KvarteretBackend.Data.Repositories.Paarorende
     {
         void Add(Db.Paarorende entity);
         void Update(Db.Paarorende entity);
-        Db.Paarorende? Get(int id);
-        List<Db.Paarorende> GetAllForPerson(int personalId);
+        Task<Db.Paarorende?> Get(int id);
+        Task<List<Db.Paarorende>> GetAllForPerson(int personalId);
         void Remove(Db.Paarorende entity);
-        int SaveChanges();
+        Task<int> SaveChanges();
     }
 
     public class PaarorendeRepository : RepositoryBase<Db.Paarorende>, IPaarorendeRepository
@@ -29,13 +30,13 @@ namespace KvarteretBackend.Data.Repositories.Paarorende
 
         public new void Update(Db.Paarorende entity) => _context.paarorende.Update(entity);
 
-        public Db.Paarorende? Get(int id) => _context.paarorende.Find(id);
+        public Task<Db.Paarorende?> Get(int id) => _context.paarorende.FindAsync(id).AsTask();
 
-        public List<Db.Paarorende> GetAllForPerson(int personalId) =>
-            _context.paarorende.Where(entity => entity.id_personal == personalId).ToList();
+        public Task<List<Db.Paarorende>> GetAllForPerson(int personalId) =>
+            _context.paarorende.Where(entity => entity.id_personal == personalId).ToListAsync();
 
         public void Remove(Db.Paarorende entity) => _context.paarorende.Remove(entity);
 
-        public new int SaveChanges() => _context.SaveChanges();
+        public new Task<int> SaveChanges() => _context.SaveChangesAsync();
     }
 }
