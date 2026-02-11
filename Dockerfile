@@ -4,9 +4,9 @@ WORKDIR /App
 # Copy everything
 COPY . ./
 # Restore as distinct layers
-RUN dotnet restore
+RUN dotnet restore KvarteretBackend.csproj
 # Build and publish a release
-RUN dotnet publish -c Release -o out
+RUN dotnet publish KvarteretBackend.csproj -c Release -o out --no-restore
 
 # Build runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS production
