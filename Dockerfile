@@ -1,15 +1,15 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine AS build-env
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build-env
 WORKDIR /App
 
 # Copy everything
 COPY . ./
 # Restore as distinct layers
-RUN dotnet restore
+RUN dotnet restore KvarteretBackend.csproj
 # Build and publish a release
-RUN dotnet publish -c Release -o out
+RUN dotnet publish KvarteretBackend.csproj -c Release -o out --no-restore
 
 # Build runtime image
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS production
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS production
 WORKDIR /App
 
 ARG APP_BUILD_DATE=unknown

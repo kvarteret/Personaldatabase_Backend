@@ -14,7 +14,18 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v3
 
+      - name: Setup .NET SDK
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run tests (PR only)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: dotnet test KvarteretBackend.csproj --configuration Debug --verbosity normal
+
       - name: Log in to Docker Hub
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
         uses: docker/login-action@v2
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}

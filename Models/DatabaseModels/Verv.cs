@@ -24,6 +24,16 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public int pingvinpoeng { get; set; }
+
+        public override Verv ToEntity()
+        {
+            return new Verv
+            {
+                verv = verv,
+                id_gruppe = id_gruppe,
+                pingvinpoeng = pingvinpoeng
+            };
+        }
     }
 
     public class VervUpdateModel : UpdateModel<Verv>
@@ -38,7 +48,7 @@ namespace KvarteretBackend.Models.Database
         {
             entity.verv = verv;
             entity.pingvinpoeng = pingvinpoeng;
-            entity.opprettet = DateTime.Now;
+            entity.opprettet = DateTime.UtcNow;
             return entity;
         }
     }

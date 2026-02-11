@@ -19,8 +19,8 @@ namespace KvarteretBackend.Models.Identity
 
         public ApplicationUser()
         {
-            this.LastLogin = DateTime.Now;
-            this.Created = DateTime.Now;
+            this.LastLogin = DateTime.UtcNow;
+            this.Created = DateTime.UtcNow;
         }
     }
 

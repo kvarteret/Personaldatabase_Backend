@@ -55,6 +55,23 @@ namespace KvarteretBackend.Models.Database
         public string? postnummerid { get; set; }
 
         public string telefon { get; set; }
+
+        public override Personal ToEntity()
+        {
+            return new Personal
+            {
+                fornavn = fornavn,
+                etternavn = etternavn,
+                epost = epost,
+                kjonn = kjonn,
+                fodselsdato = string.IsNullOrWhiteSpace(fodselsdato)
+                    ? null
+                    : DateTime.Parse(fodselsdato),
+                gateadresse = gateadresse,
+                postnummerid = postnummerid,
+                telefon = telefon
+            };
+        }
     }
 
     public class PersonalUpdateModel : UpdateModel<Personal>

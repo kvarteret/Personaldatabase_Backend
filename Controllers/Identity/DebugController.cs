@@ -21,21 +21,21 @@ namespace KvarteretBackend.Controllers.Identity
         [HttpGet]
         public string Ping()
         {
-            return DateTime.Now.ToString();
+            return DateTime.UtcNow.ToString();
         }
 
         [HttpGet]
         [Authorize]
         public string PingAsTilskuer()
         {
-            return DateTime.Now.ToString();
+            return DateTime.UtcNow.ToString();
         }
 
         [HttpGet]
         [Authorize(Policy = AuthConstants.Gruppeadmin)]
         public string PingAsGruppeadmin()
         {
-            return DateTime.Now.ToString();
+            return DateTime.UtcNow.ToString();
         }
 
         [HttpGet("{groupId:int}")]
@@ -44,7 +44,7 @@ namespace KvarteretBackend.Controllers.Identity
         {
             if (await GroupAdminIsAuthorized(groupId))
             {
-                return Ok(DateTime.Now.ToString());
+                return Ok(DateTime.UtcNow.ToString());
             }
             else
             {
@@ -56,7 +56,7 @@ namespace KvarteretBackend.Controllers.Identity
         [Authorize(Policy = AuthConstants.Admin)]
         public string PingAsAdmin()
         {
-            return DateTime.Now.ToString();
+            return DateTime.UtcNow.ToString();
         }
 
         [HttpGet]

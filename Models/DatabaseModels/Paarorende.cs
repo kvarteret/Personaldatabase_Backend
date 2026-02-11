@@ -22,6 +22,16 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public string telefon { get; set; }
+
+        public override Paarorende ToEntity()
+        {
+            return new Paarorende
+            {
+                id_personal = id_personal,
+                navn = navn,
+                telefon = telefon
+            };
+        }
     }
 
     public class PaarorendeUpdateModel : UpdateModel<Paarorende>

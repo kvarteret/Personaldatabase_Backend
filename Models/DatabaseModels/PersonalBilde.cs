@@ -11,7 +11,7 @@ namespace KvarteretBackend.Models.Database
 
         public Personal_Bilde()
         {
-            this.opprettet = DateTime.Now;
+            this.opprettet = DateTime.UtcNow;
         }
 
         public Personal_Bilde(int id_personal, string sha1, string filetype)
@@ -19,7 +19,7 @@ namespace KvarteretBackend.Models.Database
             this.id_personal = id_personal;
             this.sha1 = sha1;
             this.filetype = filetype;
-            this.opprettet = DateTime.Now;
+            this.opprettet = DateTime.UtcNow;
         }
     }
 

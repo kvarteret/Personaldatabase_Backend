@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,20 +9,35 @@ using KvarteretBackend.Controllers;
 using KvarteretBackend.Data;
 using KvarteretBackend.Models;
 using KvarteretBackend.Models.Identity;
-using KvarteretBackend.Services;
-using KvarteretBackend.Services.MessageSender;
+using KvarteretBackend.ExternalServices.Email;
+using KvarteretBackend.ExternalServices.Azure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using KvarteretBackend.Application.Services.Identity;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 builder.Services.AddDbContext<KvarteretDbContext>(options =>
 {
@@ -98,13 +114,66 @@ builder.Services.AddControllers(config =>
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
 
-// Add application builder.Services.
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+builder.Services.AddTransient<IAzureBlobStorageService, AzureBlobStorageService>();
 builder.Services.AddTransient<IUserService, UserService>();
-builder.Services.AddTransient<IPersonalBildeService, PersonalBildeService>();
+builder.Services.AddTransient<KvarteretBackend.Application.Services.Personal.IPersonalBildeService, KvarteretBackend.Application.Services.Personal.PersonalBildeService>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Personal.IPersonalRepository, KvarteretBackend.Data.Repositories.Personal.PersonalRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Grupper.IGrupperRepository, KvarteretBackend.Data.Repositories.Grupper.GrupperRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Kurs.IKursRepository, KvarteretBackend.Data.Repositories.Kurs.KursRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Verv.IVervRepository, KvarteretBackend.Data.Repositories.Verv.VervRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Paarorende.IPaarorendeRepository, KvarteretBackend.Data.Repositories.Paarorende.PaarorendeRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Historie.IHistorieRepository, KvarteretBackend.Data.Repositories.Historie.HistorieRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Historie.IHistorieKursRepository, KvarteretBackend.Data.Repositories.Historie.HistorieKursRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Personal.IPersonalKortRepository, KvarteretBackend.Data.Repositories.Personal.PersonalKortRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Media.IPersonalBildeRepository, KvarteretBackend.Data.Repositories.Media.PersonalBildeRepository>();
+builder.Services.AddScoped<KvarteretBackend.Data.Repositories.Media.IPersonalFilRepository, KvarteretBackend.Data.Repositories.Media.PersonalFilRepository>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Search.ISearchService, KvarteretBackend.Application.Services.Search.SearchService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IPersonalService, KvarteretBackend.Application.Services.Personal.PersonalService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IPersonalKortService, KvarteretBackend.Application.Services.Personal.PersonalKortService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IBildeManagementService, KvarteretBackend.Application.Services.Personal.BildeManagementService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Personal.IFilManagementService, KvarteretBackend.Application.Services.Personal.FilManagementService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Historie.IHistorieService, KvarteretBackend.Application.Services.Historie.HistorieService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Historie.IHistorieKursService, KvarteretBackend.Application.Services.Historie.HistorieKursService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Grupper.IGrupperService, KvarteretBackend.Application.Services.Grupper.GrupperService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Kurs.IKursService, KvarteretBackend.Application.Services.Kurs.KursService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Verv.IVervService, KvarteretBackend.Application.Services.Verv.VervService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Paarorende.IPaarorendeService, KvarteretBackend.Application.Services.Paarorende.PaarorendeService>();
+builder.Services.AddScoped<KvarteretBackend.Application.Services.Internkort.IDigitalInternkortService, KvarteretBackend.Application.Services.Internkort.DigitalInternkortService>();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Kvarteret Backend API",
+        Version = "v1"
+    });
+
+    var jwtScheme = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "JWT Authorization header. Example: \"Bearer {token}\""
+    };
+
+    options.AddSecurityDefinition("Bearer", jwtScheme);
+    options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
+    {
+        { new OpenApiSecuritySchemeReference("Bearer", doc, null), new List<string>() }
+    });
+
+    var basePath = AppContext.BaseDirectory;
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = System.IO.Path.Combine(basePath, xmlFile);
+    if (System.IO.File.Exists(xmlPath))
+    {
+        options.IncludeXmlComments(xmlPath);
+    }
+});
 
 builder.Services.AddAuthorization(options =>
 {
@@ -125,14 +194,74 @@ builder.Services.AddResponseCaching();
 var app = builder.Build();
 app.MapControllers();
 
+app.UseSerilogRequestLogging(options =>
+{
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        diagnosticContext.Set("RequestId", httpContext.TraceIdentifier);
+        diagnosticContext.Set("User", httpContext.User?.Identity?.Name ?? "anonymous");
+        diagnosticContext.Set("RemoteIp", httpContext.Connection.RemoteIpAddress?.ToString());
+    };
+});
 
-if (bool.Parse(builder.Configuration["ReturnExceptions"]))
+if (builder.Configuration.GetValue<bool>("ReturnExceptions"))
 {
     app.UseDeveloperExceptionPage();
 }
 else
 {
-    app.UseExceptionHandler();
+    app.UseExceptionHandler(appError =>
+    {
+        appError.Run(async context =>
+        {
+            var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+            if (exception == null)
+            {
+                return;
+            }
+
+            var logger = context.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("GlobalExceptionHandler");
+
+            var routeValues = string.Join(", ", context.Request.RouteValues.Select(kvp => $"{kvp.Key}={kvp.Value}"));
+            var userName = context.User?.Identity?.Name ?? "anonymous";
+            logger.LogInformation(
+                "Unhandled exception at {Method} {Path}{Query} (User={User}, RouteValues={RouteValues})",
+                context.Request.Method,
+                context.Request.Path,
+                context.Request.QueryString,
+                userName,
+                routeValues);
+
+            context.Response.ContentType = "text/plain";
+
+            switch (exception)
+            {
+                case KvarteretBackend.Application.Exceptions.NotFoundException:
+                    logger.LogWarning(exception, "Not found");
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    await context.Response.WriteAsync(exception.Message);
+                    return;
+                case KvarteretBackend.Application.Exceptions.DuplicateException:
+                    logger.LogWarning(exception, "Conflict");
+                    context.Response.StatusCode = StatusCodes.Status409Conflict;
+                    await context.Response.WriteAsync(exception.Message);
+                    return;
+                case KvarteretBackend.Application.Exceptions.BusinessRuleException:
+                case FormatException:
+                    logger.LogWarning(exception, "Bad request");
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsync(exception.Message);
+                    return;
+                default:
+                    logger.LogError(exception, "Unhandled exception");
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsync("400: Unknown Error.");
+                    return;
+            }
+        });
+    });
 }
 
 app.UseCors("CorsPolicy");
@@ -143,11 +272,24 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 // Populate database with required data
-DbInitializer.Initialize(
-    app.Services.GetRequiredService<KvarteretDbContext>(),
-    app.Services.GetRequiredService<UserManager<ApplicationUser>>(),
-    app.Services.GetRequiredService<RoleManager<ApplicationRole>>()
-    ).Wait();
+var skipDbInit = string.Equals(
+    Environment.GetEnvironmentVariable("SWAGGER_GENERATION"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
 
-Console.WriteLine("Application starting");
+if (!skipDbInit)
+{
+    using var scope = app.Services.CreateScope();
+    var scopedServices = scope.ServiceProvider;
+    DbInitializer.Initialize(
+        scopedServices.GetRequiredService<KvarteretDbContext>(),
+        scopedServices.GetRequiredService<UserManager<ApplicationUser>>(),
+        scopedServices.GetRequiredService<RoleManager<ApplicationRole>>(),
+        scopedServices.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer"),
+        app.Environment.IsDevelopment()
+        ).Wait();
+}
+
+var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
+startupLogger.LogInformation("Application starting");
 await app.RunAsync();

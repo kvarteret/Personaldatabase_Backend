@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
-namespace KvarteretBackend.Controllers;
+namespace KvarteretBackend.Controllers
+{
 
 [Route("api/[controller]")]
 public class VersionController(IOptions<VersionOptions> versionOptions) : Controller
@@ -15,4 +16,5 @@ public class VersionController(IOptions<VersionOptions> versionOptions) : Contro
 public class VersionOptions
 {
     public string BuildDate { get; set; } = null!;
+}
 }

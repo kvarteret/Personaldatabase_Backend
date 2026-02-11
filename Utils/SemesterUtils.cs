@@ -14,7 +14,7 @@ namespace KvarteretBackend.Utils
         /// <returns>"[YEAR][SEMESTER]" ex: "20251"</returns>
         public static int GetCurrentSemester(DateTime? dateTime = null)
         {
-            var (year, month, _) = dateTime ?? DateTime.Now;
+            var (year, month, _) = dateTime ?? DateTime.UtcNow;
             var semester = month <= 6 ? 1 : 2;
             return year * 10 + semester;
         }

@@ -36,6 +36,15 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public string beskrivelse { get; set; }
+
+        public override Grupper ToEntity()
+        {
+            return new Grupper
+            {
+                navn = navn,
+                beskrivelse = beskrivelse
+            };
+        }
     }
 
     public class GrupperUpdateModel : UpdateModel<Grupper>
@@ -61,7 +70,7 @@ namespace KvarteretBackend.Models.Database
             entity.aktiv = aktiv;
             entity.aktiv_til_og_med = aktiv_til_og_med;
             entity.id_overgruppe = id_overgruppe;
-            entity.opprettet = DateTime.Now;
+            entity.opprettet = DateTime.UtcNow;
             entity.rabatt_trinn = rabatt_trinn;
             return entity;
         }

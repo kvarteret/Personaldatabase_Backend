@@ -18,6 +18,15 @@ namespace KvarteretBackend.Models.Database
 
         [Required]
         public string beskrivelse { get; set; }
+
+        public override Kurs ToEntity()
+        {
+            return new Kurs
+            {
+                navn = navn,
+                beskrivelse = beskrivelse
+            };
+        }
     }
 
     public class KursUpdateModel : UpdateModel<Kurs>
