@@ -1,0 +1,46 @@
+services:
+  backend:
+    image: mcr.microsoft.com/dotnet/sdk:10.0-alpine
+    container_name: kvarteret-backend
+    restart: unless-stopped
+    profiles: ["backend"]
+    working_dir: /app
+    command: >
+      sh -c "while ! ls /app/*.sln /app/*.csproj >/dev/null 2>&1; do sleep 1; done &&
+             dotnet restore &&
+             dotnet watch run --no-restore --urls http://0.0.0.0:80"
+    environment:
+      - ConnectionStrings__AzureBlobStorage=DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNoGF+H6z7+U4Y++1xdt1kzU3J2oG6nT/0Vn37dQfe6o5p9rO3dLhJ5Sgk4bG5cZpEAy5Wv2B7w==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
+      - Keys__AzureBlobStorage=Eby8vdM02xNoGF+H6z7+U4Y++1xdt1kzU3J2oG6nT/0Vn37dQfe6o5p9rO3dLhJ5Sgk4bG5cZpEAy5Wv2B7w==
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DOTNET_USE_POLLING_FILE_WATCHER=1
+      - DOTNET_WATCH_POLLING_FILE_WATCHER=1
+      - ConnectionStrings__KvarteretConnection=server=mysql;port=3306;uid=itadmin;pwd=password;database=personaldatabasen;Allow User Variables=True;Convert Zero Datetime=True;
+      - ConnectionStrings__IdentityConnection=server=mysql;port=3306;uid=itadmin;pwd=password;database=personaldatabasen;Allow User Variables=True;Convert Zero Datetime=True;
+      - Tokens__Key=FooBarQuuxIsTheStandardTypeOfStringWeUse12345
+      - Tokens__Issuer=http://localhost:5001/api
+      - Tokens__Audience=http://localhost:4200
+      - Tokens__AccessExpiration=45
+      - Tokens__RefreshExpiration=10080
+      - ReturnExceptions=true
+    ports:
+      - "5001:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      azurite:
+        condition: service_started
+    volumes:
+      - /root/.nuget/packages
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          initial_sync: true
+          ignore:
+            - bin/
+            - obj/
+            - .git/
+            - .vs/
+            - .idea/
