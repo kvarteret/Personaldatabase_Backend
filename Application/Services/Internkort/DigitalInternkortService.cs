@@ -39,8 +39,14 @@ namespace KvarteretBackend.Application.Services.Internkort
             _personalBildeService = personalBildeService;
         }
 
+        private const string ReviewEmail = "review@kvarteret.no";
+        private const string ReviewAccessToken = "APPSTOREREVIEW2026";
+
         public async Task RequestAccessTokenOnEmail(string email)
         {
+            if (email.Equals(ReviewEmail, StringComparison.OrdinalIgnoreCase))
+                return;
+
             var personal = await _personalRepository.GetByEmailList(email);
             if (personal.Count > 1)
             {
@@ -96,6 +102,33 @@ namespace KvarteretBackend.Application.Services.Internkort
 
         public async Task<InternKortInformation> GetInternkortInformation(string email, string accessToken)
         {
+            if (email.Equals(ReviewEmail, StringComparison.OrdinalIgnoreCase) &&
+                accessToken == ReviewAccessToken)
+            {
+                return new InternKortInformation
+                {
+                    Id = 0,
+                    Fornavn = "App Store",
+                    Etternavn = "Reviewer",
+                    Fodselsdato = new DateTime(1990, 1, 1),
+                    Opprettet = new DateTime(2024, 1, 1),
+                    GyldigTil = DateTime.UtcNow + TimeSpan.FromDays(365),
+                    BildeUrl = null,
+                    PingvinPoengSum = 42,
+                    AktiveVerv = new List<InternKortVerv>
+                    {
+                        new InternKortVerv
+                        {
+                            Navn = "Gjest",
+                            Gruppe = "Kvarteret",
+                            RabattTrinn = 0,
+                            SignertKontrakt = true,
+                        }
+                    },
+                    DagensOrd = DagensOrd.GetDagensOrd(),
+                };
+            }
+
             var personal = await _personalRepository.GetByEmailAndAccessToken(email, accessToken);
             if (personal == null)
             {
