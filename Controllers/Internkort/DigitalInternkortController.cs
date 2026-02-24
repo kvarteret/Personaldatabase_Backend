@@ -18,10 +18,8 @@ namespace KvarteretBackend.Controllers.Internkort
 /// Api controller used for the digital internkort system.
 /// Process:
 /// 1. Db.Personal is registered in the personal.kvarteret.no with email by authorized personnel
-/// 2. Db.Personal requests access token by email from the internkort app
-/// 3. This backend sends an accessToken by email to the personal
-/// 4. Person clicks on the link in the email or pastes the accessToken in the internkort app
-/// 5. Internkort app stores the accessToken in local storage and uses it to authenticate with this backend to get the personal data
+/// 2. Primary: user enters phone → Firebase SMS OTP → Firebase ID token → LoginWithFirebase
+/// 3. Fallback: user enters email → RequestAccessTokenOnEmail sends 5-digit code → GetInternkortInformation
 /// </summary>
 [Route("api/[controller]/[action]")]
 public class DigitalInternkortController : DatabaseController
@@ -36,10 +34,9 @@ public class DigitalInternkortController : DatabaseController
     {
         _digitalInternkortService = digitalInternkortService;
     }
-    
+
     /// <summary>
-    /// The first step in the process of setting up the internkort app, request an access token by email.
-    /// This will look for personal with the email and send an email with the accessToken to the email.
+    /// Fallback email flow: request a 5-digit OTP code via email.
     /// </summary>
     [HttpPost]
     public async Task<IActionResult> RequestAccessTokenOnEmail([FromBody] DigitalInternKortRequest req)
@@ -52,9 +49,8 @@ public class DigitalInternkortController : DatabaseController
         return Ok();
     }
 
-
     /// <summary>
-    /// Get the internkort information based on the accessToken and email.
+    /// Fallback email flow: authenticate with email + 5-digit OTP code.
     /// </summary>
     [HttpPost]
     public async Task<ActionResult<InternKortInformation>> GetInternkortInformation([FromBody] DigitalInternKortRequest req)
@@ -66,11 +62,51 @@ public class DigitalInternkortController : DatabaseController
 
         return await _digitalInternkortService.GetInternkortInformation(req.Email, req.AccessToken);
     }
+
+    /// <summary>
+    /// Primary SMS flow: authenticate with a Firebase ID token from phone verification.
+    /// Returns InternKortInformation with AccessToken for subsequent phone-based hydration.
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<InternKortInformation>> LoginWithFirebase([FromBody] FirebaseLoginRequest req)
+    {
+        if (string.IsNullOrEmpty(req.IdToken))
+        {
+            return BadRequest("IdToken is required.");
+        }
+
+        return await _digitalInternkortService.LoginWithFirebase(req.IdToken);
+    }
+
+    /// <summary>
+    /// Session hydration for phone-based login: authenticate with phone + accessToken stored after Firebase login.
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<InternKortInformation>> GetInternkortInformationByPhone([FromBody] PhoneInternKortRequest req)
+    {
+        if (string.IsNullOrEmpty(req.Phone) || string.IsNullOrEmpty(req.AccessToken))
+        {
+            return BadRequest("Phone and AccessToken are required.");
+        }
+
+        return await _digitalInternkortService.GetInternkortInformationByPhone(req.Phone, req.AccessToken);
+    }
 }
 
 public class DigitalInternKortRequest
 {
     public string Email { get; set; } = null!;
     public string? AccessToken { get; set; }
+}
+
+public class FirebaseLoginRequest
+{
+    public string IdToken { get; set; } = null!;
+}
+
+public class PhoneInternKortRequest
+{
+    public string Phone { get; set; } = null!;
+    public string AccessToken { get; set; } = null!;
 }
 }

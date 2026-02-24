@@ -16,6 +16,10 @@ namespace KvarteretBackend.Application.DTOs.Internkort
         public int PingvinPoengSum { get; set; }
         public IEnumerable<InternKortVerv> AktiveVerv { get; set; } = new List<InternKortVerv>();
         public string DagensOrd { get; set; } = null!;
+        /// <summary>
+        /// Populated only by phone-based login endpoints (LoginWithFirebase, GetInternkortInformationByPhone).
+        /// </summary>
+        public string? AccessToken { get; set; }
     }
 
     public class InternKortVerv

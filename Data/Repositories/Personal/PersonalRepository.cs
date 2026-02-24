@@ -31,6 +31,8 @@ namespace KvarteretBackend.Data.Repositories.Personal
         Task<Db.Personal?> GetByEmail(string email, PersonalIncludes includes = PersonalIncludes.None);
         Task<List<Db.Personal>> GetByEmailList(string email);
         Task<Db.Personal?> GetByEmailAndAccessToken(string email, string accessToken);
+        Task<List<Db.Personal>> GetByPhone(string phoneSuffix);
+        Task<Db.Personal?> GetByPhoneAndAccessToken(string phoneSuffix, string accessToken);
         Task<List<Db.Personal>> GetByIds(HashSet<int> ids);
         Task<List<Db.Personal>> GetAll();
         Task<Db.Personal> Create(Db.Personal person);
@@ -74,6 +76,14 @@ namespace KvarteretBackend.Data.Repositories.Personal
                 p.epost == email &&
                 p.InternKortAccessToken == accessToken);
         }
+
+        public Task<List<Db.Personal>> GetByPhone(string phoneSuffix) =>
+            _dbSet.Where(p => EF.Functions.Like(p.telefon, $"%{phoneSuffix}")).ToListAsync();
+
+        public Task<Db.Personal?> GetByPhoneAndAccessToken(string phoneSuffix, string accessToken) =>
+            _dbSet.FirstOrDefaultAsync(p =>
+                EF.Functions.Like(p.telefon, $"%{phoneSuffix}") &&
+                p.InternKortAccessToken == accessToken);
 
         public Task<List<Db.Personal>> GetByIds(HashSet<int> ids) =>
             _dbSet.Where(p => ids.Contains(p.id)).ToListAsync();

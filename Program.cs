@@ -27,6 +27,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using KvarteretBackend.Application.Services.Identity;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -140,6 +142,13 @@ builder.Services.AddScoped<KvarteretBackend.Application.Services.Kurs.IKursServi
 builder.Services.AddScoped<KvarteretBackend.Application.Services.Verv.IVervService, KvarteretBackend.Application.Services.Verv.VervService>();
 builder.Services.AddScoped<KvarteretBackend.Application.Services.Paarorende.IPaarorendeService, KvarteretBackend.Application.Services.Paarorende.PaarorendeService>();
 builder.Services.AddScoped<KvarteretBackend.Application.Services.Internkort.IDigitalInternkortService, KvarteretBackend.Application.Services.Internkort.DigitalInternkortService>();
+
+var firebaseCredentialPath = builder.Configuration["Firebase:CredentialPath"];
+if (!string.IsNullOrEmpty(firebaseCredentialPath) && System.IO.File.Exists(firebaseCredentialPath))
+{
+    var firebaseCredential = GoogleCredential.FromFile(firebaseCredentialPath);
+    FirebaseApp.Create(new AppOptions { Credential = firebaseCredential });
+}
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

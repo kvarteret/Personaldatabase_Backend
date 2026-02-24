@@ -18,6 +18,7 @@
     <Exec Command="dotnet tool run swagger tofile --output &quot;$(ProjectDir)docs/openapi.json&quot; &quot;$(TargetPath)&quot; v1" WorkingDirectory="$(ProjectDir)" EnvironmentVariables="SWAGGER_GENERATION=true;ASPNETCORE_ENVIRONMENT=Swagger;DOTNET_ROLL_FORWARD=LatestMajor" />
   </Target>
   <ItemGroup>
+    <PackageReference Include="FirebaseAdmin" Version="3.1.0" />
     <PackageReference Include="Microsoft.Build" Version="18.0.2" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
     <PackageReference Include="MimeKit" Version="4.14.0" />
