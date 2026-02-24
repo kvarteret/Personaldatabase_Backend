@@ -60,6 +60,7 @@ namespace KvarteretBackend.Utils
                 "informatikk",
                 "humaniora",
                 "kor",
+                "mugge",
             ];
 
         /// <summary>
