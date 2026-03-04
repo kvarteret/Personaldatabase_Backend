@@ -93,11 +93,15 @@ namespace KvarteretBackend.Data.Repositories.Historie
         public Task<bool> HasHistoryInGroup(int personalId, int gruppeId) =>
             _context.historie.AnyAsync(h => h.id_personal == personalId && h.id_gruppe == gruppeId);
 
-        public Task<int> GetPingvinPoengSum(int personalId)
+        public async Task<int> GetPingvinPoengSum(int personalId)
         {
-            return _context.historie
+            var total = await _context.historie
                 .Where(entity => entity.id_personal == personalId && entity.signert_kontrakt)
-                .SumAsync(e => e.verv.pingvinpoeng);
+                .Where(entity => entity.verv != null)
+                .Select(entity => (int?)entity.verv.pingvinpoeng)
+                .SumAsync();
+
+            return total ?? 0;
         }
 
         public Task<List<Db.Historie>> GetActiveHistorieForPerson(int personalId, int semester)

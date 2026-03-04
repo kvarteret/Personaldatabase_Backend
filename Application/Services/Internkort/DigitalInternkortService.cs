@@ -120,12 +120,13 @@ namespace KvarteretBackend.Application.Services.Internkort
             var semester = SemesterUtils.GetCurrentSemester(null);
             var aktiveHistorie = await _historieRepository.GetActiveHistorieForPerson(personal.id, semester);
             var aktiveVerv = aktiveHistorie
+                .Where(h => h.verv != null && h.gruppe != null)
                 .Select(h => new InternKortVerv
                 {
                     Navn = h.verv.verv,
-                    Gruppe = h.verv.gruppe.navn,
+                    Gruppe = h.gruppe.navn,
                     SignertKontrakt = h.signert_kontrakt,
-                    RabattTrinn = h.verv.gruppe.rabatt_trinn,
+                    RabattTrinn = h.gruppe.rabatt_trinn,
                 })
                 .ToList();
 
