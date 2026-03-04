@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.DTOs.Internkort;
 using KvarteretBackend.Application.Exceptions;
@@ -41,6 +42,7 @@ namespace KvarteretBackend.Application.Services.Internkort
 
         private const string ReviewEmail = "review@kvarteret.no";
         private const string ReviewAccessToken = "APPSTOREREVIEW2026";
+        private const int AccessCodeLength = 6;
 
         public async Task RequestAccessTokenOnEmail(string email)
         {
@@ -59,43 +61,21 @@ namespace KvarteretBackend.Application.Services.Internkort
             }
 
             var person = personal[0];
-            if (person.InternKortAccessToken == null)
-            {
-                var randomAccessToken = RandomString(32);
-                person.InternKortAccessToken = randomAccessToken;
-                await _personalRepository.SaveChanges();
-            }
+            var accessToken = GenerateAccessCode(AccessCodeLength);
+            person.InternKortAccessToken = accessToken;
+            await _personalRepository.SaveChanges();
 
-            var accessToken = person.InternKortAccessToken;
             var body = $"""
-                        Ditt Internbevis er klart til bruk.
-                        <br>
-                        Klikk på lenken under for å gå direkte til Internbevis-appen og logge inn.
-                        <br>
-                        <a href='https://internbevis.kvarteret.no/?accessToken={accessToken}'>https://internbevis.kvarteret.no/?accessToken={accessToken}</a>
+                        Din kode til Kvarteret er
                         <br>
                         <br>
-                        Virker ikke lenken, kopier og lim inn følgende kode i Internbevis-appen.
-                        <br>
-                        {accessToken}
+                        <strong>{accessToken}</strong>
                         <br>
                         <br>
-                        English:
-                        <br>
-                        Your digital intern certificate is ready for use.
-                        <br>
-                        Click the link below to go directly to the Internbevis app and log in.
-                        <br>
-                        <a href='https://internbevis.kvarteret.no/?accessToken={accessToken}'>https://internbevis.kvarteret.no/?accessToken={accessToken}</a>
+                        Your code for Kvarteret is
                         <br>
                         <br>
-                        If the link does not work, copy and paste the following code into the Internbevis app.
-                        <br>
-                        {accessToken}
-                        <br>
-                        <br>
-                        <br>
-                        Looking forward to see you at Kvarteret!
+                        <strong>{accessToken}</strong>
                         """;
             await _emailSender.SendEmailAsync(email, "Kvarteret Internkort is ready for you", body);
         }
@@ -166,12 +146,12 @@ namespace KvarteretBackend.Application.Services.Internkort
             };
         }
 
-        private static string RandomString(int length)
+        private static string GenerateAccessCode(int length)
         {
-            var random = new Random();
-            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            return new string(Enumerable.Repeat(chars, length)
-                .Select(s => s[random.Next(s.Length)]).ToArray());
+            const string chars = "0123456789";
+            return new string(Enumerable.Range(0, length)
+                .Select(_ => chars[RandomNumberGenerator.GetInt32(chars.Length)])
+                .ToArray());
         }
     }
 }
