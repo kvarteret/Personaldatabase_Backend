@@ -41,7 +41,7 @@ namespace KvarteretBackend.Application.Services.Internkort
         }
 
         private const string ReviewEmail = "review@kvarteret.no";
-        private const string ReviewAccessToken = "APPSTOREREVIEW2026";
+        private const string ReviewAccessToken = "123456";
         private const int AccessCodeLength = 6;
 
         public async Task RequestAccessTokenOnEmail(string email)
