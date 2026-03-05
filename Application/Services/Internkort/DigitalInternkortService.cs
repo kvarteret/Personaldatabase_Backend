@@ -66,16 +66,16 @@ namespace KvarteretBackend.Application.Services.Internkort
             await _personalRepository.SaveChanges();
 
             var body = $"""
-                        Din kode til Kvarteret er
+                        Your Kvarteret verification code is:
                         <br>
                         <br>
-                        <strong>{accessToken}</strong>
+                        {accessToken}
                         <br>
                         <br>
-                        Your code for Kvarteret is
+                        This code expires in 10 minutes.
                         <br>
                         <br>
-                        <strong>{accessToken}</strong>
+                        If you didn't request this code, you can ignore this email.
                         """;
             await _emailSender.SendEmailAsync(email, "Kvarteret Internkort is ready for you", body);
         }
