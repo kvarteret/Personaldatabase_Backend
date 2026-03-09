@@ -52,12 +52,14 @@ namespace KvarteretBackend.Application.Services.Internkort
             var personal = await _personalRepository.GetByEmailList(email);
             if (personal.Count > 1)
             {
-                throw new BusinessRuleException("Multiple users with the same email, please contact your group leader to correct it.");
+                throw new DuplicateException(
+                    "More than one Kvarteret profile uses this email address. Contact your group leader to fix it.");
             }
 
             if (personal.Count == 0)
             {
-                throw new BusinessRuleException("Email not found, contact your group leader to correct it.");
+                throw new NotFoundException(
+                    "Email not found in the Kvarteret personnel database. Contact your group leader if this looks wrong.");
             }
 
             var person = personal[0];
