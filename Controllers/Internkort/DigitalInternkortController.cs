@@ -2,6 +2,7 @@
 using System;
 using System.Threading.Tasks;
 using KvarteretBackend.Application.DTOs.Internkort;
+using KvarteretBackend.Application.Exceptions;
 using KvarteretBackend.Application.Services.Internkort;
 using KvarteretBackend.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -48,8 +49,24 @@ public class DigitalInternkortController : DatabaseController
         {
             return BadRequest("Email is required.");
         }
-        await _digitalInternkortService.RequestAccessTokenOnEmail(req.Email);
-        return Ok();
+
+        try
+        {
+            await _digitalInternkortService.RequestAccessTokenOnEmail(req.Email);
+            return Ok();
+        }
+        catch (NotFoundException exception)
+        {
+            return NotFound(exception.Message);
+        }
+        catch (DuplicateException exception)
+        {
+            return Conflict(exception.Message);
+        }
+        catch (BusinessRuleException exception)
+        {
+            return BadRequest(exception.Message);
+        }
     }
 
 
