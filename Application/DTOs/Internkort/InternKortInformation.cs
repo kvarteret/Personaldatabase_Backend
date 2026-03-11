@@ -23,6 +23,7 @@ namespace KvarteretBackend.Application.DTOs.Internkort
         public string Navn { get; set; } = null!;
         public string Gruppe { get; set; } = null!;
         public int? RabattTrinn { get; set; }
+        public int PingvinPoeng { get; set; }
         public bool SignertKontrakt { get; set; }
     }
 }
