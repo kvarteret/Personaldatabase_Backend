@@ -125,6 +125,7 @@ namespace KvarteretBackend.Application.Services.Internkort
                 {
                     Navn = h.verv.verv,
                     Gruppe = h.gruppe.navn,
+                    PingvinPoeng = h.verv.pingvinpoeng,
                     SignertKontrakt = h.signert_kontrakt,
                     RabattTrinn = h.gruppe.rabatt_trinn,
                 })
