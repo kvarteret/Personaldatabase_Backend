@@ -2,6 +2,10 @@
 
 Backend for the frontend which is following repo: https://github.com/kvarteret/Personaldatabase_Frontend
 
+## License
+
+Copyright © Kvarteret. This project is licensed under the [GNU General Public License v3.0](LICENSE).
+
 ## Requirements & Startup
 
 - .net 8 sdk
